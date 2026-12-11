@@ -1,4 +1,7 @@
-/* StellarHub · base styles: tokens, shell (top bar, dock, floating panels) and reusable pieces. */
+/* ShaulaCleaner (ANTARES Ecosystem) · base styles: tokens, shell (top bar, dock, floating panels) and reusable pieces. */
+@font-face{font-family:'Plus Jakarta Sans';src:url(../fonts/PlusJakartaSans-Regular.ttf) format('truetype');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Plus Jakarta Sans';src:url(../fonts/PlusJakartaSans-Medium.ttf) format('truetype');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Plus Jakarta Sans';src:url(../fonts/PlusJakartaSans-SemiBold.ttf) format('truetype');font-weight:600 800;font-style:normal;font-display:swap}
 @font-face{font-family:'Onest';src:url(../fonts/onest-latin.woff2) format('woff2');font-weight:100 900;font-display:block;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Onest';src:url(../fonts/onest-latin-ext.woff2) format('woff2');font-weight:100 900;font-display:block;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:'Onest';src:url(../fonts/onest-cyrillic.woff2) format('woff2');font-weight:100 900;font-display:block;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
@@ -7,49 +10,50 @@
 @font-face{font-family:'Unbounded';src:url(../fonts/unbounded-cyrillic.woff2) format('woff2');font-weight:200 900;font-display:block;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 
 :root{
-  --void:#060A14; --deep:#0B1222; --raise:rgba(158,190,240,.045); --raise2:rgba(158,190,240,.085); --raise3:rgba(158,190,240,.13);
-  --line:rgba(170,200,245,.105); --line2:rgba(170,200,245,.2);
-  /* text tiers: ink (content), mute (secondary, ~7:1), faint (metadata, still >= 4.5:1 on a panel) */
-  --ink:#E9EEF7; --mute:#97A3BA; --faint:#7683A0;
-  --accent:#FF7A66; --accent2:#9ED6FF; --on-accent:#1C0A06;
-  --ok:#7FE0B4; --warn:#F4C26B; --bad:#FF6B7A;
-  /* shadow colour, the dim behind dialogs, white paper (3.0.0): use them through color-mix, e.g.
-     color-mix(in srgb,var(--shade) 70%,transparent) instead of rgba(0,0,0,.7), so light mode can soften them */
-  --shade:#000; --scrim:#03050B; --paper:#FFFFFF;
-  /* the raw accents, never toned (SH.applyMode sets them): the logo planet, the 3D lights, the sky */
-  --brand:#FF7A66; --brand2:#9ED6FF;
+  /* ANTARES — BIM Delivery Ecosystem · Carbon Precision + Shaula Starlight */
+  --void:#08090B; --deep:#0B0D10; --raise:rgba(255,255,255,.035); --raise2:rgba(255,255,255,.068); --raise3:rgba(255,255,255,.11);
+  --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.24);
+  /* text tiers: warm ivory ink, neutral muted (>= 6.8:1), faint (>= 4.8:1 on panel + raise) */
+  --ink:#F2F1EC; --mute:#9A9EA7; --faint:#828792;
+  --inv-bg:#F2F1EC; --inv-ink:#08090B;
+  --accent:#38BDF8; --accent2:#9ED6FF; --on-accent:#08131E;
+  --ok:#2DD4BF; --warn:#F59E0B; --bad:#FB7185;
+  --shade:#000; --scrim:#040507; --paper:#FFFFFF;
+  /* raw accents, never toned (SH.applyMode sets them): brand mark, 3D lights, sky */
+  --brand:#38BDF8; --brand2:#9ED6FF;
   --f:1;
-  --display:'UnbZero','Unbounded','Microsoft YaHei UI','Microsoft YaHei',system-ui,sans-serif; --text:'Onest','Microsoft YaHei UI','Microsoft YaHei',system-ui,sans-serif;
-  --r-l:22px; --r-m:14px; --r-s:9px; --r-xs:5px; --r-pill:999px;
-  /* spacing steps (DESIGN.md): xs 4, sm 8, md 14, lg 18, xl 26 */
+  --display:'Plus Jakarta Sans','Onest','Microsoft YaHei UI','Microsoft YaHei',system-ui,sans-serif; --text:'Plus Jakarta Sans','Onest','Microsoft YaHei UI','Microsoft YaHei',system-ui,sans-serif;
+  --mono:'JetBrains Mono','Cascadia Mono','Consolas',ui-monospace,monospace;
+  --r-l:2px; --r-m:2px; --r-s:2px; --r-xs:1px; --r-pill:2px;
+  /* spacing steps */
   --sp-xs:4px; --sp-sm:8px; --sp-md:14px; --sp-lg:18px; --sp-xl:26px;
-  --top:62px; --dockspace:118px;
-  /* type roles: the display face (Unbounded) only from --fs-lg up; everything smaller is Onest */
+  --top:49px; --dockspace:88px;
+  /* type roles */
   --fs-cap:11.5px; --fs-sm:12.5px; --fs-body:13.5px; --fs-lg:15px; --fs-h3:17px; --fs-h2:21px; --fs-h1:28px;
-  /* display numerals: the big figures of tiles, rings and results (Unbounded) */
+  /* display numerals */
   --fs-n1:24px; --fs-n2:32px; --fs-n3:40px; --fs-n4:52px;
   /* icons: 24-unit drawings, one 1.4 px line at every size (non-scaling stroke), seven sizes */
   --ic-xs:12px; --ic-s:14px; --ic-m:16px; --ic-l:18px; --ic-xl:20px; --ic-2xl:24px; --ic-3xl:28px; --ic-w:1.4px; --ic-w-bold:1.9px;
   /* one curve family: arrivals decelerate (expo), controls settle (quint), travel eases both ways. No overshoot. */
   --e-out:cubic-bezier(.16,1,.3,1); --e-snap:cubic-bezier(.22,1,.36,1); --e-io:cubic-bezier(.65,0,.35,1);
   /* derived accent states (follow the user's accent colours) */
-  --acc-soft:color-mix(in oklab,var(--accent) 12%,transparent); --acc-line:color-mix(in oklab,var(--accent) 42%,transparent);
+  --acc-soft:color-mix(in oklab,var(--accent) 13%,transparent); --acc-line:color-mix(in oklab,var(--accent) 44%,transparent);
   --ice-soft:color-mix(in oklab,var(--accent2) 10%,transparent); --ice-line:color-mix(in oklab,var(--accent2) 34%,transparent);
-  /* observatory glass: dark glass lit from above by the nebula, a rim of light on its top edge, a soft offset shadow */
-  --sheen:linear-gradient(180deg,color-mix(in oklab,var(--accent2) 6%,transparent),transparent 150px);
-  --rim:inset 0 1px 0 rgba(214,232,255,.08);
-  --lift:0 24px 48px -28px rgba(0,0,0,.85),0 2px 8px -3px rgba(0,0,0,.4);
-  --lift-hi:0 44px 100px -34px rgba(0,0,0,.92),0 10px 26px -14px rgba(0,0,0,.55);
+  /* ANTARES precision surface: crisp hairline edge, no blurry glow wash */
+  --sheen:linear-gradient(180deg,rgba(255,255,255,.018),transparent 120px);
+  --rim:inset 0 1px 0 rgba(255,255,255,.05);
+  --lift:0 16px 36px -24px rgba(0,0,0,.85);
+  --lift-hi:0 32px 72px -28px rgba(0,0,0,.92);
 }
-/* Japanese: Japanese glyph shapes for kanji (Microsoft YaHei draws them the Chinese way) */
-:root:lang(ja){--display:'UnbZero','Unbounded','Yu Gothic UI','Meiryo UI',system-ui,sans-serif; --text:'Onest','Yu Gothic UI','Meiryo UI',system-ui,sans-serif}
+/* Japanese: Japanese glyph shapes for kanji */
+:root:lang(ja){--display:'Plus Jakarta Sans','Yu Gothic UI','Meiryo UI',system-ui,sans-serif; --text:'Plus Jakarta Sans','Yu Gothic UI','Meiryo UI',system-ui,sans-serif}
 html[data-theme=dusk]{
-  --void:#111A2F; --deep:#18233D; --raise:rgba(185,208,250,.06); --raise2:rgba(185,208,250,.11); --raise3:rgba(185,208,250,.16);
-  --line:rgba(190,212,250,.14); --line2:rgba(190,212,250,.26); --ink:#EEF2F9; --mute:#A6B2C8; --faint:#8A97B2; /* faint 4.6:1 on a raised row (was 4.46) */
+  --void:#0D0F13; --deep:#13161C; --raise:rgba(255,255,255,.045); --raise2:rgba(255,255,255,.085); --raise3:rgba(255,255,255,.13);
+  --line:rgba(255,255,255,.13); --line2:rgba(255,255,255,.26); --ink:#F2F1EC; --mute:#A2A6B0; --faint:#8A8F9B;
 }
 html[data-theme=eclipse]{
-  --void:#000000; --deep:#090C12; --raise:rgba(158,190,240,.04); --raise2:rgba(158,190,240,.075); --raise3:rgba(158,190,240,.11);
-  --line:rgba(170,200,245,.09); --line2:rgba(170,200,245,.18);
+  --void:#050607; --deep:#090B0E; --raise:rgba(255,255,255,.03); --raise2:rgba(255,255,255,.06); --raise3:rgba(255,255,255,.10);
+  --line:rgba(255,255,255,.09); --line2:rgba(255,255,255,.20); --ink:#F2F1EC; --mute:#989CA6; --faint:#808590;
 }
 /* ---------- light mode (WP1) ----------
    html[data-mode=light|dark] is set before the first paint by the head script of index.html, tray.html and widget.html
@@ -62,14 +66,15 @@ html[data-theme=eclipse]{
    checks all six sets. The accents are toned deeper by SH.tone() (core.js) and white text sits on them; --brand/--brand2
    keep the raw pair for the logo planet, the 3D lights and the sky. Shadows and dims are tinted, never black, and soft.
    --sky-ink / --sky-grid / --sky-grid2 are the inks of the sky drawing (shell.js drawDaylight, drawn on change only). */
-html[data-mode=light]{  /* Star chart (the Deep space slot) */
+html[data-mode=light]{  /* ANTARES Paper Light (the Deep space slot) */
   color-scheme:light; --scheme:light;
-  --void:#F3F0E8; --deep:#FFFFFF;
-  --raise:rgba(38,48,78,.045); --raise2:rgba(38,48,78,.08); --raise3:rgba(38,48,78,.12);
-  --line:rgba(38,48,78,.13); --line2:rgba(38,48,78,.23);
-  --ink:#141A2A; --mute:#454C5E; --faint:#5A6072;
+  --void:#F5F4EC; --deep:#FFFFFF;
+  --raise:rgba(17,18,20,.038); --raise2:rgba(17,18,20,.072); --raise3:rgba(17,18,20,.11);
+  --line:rgba(17,18,20,.12); --line2:rgba(17,18,20,.28);
+  --ink:#111214; --mute:#4E525A; --faint:#5E636C;
+  --inv-bg:#111214; --inv-ink:#F5F4EC;
   --on-accent:#FFFFFF;
-  --ok:#18794E; --warn:#8F5C00; --bad:#BE2D3A;
+  --ok:#0F766E; --warn:#925800; --bad:#BE123C;
   --shade:rgba(34,36,52,.30); --scrim:rgba(30,32,46,.40);
   --rim:inset 0 1px 0 rgba(255,255,255,.95);
   /* paper cards: a tight contact shadow and a wide soft one, warm grey like a sheet lifted off the desk */
@@ -165,9 +170,10 @@ svg.i :is(path,circle,rect,ellipse,line,polyline,polygon){vector-effect:non-scal
 body.frameless .top{padding-right:10px}
 /* the zero of the display font looks like a capital O ("O apps", "O %"): a copy of the same glyph with a slash, for that digit only */
 @font-face{font-family:'UnbZero';src:url(../fonts/unbounded-zero.woff2) format('woff2');font-weight:200 900;font-display:block;unicode-range:U+0030}
-.brand{display:flex;align-items:center;gap:10px;font:500 15px var(--display);letter-spacing:-.01em;justify-self:start;cursor:pointer}
-.brand svg{width:26px;height:26px;transition:transform calc(700ms*var(--f)) cubic-bezier(.2,.9,.25,1)}
-.brand:hover svg{transform:rotate(-30deg)}
+.brand{display:flex;align-items:center;gap:10px;font:600 14.5px var(--display);letter-spacing:-.01em;justify-self:start;cursor:pointer}
+.brand svg{width:26px;height:26px;border-radius:6px;transition:transform calc(260ms*var(--f)) var(--e-snap),filter calc(260ms*var(--f))}
+.brand:hover svg{transform:scale(1.06);filter:drop-shadow(0 0 10px color-mix(in oklab,var(--brand) 40%,transparent))}
+.brand .brand-sub{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);background:var(--acc-soft);border:1px solid var(--acc-line);padding:1.5px 6px;border-radius:999px;margin-left:2px}
 .search{width:min(480px,36vw);height:38px;border-radius:999px;background:var(--raise);border:1px solid var(--line);
   display:flex;align-items:center;gap:10px;padding:0 8px 0 14px;color:var(--mute);
   transition:transform calc(160ms*var(--f)) var(--e-snap),background-color calc(160ms*var(--f)),border-color calc(160ms*var(--f))}

@@ -1,5 +1,6 @@
 {
-  "Open StellarHub": "Abrir StellarHub",
+  "Open ShaulaCleaner": "Abrir ShaulaCleaner",
+  "Open StellarHub": "Abrir ShaulaCleaner",
   "Always-on-top widget": "Widget siempre visible",
   "Live Monitor": "Monitor en vivo",
   "Optimize everything": "Optimizar todo",
@@ -7,6 +8,7 @@
   "Analyze the disk": "Analizar el disco",
   "Turn on administrator mode": "Activar el modo administrador",
   "Settings": "Ajustes",
-  "Quit StellarHub": "Salir de StellarHub",
+  "Quit ShaulaCleaner": "Salir de ShaulaCleaner",
+  "Quit StellarHub": "Salir de ShaulaCleaner",
   "Modules": "Módulos"
 }

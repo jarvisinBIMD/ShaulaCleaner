@@ -16,5 +16,14 @@
   "Back to the usual order": "Voltar à ordem habitual",
   "{os} does not report it": "O {os} não informa",
   "macOS does not let apps read the processor temperature without administrator rights.": "O macOS não deixa os apps lerem a temperatura do processador sem permissões de administrador.",
-  "Linux reports no processor temperature on this PC: no hardware sensor driver gives one. Loading the processor’s sensor module (coretemp for Intel, k10temp for AMD) usually makes it appear.": "O Linux não informa a temperatura do processador neste PC: nenhum driver de sensores a fornece. Carregar o módulo de sensores do processador (coretemp para Intel, k10temp para AMD) costuma fazê-la aparecer."
+  "Linux reports no processor temperature on this PC: no hardware sensor driver gives one. Loading the processor’s sensor module (coretemp for Intel, k10temp for AMD) usually makes it appear.": "O Linux não informa a temperatura do processador neste PC: nenhum driver de sensores a fornece. Carregar o módulo de sensores do processador (coretemp para Intel, k10temp para AMD) costuma fazê-la aparecer.",
+  "Shaula Starlight": "Luz estelar Shaula",
+  "Orion Rose": "Rosa Órion",
+  "Ecosystem": "Ecossistema",
+  "Original project": "Projeto original",
+  "StellarHub by Esteban Arosemena and Claude (GNU GPLv3).": "StellarHub por Esteban Arosemena e Claude (GNU GPLv3).",
+  "Version {v}. Part of the ANTARES ecosystem — PC cleaner & control center.": "Versão {v}. Parte do ecossistema ANTARES: limpador e central de controle do seu PC.",
+  "Python, pywebview and WebView2; three.js for the 3D model; Plus Jakarta Sans font.": "Python, pywebview e WebView2; three.js para o modelo 3D; fonte Plus Jakarta Sans.",
+  "Python, pywebview and {engine}; three.js for the 3D model; Plus Jakarta Sans font.": "Python, pywebview e {engine}; three.js para o modelo 3D; fonte Plus Jakarta Sans.",
+  "Orbital, an original set (CC0). The soft hover sound is based on “UI hover” by unfa on Freesound (CC0).": "Orbital, um conjunto original (CC0). O som suave ao passar o cursor baseia-se em “UI hover” de unfa no Freesound (CC0)."
 }

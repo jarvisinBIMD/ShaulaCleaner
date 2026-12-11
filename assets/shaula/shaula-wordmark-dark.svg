@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 64">
+  <title>SHAULA — Wordmark (Dark)</title>
+  <g transform="translate(12, 10)" fill="#F1F0E8">
+    <g transform="translate(0, 0)"><path d="M 72 0 H 20 C 6 0 0 5.5 0 13.5 C 0 21.5 6 27 20 27 H 53 C 58 27 60 28.5 60 30.5 C 60 32.5 58 34 53 34 H 3 V 44 H 56 C 70 44 76 38.5 76 30.5 C 76 22.5 70 17 56 17 H 23 C 18 17 16 15.5 16 13.5 C 16 11.5 18 10 23 10 H 72 Z"/></g>
+    <g transform="translate(82, 0)"><path d="M 0 0 H 17 V 16.5 H 55 V 0 H 72 V 44 H 55 V 27.5 H 17 V 44 H 0 Z"/></g>
+    <g transform="translate(160, 0)"><path d="M 28 0 H 48 L 76 44 H 57 L 51 34 H 25 L 19 44 H 0 Z M 38 11 L 30 24.5 H 46 Z" fill-rule="evenodd"/></g>
+    <g transform="translate(242, 0)"><path d="M 0 0 H 17 V 25 C 17 30.5 19.5 33.5 25 33.5 H 49 C 54.5 33.5 57 30.5 57 25 V 0 H 74 V 25 C 74 37.5 67 44 52 44 H 22 C 7 44 0 37.5 0 25 Z"/></g>
+    <g transform="translate(322, 0)"><path d="M 0 0 H 17 V 33.5 H 62 V 44 H 0 Z"/></g>
+    <g transform="translate(390, 0)"><path d="M 28 0 H 48 L 76 44 H 57 L 51 34 H 25 L 19 44 H 0 Z M 38 11 L 30 24.5 H 46 Z" fill-rule="evenodd"/></g>
+  </g>
+</svg>

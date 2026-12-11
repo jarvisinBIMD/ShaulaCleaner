@@ -1,5 +1,6 @@
 {
-  "Open StellarHub": "Открыть StellarHub",
+  "Open ShaulaCleaner": "Открыть ShaulaCleaner",
+  "Open StellarHub": "Открыть ShaulaCleaner",
   "Always-on-top widget": "Виджет поверх окон",
   "Live Monitor": "Мониторинг",
   "Optimize everything": "Оптимизировать всё",
@@ -7,6 +8,7 @@
   "Analyze the disk": "Проанализировать диск",
   "Turn on administrator mode": "Включить режим администратора",
   "Settings": "Параметры",
-  "Quit StellarHub": "Выйти из StellarHub",
+  "Quit ShaulaCleaner": "Выйти из ShaulaCleaner",
+  "Quit StellarHub": "Выйти из ShaulaCleaner",
   "Modules": "Модули"
 }

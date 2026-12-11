@@ -167,7 +167,7 @@ def main():
         from . import lazypage
         api._page = "deferred"
     _phase("api built")
-    title = tr("StellarHub (administrator)") if caps.has("admin") and is_admin() else "StellarHub"
+    title = tr("ShaulaCleaner (administrator)") if caps.has("admin") and is_admin() else "ShaulaCleaner"
     if caps.has("customChrome"):
         from .chrome import Chrome
         _phase("chrome imported")

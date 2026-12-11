@@ -19,8 +19,8 @@ OUT = os.path.join(ROOT, "build", "assets")
 from stellarhub import VERSION  # noqa: E402
 from stellarhub.tray import make_icon_image, save_ico  # noqa: E402
 
-SPACE_TOP, SPACE_BOTTOM = (6, 10, 20), (14, 22, 42)  # #060A14 → a slightly lifted navy, as in the app
-CORAL, ICE = (255, 122, 102), (158, 214, 255)
+SPACE_TOP, SPACE_BOTTOM = (11, 14, 20), (20, 25, 35)  # ANTARES Obsidian #0B0E14 → #141923
+CORAL, ICE = (56, 189, 248), (158, 214, 255)          # Shaula Starlight cyan & ice
 
 
 def icon():
@@ -146,13 +146,13 @@ def version_file():
                     date=(0, 0)),
   kids=[
     StringFileInfo([StringTable('040904B0', [
-      StringStruct('CompanyName', 'Esteban Arosemena'),
-      StringStruct('FileDescription', 'StellarHub'),
+      StringStruct('CompanyName', 'ANTARES Ecosystem'),
+      StringStruct('FileDescription', 'ShaulaCleaner — ANTARES PC Cleaner & Control Center'),
       StringStruct('FileVersion', '{VERSION}'),
-      StringStruct('InternalName', 'StellarHub'),
-      StringStruct('LegalCopyright', 'Copyright (C) Esteban Arosemena. Licensed under the GNU GPL v3.'),
-      StringStruct('OriginalFilename', 'StellarHub.exe'),
-      StringStruct('ProductName', 'StellarHub'),
+      StringStruct('InternalName', 'ShaulaCleaner'),
+      StringStruct('LegalCopyright', 'ANTARES Ecosystem (fork of StellarHub by Esteban Arosemena, GNU GPL v3).'),
+      StringStruct('OriginalFilename', 'ShaulaCleaner.exe'),
+      StringStruct('ProductName', 'ShaulaCleaner'),
       StringStruct('ProductVersion', '{VERSION}')])]),
     VarFileInfo([VarStruct('Translation', [1033, 1200])])
   ]

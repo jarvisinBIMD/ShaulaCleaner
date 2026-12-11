@@ -21,7 +21,7 @@ class TitleBarFollowsTheTheme(unittest.TestCase):
             winmgr.style_titlebar(win)
         got = dict(calls)
         self.assertEqual(got[20], 1)
-        self.assertEqual(got[35], 0x2F1A11)                 # Dusk's #111A2F as 0x00BBGGRR
+        self.assertEqual(got[35], 0x130F0D)                 # ANTARES Dusk's #0D0F13 as 0x00BBGGRR
         calls.clear()
         with mock.patch.object(winmgr.ctypes, "windll", mock.Mock(dwmapi=Dwm)), \
                 mock.patch.object(winmgr, "theme", return_value="eclipse"), mock.patch.object(winmgr, "_light", [True]):

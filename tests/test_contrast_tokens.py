@@ -120,7 +120,7 @@ class Tokens(unittest.TestCase):
                     self.assertGreaterEqual(ratio(on, col), 4.5, f"{theme}/{mode}: --on-accent on {c}")
                     for g, gc in light_grounds(theme).items():
                         self.assertGreaterEqual(ratio(col, gc), 4.5, f"{theme}/{mode}: accent text {c} on {g}")
-        self.assertEqual(rgba(tokens("deep", "dark")["--on-accent"])[:3], [0x1C, 0x0A, 0x06])
+        self.assertEqual(rgba(tokens("deep", "dark")["--on-accent"])[:3], [0x08, 0x13, 0x1E])
 
     def test_light_dims_and_shadows_are_softer(self):
         dark, light = tokens("deep", "dark"), tokens("deep", "light")

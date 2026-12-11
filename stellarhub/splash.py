@@ -89,14 +89,9 @@ def _font(name, size):
 
 
 def _brand_font(size):
-    """The name in the app's brand face (Unbounded 500, bundled with the UI), like the top bar and the installer."""
+    """The name in the app's ANTARES brand face (Plus Jakarta Sans SemiBold, bundled with the UI)."""
     try:
-        f = ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui", "fonts", "unbounded-latin.woff2"), size)
-        try:
-            f.set_variation_by_axes([500])
-        except (OSError, AttributeError):
-            pass
-        return f
+        return ImageFont.truetype(os.path.join(os.path.dirname(os.path.abspath(__file__)), "ui", "fonts", "PlusJakartaSans-SemiBold.ttf"), size)
     except OSError:
         return _font("seguisb.ttf", size)
 
@@ -157,16 +152,16 @@ class _Card:
         # --- the patch of space: dark enough to read on a light wallpaper, no edges anywhere
         sky = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         sd = ImageDraw.Draw(sky)
-        sd.ellipse((cx - int(225 * s), int(92 * s), cx + int(225 * s), int(548 * s)), fill=(6, 9, 20, 246))  # near-opaque: text behind doesn't show
+        sd.ellipse((cx - int(225 * s), int(92 * s), cx + int(225 * s), int(548 * s)), fill=(11, 14, 20, 248))  # ANTARES Obsidian
         base.alpha_composite(sky.filter(ImageFilter.GaussianBlur(int(46 * s))))
         neb = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         nd = ImageDraw.Draw(neb)
         pcx, pcy = cx, ly + n * .53
         r = int(130 * s)
-        nd.ellipse((pcx - r, pcy - r, pcx + r, pcy + r), fill=(255, 112, 92, 64))               # warm, behind the planet
+        nd.ellipse((pcx - r, pcy - r, pcx + r, pcy + r), fill=(56, 189, 248, 64))                # Shaula Starlight cyan glow
         r2 = int(90 * s)
         mx, my = cx + n * .30, ly + n * .16
-        nd.ellipse((mx - r2, my - r2, mx + r2, my + r2), fill=(120, 190, 255, 40))               # cool, toward the moon
+        nd.ellipse((mx - r2, my - r2, mx + r2, my + r2), fill=(158, 214, 255, 42))              # Ice starlight accent
         base.alpha_composite(neb.filter(ImageFilter.GaussianBlur(int(55 * s))))
         moon = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         mmx, mmy, mr = lx + n * .775, ly + n * .2, n * .048
@@ -199,8 +194,8 @@ class _Card:
             self._drawn_whole = False  # never kept: the next start draws it again
 
         # --- the name, with a real shadow
-        name = _brand_font(int(46 * s))
-        self._shadowed(base, (cx, self.name_y), "StellarHub", name, (243, 246, 252, 255), dy=int(4 * s), blur=int(9 * s),
+        name = _brand_font(int(44 * s))
+        self._shadowed(base, (cx, self.name_y), "ShaulaCleaner", name, (241, 240, 232, 255), dy=int(4 * s), blur=int(9 * s),
                        a=235)
         base.putalpha(ImageChops.multiply(base.getchannel("A"), self.fade))
         return base
@@ -485,7 +480,7 @@ class _CardCache:
     as the user can write, and the elevated copy reads it too: nothing in it is ever run or unpickled, every size is
     checked against what the card expects, and anything off means the card is simply drawn again."""
 
-    MAGIC = b"StellarHub splash cache 1\n"
+    MAGIC = b"ShaulaCleaner splash cache 2\n"
     MAPS = ("_vis", "_glowreg", "_ang", "_hole")
     LIMIT = 64 << 20
 

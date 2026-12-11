@@ -16,5 +16,14 @@
   "Back to the usual order": "恢复默认顺序",
   "{os} does not report it": "{os} 未提供",
   "macOS does not let apps read the processor temperature without administrator rights.": "macOS 不允许应用在没有管理员权限的情况下读取处理器温度。",
-  "Linux reports no processor temperature on this PC: no hardware sensor driver gives one. Loading the processor’s sensor module (coretemp for Intel, k10temp for AMD) usually makes it appear.": "Linux 在这台电脑上没有提供处理器温度：没有传感器驱动提供该数据。加载处理器的传感器模块（Intel 用 coretemp，AMD 用 k10temp）通常就能显示。"
+  "Linux reports no processor temperature on this PC: no hardware sensor driver gives one. Loading the processor’s sensor module (coretemp for Intel, k10temp for AMD) usually makes it appear.": "Linux 在这台电脑上没有提供处理器温度：没有传感器驱动提供该数据。加载处理器的传感器模块（Intel 用 coretemp，AMD 用 k10temp）通常就能显示。",
+  "Shaula Starlight": "Shaula 星光蓝",
+  "Orion Rose": "猎户玫红",
+  "Ecosystem": "生态系统",
+  "Original project": "原始项目",
+  "StellarHub by Esteban Arosemena and Claude (GNU GPLv3).": "由 Esteban Arosemena 与 Claude 开发的 StellarHub（GNU GPLv3）。",
+  "Version {v}. Part of the ANTARES ecosystem — PC cleaner & control center.": "版本 {v}。ANTARES 生态成员 —— PC 清理与控制中心。",
+  "Python, pywebview and WebView2; three.js for the 3D model; Plus Jakarta Sans font.": "Python、pywebview 与 WebView2；three.js 渲染 3D 模型；Plus Jakarta Sans 字体。",
+  "Python, pywebview and {engine}; three.js for the 3D model; Plus Jakarta Sans font.": "Python、pywebview 与 {engine}；three.js 渲染 3D 模型；Plus Jakarta Sans 字体。",
+  "Orbital, an original set (CC0). The soft hover sound is based on “UI hover” by unfa on Freesound (CC0).": "Orbital 原创音效集（CC0）。轻柔悬停音效基于 Freesound 上 unfa 的“UI hover”（CC0）。"
 }

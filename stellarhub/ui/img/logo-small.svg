@@ -1,27 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
-  <!-- StellarHub app icon, simplified for 32 px and below (favicons, small UI): no stars, shadow or glow,
-       a bolder ring and a bigger planet. The full drawing is logo.svg. -->
-  <defs>
-    <clipPath id="t"><rect x=".96" y=".96" width="30.08" height="30.08" rx="7"/></clipPath>
-    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#1B2A4E"/>
-      <stop offset="1" stop-color="#070B16"/>
-    </linearGradient>
-    <radialGradient id="pl" cx="12.8" cy="13.6" r="13.7" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#FFBAA6"/>
-      <stop offset=".6" stop-color="#FC7A66"/>
-      <stop offset="1" stop-color="#B53A3F"/>
-    </radialGradient>
-  </defs>
-  <g clip-path="url(#t)">
-    <rect width="32" height="32" fill="url(#bg)"/>
-    <g transform="rotate(-20 16 16.96)" fill="none" stroke-width="2.56">
-      <path d="M4.16 16.96A11.84 3.36 0 0 1 27.84 16.96" stroke="#7FB4E4"/>
-    </g>
-    <circle cx="16" cy="16.96" r="7.2" fill="url(#pl)"/>
-    <g transform="rotate(-20 16 16.96)" fill="none" stroke-width="2.56">
-      <path d="M27.84 16.96A11.84 3.36 0 0 1 4.16 16.96" stroke="#C4EAFF"/>
-    </g>
-    <circle cx="25.12" cy="5.92" r="2.08" fill="#E2F2FF"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <title>ShaulaCleaner</title>
+  <rect x="1" y="1" width="22" height="22" rx="5.5" fill="#0E1014" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1"/>
+  <g transform="translate(4.3, 6.6) scale(0.202)">
+    <path d="M 72 0 H 20 C 6 0 0 5.5 0 13.5 C 0 21.5 6 27 20 27 H 53 C 58 27 60 28.5 60 30.5 C 60 32.5 58 34 53 34 H 3 V 44 H 56 C 70 44 76 38.5 76 30.5 C 76 22.5 70 17 56 17 H 23 C 18 17 16 15.5 16 13.5 C 16 11.5 18 10 23 10 H 72 Z" fill="#F4F3EE"/>
   </g>
+  <rect x="5" y="18.2" width="14" height="1.6" rx="0.8" fill="#38BDF8"/>
 </svg>

@@ -1,4 +1,4 @@
-﻿; StellarHub installer (Inno Setup 6.7 or later). Built by packaging/build.ps1, which passes the version:
+; StellarHub installer (Inno Setup 6.7 or later). Built by packaging/build.ps1, which passes the version:
 ;   ISCC.exe /DAppVersion=0.2.0 packaging\StellarHub.iss
 ;
 ; What it does, and nothing else: copies StellarHub to the user's own programs folder (%LOCALAPPDATA%\Programs, no
@@ -27,7 +27,7 @@
   #error Pass the version: ISCC /DAppVersion=x.y.z StellarHub.iss
 #endif
 
-#define AppName "StellarHub"
+#define AppName "ShaulaCleaner"
 #define AppExe "StellarHub.exe"
 #define AppUrl "https://github.com/estebanarosemena/StellarHub"
 #define A "..\build\assets\"

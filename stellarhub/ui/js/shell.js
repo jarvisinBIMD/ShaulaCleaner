@@ -633,7 +633,7 @@ const BUILTIN = [
   { t: SH.t('Change the animation intensity'), go: 'settings', section: 'motion', ic: 'sparkle' },
   { t: SH.t('Change the sound volume'), go: 'settings', section: 'sound', ic: 'speaker' },
   { t: SH.t('Change the Home view'), go: 'settings', section: 'home', ic: 'layers' },
-  { t: SH.t('Check for StellarHub updates'), go: 'settings', section: 'updates', ic: 'download' },
+  { t: SH.t('Check for ShaulaCleaner updates'), go: 'settings', section: 'updates', ic: 'download' },
   /* light mode (3.0.0): each shows only while it would change something */
   { t: SH.t('Switch to light mode'), ic: 'sun', run: () => setColorMode('light'), when: () => S().colorMode !== 'light' },
   { t: SH.t('Switch to dark mode'), ic: 'moon', run: () => setColorMode('dark'), when: () => S().colorMode !== 'dark' },
@@ -713,7 +713,7 @@ SH.openPalette = openPal;
 SH.paletteItems = paletteItems; SH.dockStatus = dockStatus;
 
 /* ================= settings ================= */
-const ACCENTS = [['#FF7A66', '#9ED6FF', SH.t('Coral and ice')], ['#9ED6FF', '#FF9E7A', SH.t('Ice and coral')], ['#F4C26B', '#8FD3E8', SH.t('Amber')], ['#7FE0B4', '#FFB08A', SH.t('Mint')], ['#FF8FB1', '#A6E3FF', SH.t('Pink')], ['#C9D4E8', '#FF7A66', SH.t('Silver')]];
+const ACCENTS = [['#38BDF8', '#9ED6FF', SH.t('Shaula Starlight')], ['#FF7A66', '#9ED6FF', SH.t('Coral and ice')], ['#F4C26B', '#8FD3E8', SH.t('Amber')], ['#2DD4BF', '#9ED6FF', SH.t('Mint')], ['#FB7185', '#9ED6FF', SH.t('Orion Rose')], ['#C9D4E8', '#38BDF8', SH.t('Silver')]];
 const ZOOMS = [['0.8', '80 %'], ['0.9', '90 %'], ['1', '100 %'], ['1.1', '110 %'], ['1.15', '115 %'], ['1.25', '125 %'], ['1.4', '140 %']];
 /* language picker: flags drawn as small SVGs (no emoji, which Windows shows as letters) */
 const STAR = (cx, cy, r, rot = 0) => { let d = ''; for (let i = 0; i < 10; i++) { const a = rot - Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .4 : r; d += (i ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(2) + ' ' + (cy + rr * Math.sin(a)).toFixed(2); } return d + 'Z'; };
@@ -774,7 +774,7 @@ function sectionHTML(id) {
        so it follows a Windows switch with the sheet open. Theme: one choice for both modes; each button carries the dark
        and the light name (SH.themeName) and shows the one of the mode in use, and one quiet line names the other three. */
     case 'look': { const tn = (id, m) => SH.themeName(id, m), both = id => `<i class="thsw" data-th="${id}"></i><span class="dm-only">${tn(id, 'dark')}</span><span class="lm-only">${tn(id, 'light')}</span>`;
-      return `<h3>${t('Appearance')}</h3><p>${t('How StellarHub looks.')}</p>
+      return `<h3>${t('Appearance')}</h3><p>${t('How ShaulaCleaner looks.')}</p>
       <div class="set"><div class="lbl"><div>${t('Mode')}<span>${isWin() ? t('Match Windows follows the light or dark setting in Windows, and changes with it.') : t('Match {os} follows the light or dark setting of {os}, and changes with it.', { os: esc(SH.osName) })}</span></div></div>${seg('colorMode', [['system', isWin() ? t('Match Windows') : t('Match {os}', { os: esc(SH.osName) })], ['light', t('Light')], ['dark', t('Dark')]])}</div>
       <div class="set"><div class="lbl"><div>${t('Theme')}<span class="dm-only">${t('Each theme has a light and a dark version. In light mode they are {a}, {b} and {c}.', { a: tn('deep', 'light'), b: tn('dusk', 'light'), c: tn('eclipse', 'light') })}</span><span class="lm-only">${t('Each theme has a light and a dark version. In dark mode they are {a}, {b} and {c}.', { a: tn('deep', 'dark'), b: tn('dusk', 'dark'), c: tn('eclipse', 'dark') })}</span></div></div>${seg('theme', SH.THEMES.map(id => [id, both(id)]))}</div>
       <div class="set"><div class="lbl"><div>${t('Colors')}<span class="lm-only">${t('In light mode, colors are drawn a little deeper so text stays easy to read.')}</span></div></div><div class="sw-row" id="swatches">${ACCENTS.map(([a, b, n]) => `<button class="swatch${st.accent === a && st.accent2 === b ? ' on' : ''}" style="--s:${a};--s2:${b}" data-a="${a}" data-b="${b}" aria-label="${n}" title="${n}"></button>`).join('')}
@@ -813,7 +813,7 @@ function sectionHTML(id) {
       ${tog('soundTasks', t('Tasks'), t('Scans, loading, refreshing, deleting, undoing and copying.'))}
       ${tog('soundSystem', t('System'), SH.has('admin') ? t('Opening and quitting, administrator mode, updates, controllers, the widget and the keyboard test.') : t('Opening and quitting, updates, controllers, the widget and the keyboard test.'))}
       <div class="set inline"><div class="lbl"><div>${t('Play a sample')}<span>${t('Hear how loud they are.')}</span></div></div><button class="btn sec" data-act="soundsample">${ic('speaker')}${t('Play a sample')}</button></div>`;
-    case 'home': return `<h3>${t('Home')}</h3><p>${t('What you see when you open StellarHub.')}</p>
+    case 'home': return `<h3>${t('Home')}</h3><p>${t('What you see when you open ShaulaCleaner.')}</p>
       <div class="set"><div class="lbl">${t('PC view')}</div><div class="vcards" id="vcards">${variantCards()}</div></div>
       <div class="set"><div class="lbl"><div>${t('When the app opens')}<span>${t('Where you start each time.')}</span></div></div>${seg('startView', [['home', t('Home')], ['monitor', t('Live Monitor')], ['last', t('Where I left off')]])}</div>
       ${tog('quickActions', t('Quick actions'), t('The buttons in the Home header.'))}
@@ -845,7 +845,7 @@ function sectionHTML(id) {
       ${extRows('general') /* WP4: the Weekly report switch (weeklyReport) */}`;
     case 'tools': return `<h3>${t('Windows tools')}</h3><p>${t('The system tools that are usually hidden away, one click away.')}</p>
       <div class="tools">${TOOLS.map(([k, n, i]) => `<button class="tool" data-tool="${k}"><span class="ti">${ic(i)}</span>${n}</button>`).join('')}</div>`;
-    case 'data': return `<h3>${t('Data')}</h3><p>${t('Your settings and the data StellarHub keeps on this PC.')}</p>
+    case 'data': return `<h3>${t('Data')}</h3><p>${t('Your settings and the data ShaulaCleaner keeps on this PC.')}</p>
       <div class="set inline"><div class="lbl"><div>${t('Export settings')}<span>${t('A .json file to take them to another PC.')}</span></div></div><button class="btn sec" data-act="export">${ic('upload')}${t('Export')}</button></div>
       <div class="set inline"><div class="lbl"><div>${t('Import settings')}<span>${isWin() ? t('From a file you exported before. What you marked as safe and the switches that belong to this PC (open when Windows starts, always open as administrator) stay as they are.') : t('From a file you exported before. What you marked as safe and the switch that belongs to this PC (open at sign-in) stay as they are.')}</span></div></div><button class="btn sec" data-act="import">${ic('download')}${t('Import')}</button></div>
       <div class="set inline"><div class="lbl"><div>${t('Data folder')}<span>${t('Settings, logs and quarantine.')}</span></div></div><button class="btn sec" data-act="datadir">${ic('folder')}${t('Open')}</button></div>
@@ -853,25 +853,25 @@ function sectionHTML(id) {
       <div class="set inline"><div class="lbl"><div>${t('Reset settings')}<span>${t('Puts the settings back the way they came. Your scheduled tasks, history and kits are kept. You can undo it.')}</span></div></div><button class="btn danger" data-act="reset">${t('Reset')}</button></div>`;
     case 'keys': return `<h3>${t('Shortcuts')}</h3><p>${t('To get around without the mouse.')}</p>
       <div class="keys">${[['Ctrl K', t('Search for a tool or action')], ['Ctrl ,', t('Open settings')], [t('Ctrl 1 to 9'), t('Go to a module')], ['Alt ← / Alt →', t('Back and forward')], [t('Mouse side buttons'), t('Back and forward')], ['Esc', t('Close or go back Home')], [t('Double-click the top bar'), t('Maximize or restore')]].filter(([, d], i, a) => i < a.length - 1 || SH.has('customChrome')).map(([k, d]) => `<div><kbd>${SH.caps.os === 'macos' ? k.replace(/\bCtrl\b/g, '⌘').replace(/\bAlt\b/g, '⌥') : k}</kbd><span>${d}</span></div>`).join('')}</div>`;
-    case 'admin': return `<h3>${t('Administrator')}</h3><p>${t('Installing drivers, cleaning system files and repairing Windows need administrator rights. Without them, StellarHub runs in limited mode.')}</p>
-      <div class="set inline"><div class="lbl"><div>${t('Status')}<span>${state.admin ? t('StellarHub is running as administrator.') : t('You are in normal mode right now.')}</span></div></div>${state.admin ? `<span class="chip ok">${t('Administrator')}</span>` : `<button class="btn pri" data-act="admin">${t('Turn on')}</button>`}</div>
+    case 'admin': return `<h3>${t('Administrator')}</h3><p>${t('Installing drivers, cleaning system files and repairing Windows need administrator rights. Without them, ShaulaCleaner runs in limited mode.')}</p>
+      <div class="set inline"><div class="lbl"><div>${t('Status')}<span>${state.admin ? t('ShaulaCleaner is running as administrator.') : t('You are in normal mode right now.')}</span></div></div>${state.admin ? `<span class="chip ok">${t('Administrator')}</span>` : `<button class="btn pri" data-act="admin">${t('Turn on')}</button>`}</div>
       ${tog('alwaysAdmin', t('Always open as administrator'), state.portable ? t('The portable version asks Windows each time it opens, because it leaves no scheduled task on the PC.')
         /* a per-user install: its folder is the user's, so no task may open it elevated (elevation.uses_admin_task) */
-        : state.adminTask === false ? t('Windows asks each time. To open without asking, install StellarHub for all users.')
-        : t('Windows asks once when you turn it on; after that StellarHub opens as administrator without asking (like other tools, it uses a scheduled task).'))}
+        : state.adminTask === false ? t('Windows asks each time. To open without asking, install ShaulaCleaner for all users.')
+        : t('Windows asks once when you turn it on; after that ShaulaCleaner opens as administrator without asking (like other tools, it uses a scheduled task).'))}
       ${tog('adminHints', t('Suggest administrator mode'), t('A subtle hint when a feature needs it.'))}`;
-    case 'updates': return `<h3>${t('Updates')}</h3><p>${t('StellarHub updates itself from its GitHub repository.')}</p>
-      <div class="set inline"><div class="lbl"><div>${t('Installed version')}<span>StellarHub ${state.version}${state.portable ? ' · ' + t('portable') : ''}</span></div></div><button class="btn sec" data-act="checkupd">${ic('updater')}${t('Check now')}</button></div>
+    case 'updates': return `<h3>${t('Updates')}</h3><p>${t('ShaulaCleaner updates itself from its GitHub repository.')}</p>
+      <div class="set inline"><div class="lbl"><div>${t('Installed version')}<span>ShaulaCleaner ${state.version}${state.portable ? ' · ' + t('portable') : ''}</span></div></div><button class="btn sec" data-act="checkupd">${ic('updater')}${t('Check now')}</button></div>
       <div class="upd-state" id="updState"></div>
       ${tog('autoUpdate', t('Check for updates automatically'), t('When the app opens and every few hours. Big versions (like 2.0.0) are announced with a window, and small fixes (like 1.2.3) wait here.'))}
-      ${tog('autoUpdateFeatures', t('Install new features automatically'), t('Versions with new features (like 1.2.0) download in the background and install the next time you open StellarHub. Turn it off to choose each time.'))}`;
-    case 'about': return `<div class="about-h"><svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="3.2" style="fill:var(--brand)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-24 12 12)" style="stroke:var(--brand2)" stroke-width="1.4"/><circle cx="20.2" cy="8.3" r="1.5" style="fill:var(--brand2)"/></svg>
-        <div><h3>StellarHub</h3><p>${t('Version {v}. The control center for your PC.', { v: state.version + (state.portable ? ' ' + t('(portable)') : '') })}</p></div></div>
-      <div class="set inline"><div class="lbl"><div>${t('Created by')}<span>${t('Esteban Arosemena and Claude')}</span></div></div></div>
-      <div class="set inline"><div class="lbl"><div>${t('Source code')}<span>${t('Free software under the GNU GPLv3 license.')} github.com/estebanarosemena/StellarHub</span></div></div><button class="btn sec" data-act="github">${ic('external')}${t('Open in GitHub')}</button></div>
+      ${tog('autoUpdateFeatures', t('Install new features automatically'), t('Versions with new features (like 1.2.0) download in the background and install the next time you open ShaulaCleaner. Turn it off to choose each time.'))}`;
+    case 'about': return `<div class="about-h"><svg viewBox="0 0 24 24" fill="none"><rect x="1" y="1" width="22" height="22" rx="5.5" fill="#0E1014" style="stroke:var(--brand)" stroke-opacity="0.55" stroke-width="1"/><g transform="translate(4.3, 6.6) scale(0.202)"><path d="M 72 0 H 20 C 6 0 0 5.5 0 13.5 C 0 21.5 6 27 20 27 H 53 C 58 27 60 28.5 60 30.5 C 60 32.5 58 34 53 34 H 3 V 44 H 56 C 70 44 76 38.5 76 30.5 C 76 22.5 70 17 56 17 H 23 C 18 17 16 15.5 16 13.5 C 16 11.5 18 10 23 10 H 72 Z" fill="#F4F3EE"/></g><rect x="5" y="18.2" width="14" height="1.6" rx="0.8" style="fill:var(--brand)"/></svg>
+        <div><h3>ShaulaCleaner</h3><p>${t('Version {v}. Part of the ANTARES ecosystem — PC cleaner & control center.', { v: state.version + (state.portable ? ' ' + t('(portable)') : '') })}</p></div></div>
+      <div class="set inline"><div class="lbl"><div>${t('Ecosystem')}<span>ANTARES · Custom fork of StellarHub (GPLv3)</span></div></div></div>
+      <div class="set inline"><div class="lbl"><div>${t('Original project')}<span>${t('StellarHub by Esteban Arosemena and Claude (GNU GPLv3).')}</span></div></div><button class="btn sec" data-act="github">${ic('external')}${t('Open in GitHub')}</button></div>
       <div class="set"><div class="lbl"><div>${t('Languages')}<span>${t('How much code there is in each.')}</span></div></div><div id="langs" class="langs"><div class="sk" style="height:10px"></div></div></div>
-      <div class="set inline"><div class="lbl"><div>${t('Built with')}<span>${isWin() ? t('Python, pywebview and WebView2; three.js for the 3D model; Unbounded and Onest fonts.') : t('Python, pywebview and {engine}; three.js for the 3D model; Unbounded and Onest fonts.', { engine: SH.caps.os === 'macos' ? 'WebKit' : 'Qt WebEngine' })}</span></div></div></div>
-      <div class="set inline"><div class="lbl"><div>${t('Sounds')}<span>${t('Orbital, an original set made for StellarHub (CC0). The soft hover sound is based on “UI hover” by unfa on Freesound (CC0).')}</span></div></div><button class="btn sec" data-act="freesound">${ic('external')}Freesound</button></div>
+      <div class="set inline"><div class="lbl"><div>${t('Built with')}<span>${isWin() ? t('Python, pywebview and WebView2; three.js for the 3D model; Plus Jakarta Sans font.') : t('Python, pywebview and {engine}; three.js for the 3D model; Plus Jakarta Sans font.', { engine: SH.caps.os === 'macos' ? 'WebKit' : 'Qt WebEngine' })}</span></div></div></div>
+      <div class="set inline"><div class="lbl"><div>${t('Sounds')}<span>${t('Orbital, an original set (CC0). The soft hover sound is based on “UI hover” by unfa on Freesound (CC0).')}</span></div></div><button class="btn sec" data-act="freesound">${ic('external')}Freesound</button></div>
       <div class="set inline"><div class="lbl"><div>${t('Notification sound')}<span>${t('The notification sound is “UI_Single_Set 2_01” from “UI Utility Pack Vol 1” by JC Sounds on OpenGameArt, licensed under CC BY 4.0; trimmed, faded and loudness-normalized.')}</span></div></div><button class="btn sec" data-act="jcsounds">${ic('external')}OpenGameArt</button></div>
       ${extRows('about') /* 3.1: LibreHardwareMonitorLib and PawnIO (js/cputemp.js) */}
       <div class="set inline"><div class="lbl"><div>${t('This PC')}<span>${esc(SH.PC.model)}, ${esc(SH.PC.os)}</span></div></div></div>`;
@@ -1262,7 +1262,7 @@ async function askAdmin(direct, always = false) {
   if (state.admin || !SH.has('admin')) return; if (!direct && !noteShown) { showNote(); return; }
   hideNote();
   const r = await SH.relaunchAdmin(SH.resume ? SH.resume.ticket() : null, { always });
-  if (r === true) toast(SH.t('Opening StellarHub as administrator…'));
+  if (r === true) toast(SH.t('Opening ShaulaCleaner as administrator…'));
   else if (r === false) toast(SH.t("Windows didn't give permission. You're still in normal mode."), { kind: 'warning' });
   else if (r === 'busy') toast(SH.t('Something you started is still running. Open as administrator when it finishes.'), { kind: 'warning' });
   else if (r === 'isolated') toast(SH.t("A test copy of StellarHub doesn't open as administrator."), { kind: 'warning' });

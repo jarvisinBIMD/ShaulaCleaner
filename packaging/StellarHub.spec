@@ -40,6 +40,7 @@ a = Analysis(  # noqa: F821
     pathex=[ROOT],
     datas=[
         (os.path.join(ROOT, "stellarhub", "ui"), os.path.join("stellarhub", "ui")),
+        (os.path.join(ROOT, "assets", "shaula"), os.path.join("assets", "shaula")),
         (os.path.join(ASSETS, "project_stats.json"), "stellarhub"),
         # LibreHardwareMonitorLib 0.9.6 (MPL-2.0) and the four .NET Framework helpers it needs (MIT), loaded only when
         # PawnIO is installed and StellarHub runs as administrator (engine/lhm.py); their licenses and NOTICE.txt with
@@ -88,7 +89,7 @@ exe = EXE(  # noqa: F821
     a.scripts,
     [],
     exclude_binaries=True,
-    name="StellarHub",
+    name="ShaulaCleaner",
     icon=os.path.join(ASSETS, "StellarHub.ico"),
     version=os.path.join(ASSETS, "version_info.txt"),  # CompanyName, FileDescription, ProductName... (make_assets.py)
     manifest=os.path.join(SPECPATH, "StellarHub.manifest"),  # asInvoker, supportedOS, dpiAware (see the file)
@@ -103,5 +104,5 @@ coll = COLLECT(  # noqa: F821
     a.binaries,
     a.datas,
     upx=False,
-    name="StellarHub",
+    name="ShaulaCleaner",
 )

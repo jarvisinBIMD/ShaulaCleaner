@@ -2,8 +2,8 @@
 <html lang="en" data-theme="deep">
 <head>
 <meta charset="utf-8">
-<title>StellarHub widget</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='3.2' fill='%23FF7A66'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='4' transform='rotate(-24 12 12)' fill='none' stroke='%239ED6FF' stroke-width='1.4'/%3E%3C/svg%3E">
+<title>ShaulaCleaner widget</title>
+<link rel="icon" href="img/logo-small.svg" type="image/svg+xml">
 <script>
 /* light or dark before the first paint (3.0.0), so nothing flashes: ?mode=light|dark (previews, screenshots), else the
    setting cached by SH.applyMode (localStorage 'sh.cmode'): Light or Dark as chosen, Match Windows by the page's own
@@ -19,26 +19,24 @@
   d.dataset.mode = q === 'light' || q === 'dark' ? q : hc ? 'dark' : lk === 'light' || lk === 'dark' ? lk : c === 'light' || c === 'dark' ? c : c === 'system' ? (sys || m || 'dark') : (m || sys || 'dark'); try { var th = qt || localStorage.getItem('sh.theme'); if (th === 'dusk' || th === 'eclipse') d.dataset.theme = th; } catch (e) {}; })();
 </script>
 <link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/antares.css">
 <style>
   html,body{background:var(--void)}
   body{font-size:12.5px;cursor:default;overflow:hidden}
-  /* no border of its own: Windows draws the edge and corners (avoids a double frame) */
-  .w{position:fixed;inset:0;padding:10px 12px 14px;display:flex;box-shadow:inset 0 0 0 1px var(--line);flex-direction:column;
-     background:radial-gradient(300px 140px at 100% 0%, color-mix(in oklab,var(--accent2) 10%,transparent), transparent 70%),
-                radial-gradient(240px 120px at 0% 100%, color-mix(in oklab,var(--accent) 8%,transparent), transparent 70%),var(--void)}
-  .hd{display:flex;align-items:center;gap:7px;height:24px;margin-bottom:8px;color:var(--mute);font-size:11.5px;flex:none}
+  .w{position:fixed;inset:0;padding:10px 12px 12px;display:flex;box-shadow:inset 0 0 0 1px var(--line);flex-direction:column;background:var(--void)}
+  .hd{display:flex;align-items:center;gap:7px;height:24px;margin-bottom:8px;color:var(--mute);font:600 10.5px var(--mono);letter-spacing:.10em;text-transform:uppercase;flex:none}
   .hd svg.logo{width:15px;height:15px}
   .hd .sp{flex:1}
-  .hd button{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;color:var(--faint);opacity:0;transform:scale(.8);
+  .hd button{width:24px;height:24px;border-radius:2px;display:grid;place-items:center;color:var(--faint);opacity:0;transform:scale(.8);
      transition:opacity calc(160ms*var(--f)),transform calc(200ms*var(--f)) var(--e-snap),background-color calc(150ms*var(--f)),color calc(150ms*var(--f))}
   .w:hover .hd button{opacity:1;transform:scale(1)}
   .hd button:hover{background:var(--raise2);color:var(--ink)}
   .hd button svg{width:14px;height:14px}
-  #rows{flex:1;min-height:0;display:grid;gap:6px}
-  /* grid and row: cells with a name, a big value and a mini chart */
+  #rows{flex:1;min-height:0;display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}
+  /* grid and row: hairline cells */
   .L-grid #rows{grid-template-columns:repeat(2,1fr);grid-auto-rows:minmax(0,1fr)}
   .L-row #rows{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-  .c{position:relative;border-radius:10px;background:var(--raise);padding:7px 10px 0;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;column-gap:8px;overflow:hidden;
+  .c{position:relative;border-radius:0;background:var(--deep);padding:7px 10px 0;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;column-gap:8px;overflow:hidden;
      transition:background-color calc(160ms*var(--f))}
   .c:hover{background:var(--raise2)}
   .c .n{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:11.5px;white-space:nowrap}
@@ -116,10 +114,10 @@
 <div class="wrz" data-edge="nw"></div><div class="wrz" data-edge="ne"></div><div class="wrz" data-edge="sw"></div><div class="wrz" data-edge="se"></div>
 <div class="w pywebview-drag-region" id="w">
   <div class="hd pywebview-drag-region">
-    <svg class="logo" viewBox="0 0 24 24" fill="none"><defs><radialGradient id="wgShade" cx="10" cy="10.2" r="7.8" gradientUnits="userSpaceOnUse"><stop offset=".35" stop-opacity="0"/><stop offset="1" stop-opacity=".32"/></radialGradient><mask id="wgGap"><rect width="24" height="24" fill="#fff"/><path d="M22.2 12.6A10.2 3 0 0 1 1.8 12.6" transform="rotate(-20 12 12.6)" fill="none" stroke="#000" stroke-width="2.5"/></mask></defs><path d="M1.8 12.6A10.2 3 0 0 1 22.2 12.6" transform="rotate(-20 12 12.6)" style="stroke:var(--brand2)" stroke-opacity=".55" stroke-width="1.6"/><g mask="url(#wgGap)"><circle cx="12" cy="12.6" r="5.2" style="fill:var(--brand)"/><circle cx="12" cy="12.6" r="5.2" fill="url(#wgShade)"/></g><path d="M22.2 12.6A10.2 3 0 0 1 1.8 12.6" transform="rotate(-20 12 12.6)" style="stroke:var(--brand2)" stroke-width="1.6"/><circle cx="19.6" cy="4.4" r="1.5" style="fill:var(--brand2)"/></svg>
-    <span>StellarHub</span><span class="sp pywebview-drag-region"></span>
+    <svg class="logo" viewBox="0 0 24 24" fill="none"><rect x="1" y="1" width="22" height="22" rx="5.5" fill="#0E1014" style="stroke:var(--brand)" stroke-opacity="0.55" stroke-width="1"/><g transform="translate(4.3, 6.6) scale(0.202)"><path d="M 72 0 H 20 C 6 0 0 5.5 0 13.5 C 0 21.5 6 27 20 27 H 53 C 58 27 60 28.5 60 30.5 C 60 32.5 58 34 53 34 H 3 V 44 H 56 C 70 44 76 38.5 76 30.5 C 76 22.5 70 17 56 17 H 23 C 18 17 16 15.5 16 13.5 C 16 11.5 18 10 23 10 H 72 Z" fill="#F4F3EE"/></g><rect x="5" y="18.2" width="14" height="1.6" rx="0.8" style="fill:var(--brand)"/></svg>
+    <span>ShaulaCleaner</span><span class="sp pywebview-drag-region"></span>
     <button id="sizeBtn" title="Small version" data-t-attr="title"><svg class="i" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l6-6M10 14l-6 6"/></svg></button>
-    <button id="openMain" title="Open StellarHub" data-t-attr="title"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
+    <button id="openMain" title="Open ShaulaCleaner" data-t-attr="title"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg></button>
     <button id="close" title="Close the widget" data-t-attr="title"><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
   <div id="rows" class="pywebview-drag-region"></div>

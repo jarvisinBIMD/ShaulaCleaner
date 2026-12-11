@@ -16,5 +16,14 @@
   "Back to the usual order": "Torna all'ordine abituale",
   "{os} does not report it": "{os} non lo riporta",
   "macOS does not let apps read the processor temperature without administrator rights.": "macOS non permette alle app di leggere la temperatura del processore senza i diritti di amministratore.",
-  "Linux reports no processor temperature on this PC: no hardware sensor driver gives one. Loading the processor’s sensor module (coretemp for Intel, k10temp for AMD) usually makes it appear.": "Linux non riporta la temperatura del processore su questo PC: nessun driver dei sensori la fornisce. Caricare il modulo dei sensori del processore (coretemp per Intel, k10temp per AMD) di solito la fa comparire."
+  "Linux reports no processor temperature on this PC: no hardware sensor driver gives one. Loading the processor’s sensor module (coretemp for Intel, k10temp for AMD) usually makes it appear.": "Linux non riporta la temperatura del processore su questo PC: nessun driver dei sensori la fornisce. Caricare il modulo dei sensori del processore (coretemp per Intel, k10temp per AMD) di solito la fa comparire.",
+  "Shaula Starlight": "Luce stellare Shaula",
+  "Orion Rose": "Rosa Orione",
+  "Ecosystem": "Ecosistema",
+  "Original project": "Progetto originale",
+  "StellarHub by Esteban Arosemena and Claude (GNU GPLv3).": "StellarHub di Esteban Arosemena e Claude (GNU GPLv3).",
+  "Version {v}. Part of the ANTARES ecosystem — PC cleaner & control center.": "Versione {v}. Parte dell’ecosistema ANTARES: pulizia e centro di controllo del PC.",
+  "Python, pywebview and WebView2; three.js for the 3D model; Plus Jakarta Sans font.": "Python, pywebview e WebView2; three.js per il modello 3D; carattere Plus Jakarta Sans.",
+  "Python, pywebview and {engine}; three.js for the 3D model; Plus Jakarta Sans font.": "Python, pywebview e {engine}; three.js per il modello 3D; carattere Plus Jakarta Sans.",
+  "Orbital, an original set (CC0). The soft hover sound is based on “UI hover” by unfa on Freesound (CC0).": "Orbital, un set originale (CC0). Il suono leggero al passaggio è basato su “UI hover” di unfa su Freesound (CC0)."
 }

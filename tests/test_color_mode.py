@@ -17,8 +17,8 @@ os.environ["STELLARHUB_NO_SPLASH"] = "1"
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UI = os.path.join(ROOT, "stellarhub", "ui")
-PRESETS = [("#FF7A66", "#9ED6FF"), ("#9ED6FF", "#FF9E7A"), ("#F4C26B", "#8FD3E8"), ("#7FE0B4", "#FFB08A"),
-           ("#FF8FB1", "#A6E3FF"), ("#C9D4E8", "#FF7A66")]
+PRESETS = [("#38BDF8", "#9ED6FF"), ("#FF7A66", "#9ED6FF"), ("#F4C26B", "#8FD3E8"), ("#2DD4BF", "#9ED6FF"),
+           ("#FB7185", "#9ED6FF"), ("#C9D4E8", "#38BDF8")]
 
 # window, document, matchMedia (controllable: MQ.light, MQ.forced, MQ.fire()), localStorage and the Python API recorded
 PRELUDE = r"""

@@ -1,16 +1,40 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/shaula/shaula-wordmark-dark.svg">
+    <img alt="SHAULA" src="assets/shaula/shaula-wordmark-light.svg" width="240">
+  </picture>
+</p>
+
+<p align="center">
+  <img src="assets/shaula/shaula-256.png" width="128" height="128" alt="ShaulaCleaner icon">
+</p>
+
+<h1 align="center">SHAULA CLEANER</h1>
+
+<p align="center">
+  <b>ShaulaCleaner là fork của <a href="https://github.com/estebanarosemena/StellarHub">StellarHub</a> custom riêng cho BIM Team.</b><br>
+  Trung tâm dọn dẹp, tối ưu &amp; kiểm soát PC thuộc hệ sinh thái <b>ANTARES</b> — giao diện Dark Glass · Shaula Starlight (<code>#38BDF8</code>), font Plus Jakarta Sans, chạy cục bộ, không telemetry.<br>
+  Windows · macOS · Linux
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img alt="License: GPLv3" src="https://img.shields.io/badge/license-GPLv3-38BDF8?style=flat-square"></a>
+  <img alt="ANTARES Ecosystem" src="https://img.shields.io/badge/ANTARES-SHAULA%20CLEANER-0284C7?style=flat-square">
+  <img alt="Windows 10 | 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-141923?style=flat-square">
+  <img alt="Python 3.12+" src="https://img.shields.io/badge/Python-3.12%2B-141923?style=flat-square">
+</p>
+
+> [!NOTE]
+> **ShaulaCleaner là fork của [StellarHub](https://github.com/estebanarosemena/StellarHub) (GNU GPLv3), custom branding & UI theo ngôn ngữ thiết kế ANTARES.**
+> Mọi giấy phép và ghi nhận nguồn gốc của StellarHub & các thư viện đi kèm được giữ nguyên trong `LICENSE`.
+>
+> **Chạy nhanh trên Windows:**
+> ```powershell
+> python run.py
+> # Hoặc mở nhanh không hiện console: "Open ShaulaCleaner.bat"
+> ```
+
 <div align="center">
-
-# 🪐 StellarHub
-
-**The control center for your PC, on Windows, macOS and Linux.**
-Live hardware stats, drivers, apps, disk space, cleanup and hardware tests, in one carefully crafted app.
-
-[![License: GPL v3](https://img.shields.io/badge/license-GPLv3-FF7A66.svg)](LICENSE)
-![Windows 10 | 11](https://img.shields.io/badge/Windows-10%20%7C%2011-9ED6FF.svg)
-![macOS 13+ (Apple Silicon)](https://img.shields.io/badge/macOS-13%2B%20Apple%20Silicon-9ED6FF.svg)
-![Linux x86_64](https://img.shields.io/badge/Linux-x86__64-9ED6FF.svg)
-![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3572A5.svg)
-[![Release](https://img.shields.io/github/v/release/estebanarosemena/StellarHub?color=F4C26B)](https://github.com/estebanarosemena/StellarHub/releases/latest)
 
 ![StellarHub home screen](docs/img/home.png)
 

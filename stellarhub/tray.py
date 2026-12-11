@@ -7,7 +7,7 @@ import threading
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
-_CORAL = (255, 122, 102)
+_CORAL = (56, 189, 248)  # Shaula Starlight cyan
 _ICE = (158, 214, 255)
 
 
@@ -31,10 +31,17 @@ def _layer(s, color, mask):
 
 
 def make_icon_image(size=64, tile=True):
-    """The StellarHub icon: a lit coral planet inside an ice-blue ring that passes behind and in front of it,
-    with a small moon, on a deep-space navy tile. Small sizes (taskbar, tray) use a simplified, pixel-aligned
-    drawing; from 48 px up it gets the shading, the ring's shadow and a few stars.
-    tile=False draws only the planet, ring and moon (the installer artwork puts them on its own sky)."""
+    """The ShaulaCleaner (ANTARES) icon: loads the pre-rendered ANTARES mark if present,
+    falling back to a procedural Starlight icon."""
+    try:
+        import os
+        from .config import base_dir
+        png_path = os.path.join(base_dir(), "assets", "shaula", "shaula-256.png")
+        if os.path.isfile(png_path):
+            im = Image.open(png_path).convert("RGBA")
+            return im if im.size == (size, size) else im.resize((size, size), Image.LANCZOS)
+    except Exception:
+        pass
     tier = 0 if size <= 20 else 1 if size <= 40 else 2
     k = 16 if size <= 40 else 8 if size <= 128 else max(2, min(4, 2400 // size))  # drawn large, then scaled down
     s = size * k
@@ -310,7 +317,7 @@ class Tray:
         menu = Menu(
             # left click: StellarHub's own panel; the right click shows this native menu
             Item("panel", lambda i, it: a.tray_panel_toggle(), default=True, visible=False),
-            Item(L("Open StellarHub"), lambda i, it: a.show_main()),
+            Item(L("Open ShaulaCleaner"), lambda i, it: a.show_main()),
             Item(L("Always-on-top widget"), lambda i, it: a.widget_toggle(), checked=lambda it: a._widget is not None),
             # 3.0.0 Profiles: checked while on; a click on the checked one goes back to Normal
             Item(L("Gaming profile"), lambda i, it: self.profile("gaming"), checked=lambda it: self.profile_on() == "gaming"),
@@ -328,9 +335,9 @@ class Tray:
             Menu.SEPARATOR,
             # its own thread: quit() may ask "still running, quit anyway?" in a message box, and a box opened inside
             # the menu's handler on the tray thread took no clicks, and froze this menu until it was answered
-            Item(L("Quit StellarHub"), lambda i, it: threading.Thread(target=a.quit, name="tray-quit").start()),
+            Item(L("Quit ShaulaCleaner"), lambda i, it: threading.Thread(target=a.quit, name="tray-quit").start()),
         )
-        self.icon = _crisp_icon_class(pystray.Icon)("StellarHub", icon_image(), "StellarHub", menu)
+        self.icon = _crisp_icon_class(pystray.Icon)("ShaulaCleaner", icon_image(), "ShaulaCleaner", menu)
         threading.Thread(target=self.icon.run, daemon=True, name="tray").start()
         return True
 
@@ -375,7 +382,7 @@ class Tray:
             from .i18n import tr
             self.notify(tr("A test copy of StellarHub doesn't open as administrator."))
 
-    def notify(self, text, title="StellarHub", on_click=None):
+    def notify(self, text, title="ShaulaCleaner", on_click=None):
         """on_click: what a click on this notification does (it replaces the previous one's; None: nothing)."""
         try:
             if self.icon is not None:

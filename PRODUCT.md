@@ -1,4 +1,4 @@
-# StellarHub: product context
+# ShaulaCleaner (ANTARES Ecosystem): product context
 
 ## What it is
 The control center for a Windows PC: live hardware stats, drivers, program updates and removal, disk space, cleanup
@@ -17,11 +17,11 @@ confirmed first and reversible whenever possible.
 - The 12 modules, Settings, palette, dialogs, toasts, widget and tray panel: **Operate**.
 - Start screen (Pillow, `stellarhub/splash.py`) and boot overlay: brand moment, seconds long.
 
-## Brand commitments (pinned by the owner)
-- Space, galaxy, stellar: the animated starfield, the deep-space palette and the nebula wash stay.
-- Coral `#FF7A66` and ice `#9ED6FF` are the accents (users can pick other presets; the system follows `--accent`).
-- The planet-with-orbit mark is the identity; depth and a cinematic feel stay.
-- Unbounded (display) + Onest (text), both bundled.
+## Brand commitments (ANTARES × Shaula Starlight)
+- ANTARES Obsidian Dark Glass palette: `#0B0E14` canvas, `#141923` panels, `#293245` crisp borders, `#F1F0E8` warm alabaster text.
+- Shaula Starlight cyan `#38BDF8` and ice `#9ED6FF` are the signature accents (users can pick other presets; the system follows `--accent`).
+- ANTARES geometric `S` monogram mark in `#0E1014` squircle with `#38BDF8` bottom accent bar.
+- Plus Jakarta Sans (primary UI & display), bundled in `stellarhub/ui/fonts/`.
 
 ## Constraints
 - Must stay fast on integrated GPUs and on battery: `html[data-lite]`, `SH.effInt()`, intensity `min` stops loops,

@@ -9,10 +9,10 @@ from pathlib import Path
 from . import paths
 
 APP_ID = "StellarHub.App"
-BG = "#060A14"
-BG_LIGHT = "#F3F0E8"  # light mode's --void (3.0.0): Star chart's
+BG = "#08090B"
+BG_LIGHT = "#F5F4EC"  # light mode's --void (ANTARES warm architectural paper)
 # each theme's --void (css/base.css), dark and light: Deep space / Star chart, Dusk / Dawn, Eclipse / Zenith
-THEME_BG = {"deep": (BG, BG_LIGHT), "dusk": ("#111A2F", "#F6EEF0"), "eclipse": ("#000000", "#EEF1F5")}
+THEME_BG = {"deep": (BG, BG_LIGHT), "dusk": ("#0D0F13", "#F6EEF0"), "eclipse": ("#050607", "#EEF1F5")}
 FROZEN = bool(getattr(sys, "frozen", False))  # running as the installed StellarHub.exe
 PORTABLE = paths.PORTABLE                     # the portable version keeps everything in a Data folder next to the program
 # STELLARHUB_ISOLATED=1: a test copy that runs next to the user's (own lock, ports and browser profile)

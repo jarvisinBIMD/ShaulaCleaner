@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>StellarHub</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='3.2' fill='%23FF7A66'/%3E%3Cellipse cx='12' cy='12' rx='10' ry='4' transform='rotate(-24 12 12)' fill='none' stroke='%239ED6FF' stroke-width='1.4'/%3E%3C/svg%3E">
+<title>ShaulaCleaner</title>
+<link rel="icon" href="img/logo-small.svg" type="image/svg+xml">
 <script>
 /* light or dark before the first paint (3.0.0), so nothing flashes: ?mode=light|dark (previews, screenshots), else the
    setting cached by SH.applyMode (localStorage 'sh.cmode'): Light or Dark as chosen, Match Windows by the page's own
@@ -21,26 +21,24 @@
 </script>
 <style>
 /* loading screen: on the very first paint, before the stylesheets and scripts, gone once the app is ready (shell.js) */
-#boot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(600px 360px at 50% 46%,rgba(158,214,255,.07),transparent 70%),#060A14;color:#E8EEF8;font:400 13px/1.4 system-ui,"Segoe UI",sans-serif;transition:opacity .45s ease}
+#boot{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:linear-gradient(to right,rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.022) 1px,transparent 1px),#08090B;background-size:48px 48px,48px 48px;color:#F2F1EC;font:400 13px/1.4 "Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif;transition:opacity .45s ease}
 #boot.out{opacity:0;pointer-events:none}
-#boot .bt{display:flex;flex-direction:column;align-items:center;gap:18px}
-#boot svg{width:84px;height:84px;overflow:visible;filter:drop-shadow(0 0 22px rgba(255,122,102,.28))}
-#boot .moon{transform-origin:12px 12.6px;animation:btOrbit 2.6s linear infinite}
-#boot .planet{transform-origin:12px 12.6px;animation:btBreath 2.6s ease-in-out infinite}
-#boot b{font:600 19px/1 system-ui,"Segoe UI",sans-serif;letter-spacing:-.01em}
-#boot .bar{position:relative;width:150px;height:3px;border-radius:2px;background:rgba(232,238,248,.08);overflow:hidden}
-#boot .bar i{position:absolute;top:0;bottom:0;width:38%;border-radius:2px;background:linear-gradient(90deg,#9ED6FF,#FF7A66);animation:btBar 1.3s ease-in-out infinite}
-#boot .msg{min-height:18px;max-width:320px;text-align:center;color:rgba(232,238,248,.55);font-size:12.5px;transition:opacity .3s}
-@keyframes btOrbit{to{transform:rotate(360deg)}}
-@keyframes btBreath{50%{transform:scale(1.06)}}
-@keyframes btBar{from{left:-38%}to{left:100%}}
-@media (prefers-reduced-motion:reduce){#boot .moon,#boot .planet{animation:none}#boot .bar i{animation:none;left:0;width:100%;opacity:.5}}
-/* light mode: the same planet on the daylight ground */
-html[data-mode=light] #boot{background:radial-gradient(600px 360px at 50% 46%,rgba(158,214,255,.22),transparent 70%),#F3F6FB;color:#0E1626}
-html[data-mode=light] #boot svg{filter:drop-shadow(0 6px 16px rgba(191,63,43,.22))}
-html[data-mode=light] #boot .bar{background:rgba(14,22,38,.09)}
-html[data-mode=light] #boot .msg{color:rgba(14,22,38,.62)}
-html[data-mode=light][data-theme=deep] #boot{background:radial-gradient(600px 360px at 50% 46%,rgba(255,255,255,.7),transparent 70%),#F3F0E8;color:#141A2A}
+#boot .bt{display:flex;flex-direction:column;align-items:center;gap:14px;padding:28px 36px;border:1px solid rgba(255,255,255,.11);background:#0B0D10}
+#boot svg{width:68px;height:68px;overflow:visible}
+#boot .planet{transform-origin:128px 128px;animation:btBreath 2.6s ease-in-out infinite}
+#boot b{font:700 15px/1 "Plus Jakarta Sans",system-ui,"Segoe UI",sans-serif;letter-spacing:.14em;text-transform:uppercase}
+#boot .bar{position:relative;width:180px;height:2px;border-radius:0;background:rgba(255,255,255,.12);overflow:hidden}
+#boot .bar i{position:absolute;top:0;bottom:0;width:40%;border-radius:0;background:#38BDF8;animation:btBar 1.3s ease-in-out infinite}
+#boot .msg{min-height:18px;max-width:320px;text-align:center;color:#8E929B;font:500 10.5px/1.4 "JetBrains Mono",Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;transition:opacity .3s}
+@keyframes btBreath{50%{transform:scale(1.03)}}
+@keyframes btBar{from{left:-40%}to{left:100%}}
+@media (prefers-reduced-motion:reduce){#boot .planet{animation:none}#boot .bar i{animation:none;left:0;width:100%;opacity:.5}}
+/* light mode */
+html[data-mode=light] #boot{background:linear-gradient(to right,rgba(17,18,20,.03) 1px,transparent 1px),linear-gradient(to bottom,rgba(17,18,20,.03) 1px,transparent 1px),#F5F4EC;background-size:48px 48px,48px 48px;color:#111214}
+html[data-mode=light] #boot .bt{border-color:rgba(17,18,20,.14);background:#FFFFFF}
+html[data-mode=light] #boot .bar{background:rgba(17,18,20,.12)}
+html[data-mode=light] #boot .msg{color:#5C6068}
+html[data-mode=light][data-theme=deep] #boot{background:#F5F4EC;color:#111214}
 html[data-mode=light][data-theme=dusk] #boot{background:radial-gradient(700px 300px at 50% 104%,#FFEAD9,transparent 72%),linear-gradient(180deg,#ECEDF8,#F6EEF0 55%,#FCEADD);color:#2A1F2E}
 html[data-mode=light][data-theme=eclipse] #boot{background:radial-gradient(600px 360px at 50% 46%,#FFFFFF,transparent 70%),#EEF1F5;color:#05080F}
 </style>
@@ -80,11 +78,13 @@ html[data-mode=light][data-theme=eclipse] #boot{background:radial-gradient(600px
 <link rel="stylesheet" href="css/pcfit.css">
 <!-- 3.4: shutting down and restarting: countdowns, "Restart needed", "Shut down or restart at a time" (js/power.js) -->
 <link rel="stylesheet" href="css/power.css">
+<!-- ANTARES Ecosystem architectural precision layer -->
+<link rel="stylesheet" href="css/antares.css">
 </head>
 <body>
 <div id="boot" aria-busy="true"><div class="bt">
-  <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M1.8 12.6A10.2 3 0 0 1 22.2 12.6" transform="rotate(-20 12 12.6)" stroke="#9ED6FF" stroke-opacity=".5" stroke-width="1.1"/><circle class="planet" cx="12" cy="12.6" r="5.2" fill="#FF7A66"/><path d="M22.2 12.6A10.2 3 0 0 1 1.8 12.6" transform="rotate(-20 12 12.6)" stroke="#9ED6FF" stroke-width="1.1"/><circle class="moon" cx="19.6" cy="4.4" r="1.4" fill="#9ED6FF"/></svg>
-  <b>StellarHub</b><div class="bar"><i></i></div><div class="msg" id="bootMsg"></div></div></div>
+  <svg class="planet" viewBox="0 0 256 256" fill="none" aria-hidden="true"><rect x="8" y="8" width="240" height="240" rx="52" fill="#0E1014"/><rect x="11" y="11" width="234" height="234" rx="49" fill="none" stroke="#38BDF8" stroke-opacity="0.48" stroke-width="4"/><g transform="translate(46.00, 73.24) scale(2.1579)"><path d="M 72 0 H 20 C 6 0 0 5.5 0 13.5 C 0 21.5 6 27 20 27 H 53 C 58 27 60 28.5 60 30.5 C 60 32.5 58 34 53 34 H 3 V 44 H 56 C 70 44 76 38.5 76 30.5 C 76 22.5 70 17 56 17 H 23 C 18 17 16 15.5 16 13.5 C 16 11.5 18 10 23 10 H 72 Z" fill="#F4F3EE"/></g><rect x="52" y="198" width="152" height="14" rx="7" fill="#38BDF8"/></svg>
+  <b>ShaulaCleaner</b><div class="bar"><i></i></div><div class="msg" id="bootMsg"></div></div></div>
 <div class="rz" data-edge="n"></div><div class="rz" data-edge="s"></div><div class="rz" data-edge="w"></div><div class="rz" data-edge="e"></div>
 <div class="rz" data-edge="nw"></div><div class="rz" data-edge="ne"></div><div class="rz" data-edge="sw"></div><div class="rz" data-edge="se"></div>
 <div class="atmo"></div>
@@ -92,8 +92,8 @@ html[data-mode=light][data-theme=eclipse] #boot{background:radial-gradient(600px
 
 <header class="top">
   <div class="brand" id="brand" title="Go Home">
-    <svg viewBox="0 0 24 24" fill="none"><defs><radialGradient id="brandShade" cx="10" cy="10.2" r="7.8" gradientUnits="userSpaceOnUse"><stop offset=".35" stop-opacity="0"/><stop offset="1" stop-opacity=".32"/></radialGradient><mask id="brandGap"><rect width="24" height="24" fill="#fff"/><path d="M22.2 12.6A10.2 3 0 0 1 1.8 12.6" transform="rotate(-20 12 12.6)" fill="none" stroke="#000" stroke-width="2.5"/></mask></defs><path d="M1.8 12.6A10.2 3 0 0 1 22.2 12.6" transform="rotate(-20 12 12.6)" style="stroke:var(--brand2)" stroke-opacity=".55" stroke-width="1.6"/><g mask="url(#brandGap)"><circle cx="12" cy="12.6" r="5.2" style="fill:var(--brand)"/><circle cx="12" cy="12.6" r="5.2" fill="url(#brandShade)"/></g><path d="M22.2 12.6A10.2 3 0 0 1 1.8 12.6" transform="rotate(-20 12 12.6)" style="stroke:var(--brand2)" stroke-width="1.6"/><circle cx="19.6" cy="4.4" r="1.5" style="fill:var(--brand2)"/></svg>
-    StellarHub
+    <svg viewBox="0 0 24 24" fill="none"><rect x="1" y="1" width="22" height="22" rx="5.5" fill="#0E1014" style="stroke:var(--brand)" stroke-opacity="0.55" stroke-width="1"/><g transform="translate(4.3, 6.6) scale(0.202)"><path d="M 72 0 H 20 C 6 0 0 5.5 0 13.5 C 0 21.5 6 27 20 27 H 53 C 58 27 60 28.5 60 30.5 C 60 32.5 58 34 53 34 H 3 V 44 H 56 C 70 44 76 38.5 76 30.5 C 76 22.5 70 17 56 17 H 23 C 18 17 16 15.5 16 13.5 C 16 11.5 18 10 23 10 H 72 Z" fill="#F4F3EE"/></g><rect x="5" y="18.2" width="14" height="1.6" rx="0.8" style="fill:var(--brand)"/></svg>
+    <span>ShaulaCleaner</span><span class="brand-sub">ANTARES</span>
   </div>
   <button class="search" id="searchBtn" aria-label="Search" data-t-attr="aria-label">
     <svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>
