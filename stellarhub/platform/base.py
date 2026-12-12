@@ -444,6 +444,33 @@ class packages:
         """bool: open the system's own updates page (macOS: System Settings > Software Update; Linux: the desktop's
         software centre), False when there is none."""
 
+    # App Hangar (4.3.0, posix/apps.py). References: cask:<token>, formula:<name> (macOS); flatpak:<app id>,
+    # native:<binary>:<deb>|<rpm>|<arch>|<suse> (Linux). Windows keeps winget (engine/hangar.py): status None, the rest
+    # NotAvailable.
+    def hangar_status():
+        """{"tool": "brew" | "flatpak", "found": bool, "setup": what the page offers to set up ("brew" | "flatpak" |
+        "flathub") or None, "remote": where Flathub is ("user" | "system" | None, Linux), "family": deb | rpm |
+        arch | suse | None (Linux)}. Quick: no network."""
+
+    def hangar_installed(job, refs):
+        """{"installed": the references of `refs` that are installed, "all": every reference installed (for search
+        results), "error": str | None}. Read-only."""
+
+    def hangar_search(job, query, limit=40):
+        """{"q", "items": [{id (a reference), name, version, source ("brew" | "flathub"), desc}], "more"}. Read-only."""
+
+    def hangar_install(job, ref, on_line=None):
+        """(state "done" | "skip" | "fail" | "cancel", message or None, extra {terminal: the user has to run it in
+        Terminal (macOS, it asks for the password)}). Checks `ref` first; never a shell; never sudo."""
+
+    def hangar_setup(job, what, on_line=None):
+        """Sets up the source the page offered: "brew" (macOS: copies the official command, opens Terminal),
+        "flatpak" (Linux: installs it, polkit asks, and adds Flathub for the user), "flathub" (only the remote).
+        (state, message, extra)."""
+
+    def hangar_terminal(ref):
+        """macOS: copies the install command of `ref` and opens Terminal: {"ok", "cmd", "copied"}; else None."""
+
 
 # ---------------------------------------------------------------------------------------------------- selfupdate
 class selfupdate:
@@ -520,11 +547,51 @@ class selfupdate:
         kept it or the user cancelled."""
 
 
+# ------------------------------------------------------------------------------------- cleaner (4.3.0)
+class cleaner:
+    """Super Optimizer > Cleanup on macOS and Linux: a closed list of folders per system (macos/cleaner.py,
+    linux/cleaner.py), the rules and the work in posix/clean.py (Windows' are engine/removal/cleaner.py). Results have
+    the shape of Windows' cleaner.scan / cleaner.clean."""
+
+    @posix_only
+    def categories():
+        """{id: category}: label, group, roots / globs, temp, mine, trash, process, default, desc, skipNames, refused."""
+
+    @posix_only
+    def scan(days=7, exclude=(), on_item=None):
+        """Measures every category (read-only): [{id, label, group, desc, size, count, default, needs_admin, busy,
+        process, rows?, rest?, keptSize?, keptCount?, skipped?, skipReason?}]; on_item(item) as each one is done."""
+
+    @posix_only
+    def clean(ids, days=7, exclude=(), cancel=None, on_progress=None):
+        """Cleans those categories: {freed, deleted, skipped, cancelled, per: {id: bytes}, partial: [ids]}."""
+
+
+# ---------------------------------------------------------------------------------- startitems (4.3.0)
+class startitems:
+    """Super Optimizer > Startup on macOS (launch agents) and Linux (autostart entries, the user's systemd services);
+    Windows' is engine/optimizer.py. Every change is reversible and asks for no password."""
+
+    @posix_only
+    def list_items(job=None):
+        """{"items": [rows of Windows' startup_list shape: id, ids, onIds, name, pub, on, impact, origin, path,
+        target, hklm, missing, children, count, isrc, icon, note?, locked?, lockText?], "measured": False}."""
+
+    @posix_only
+    def set_enabled(ids, enabled):
+        """Turns those items on or off: {"ok": True, "changed": [ids]} or {"ok": False, "error", "changed"}. Every id
+        is checked before anything changes."""
+
+    @posix_only
+    def settings_page():
+        """Opens the system's own page for what starts at sign-in (macOS Login Items; Linux the autostart folder)."""
+
+
 # -------------------------------------------------------------------------------------------- for the tests
 SPEC = {"paths": paths, "instance": instance, "shell": shell, "window": window, "tray": tray,
         "autostart": autostart, "hwinfo": hwinfo, "sensors": sensors, "fs": fs, "benchio": benchio,
         "packages": packages,
-        "selfupdate": selfupdate}
+        "selfupdate": selfupdate, "cleaner": cleaner, "startitems": startitems}
 
 
 def signatures(name, os=None):

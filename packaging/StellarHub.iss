@@ -17,11 +17,12 @@
 ; file when it ends, and opens StellarHub itself the moment the files are in place (or, if the installation failed,
 ; the previous version again), so nothing is left waiting on a helper.
 ;
-; The wizard follows the Windows display language (English, Spanish, Portuguese, Italian, French, Chinese, Japanese, Russian
-; or Ukrainian); /LANG=spanish (english, portuguese, italian, french, chinesesimplified, japanese, russian, ukrainian) forces one.
+; The wizard follows the Windows display language (English, Spanish, Portuguese, Italian, French, Chinese, Japanese, Russian,
+; Ukrainian or Vietnamese); /LANG=spanish (english, portuguese, italian, french, chinesesimplified, japanese, russian,
+; ukrainian, vietnamese) forces one.
 ; Silent installs keep the current settings, or use the defaults on a first install. They can also set the options:
 ;   /OPTIONS=desktop,startup,admin,widget,updates   (the ones listed are turned on, the rest off)
-;   /APPLANG=es                             (en, es, pt, it, fr, zh, ja, ru, uk)
+;   /APPLANG=es                             (en, es, pt, it, fr, zh, ja, ru, uk, vi)
 
 #ifndef AppVersion
   #error Pass the version: ISCC /DAppVersion=x.y.z StellarHub.iss
@@ -109,6 +110,8 @@ Name: "chinesesimplified"; MessagesFile: "languages\ChineseSimplified.isl"
 Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "ukrainian"; MessagesFile: "compiler:Languages\Ukrainian.isl"
+; unofficial translation from the Inno Setup project (jrsoftware/issrc), unchanged
+Name: "vietnamese"; MessagesFile: "languages\Vietnamese.isl"
 
 [Messages]
 ; no boilerplate about the buttons on the welcome and finish pages
@@ -159,6 +162,11 @@ ukrainian.WelcomeLabel2=Буде встановлено [name/ver] на ваш �
 ukrainian.FinishedHeadingLabel=StellarHub готовий до роботи
 ukrainian.FinishedLabelNoIcons=StellarHub встановлено.
 ukrainian.FinishedLabel=StellarHub встановлено. Відкрити його можна будь-коли з меню «Пуск».
+vietnamese.WelcomeLabel1=Chào mừng bạn đến với StellarHub
+vietnamese.WelcomeLabel2=Trình cài đặt sẽ cài [name/ver] lên PC của bạn.%n%nThông số phần cứng trực tiếp, driver, ứng dụng, dung lượng ổ đĩa, dọn dẹp và kiểm tra phần cứng: mọi thứ PC của bạn cần, ở cùng một nơi.
+vietnamese.FinishedHeadingLabel=StellarHub đã sẵn sàng
+vietnamese.FinishedLabelNoIcons=Đã cài đặt StellarHub.
+vietnamese.FinishedLabel=Đã cài đặt StellarHub. Bạn có thể mở ứng dụng bất cứ lúc nào từ menu Start.
 
 [CustomMessages]
 english.AppTagline=The control center for your Windows PC
@@ -383,6 +391,31 @@ ukrainian.RunApp=Відкрити StellarHub
 ukrainian.RunNotes=Що нового у версії %1
 ukrainian.UninstRemoveData=Видалити також налаштування StellarHub та історію запланованих завдань?%n%nВиберіть «Ні», щоб зберегти їх для майбутнього встановлення.
 
+vietnamese.AppTagline=Trung tâm điều khiển cho PC Windows của bạn
+vietnamese.InfoInstalls=Cài đặt StellarHub. Nếu Windows chưa có Microsoft Edge WebView2 Runtime, trình cài đặt sẽ tải về từ Microsoft và cài luôn.
+vietnamese.InfoRequires=Yêu cầu Windows 10 (phiên bản 1809) trở lên, 64-bit.
+vietnamese.InfoFree=Miễn phí và mã nguồn mở theo giấy phép GNU GPL v3. Không quảng cáo, không cần tài khoản.
+vietnamese.LinkGitHub=StellarHub trên GitHub
+vietnamese.OptionsTitle=Chọn tùy chọn
+vietnamese.OptionsDesc=Bạn muốn StellarHub khởi động thế nào? Bạn có thể thay đổi tất cả sau trong Cài đặt.
+vietnamese.OptDesktop=Thêm lối tắt ra màn hình nền
+vietnamese.OptStartup=Mở StellarHub khi Windows khởi động
+vietnamese.OptStartupHint=Ứng dụng chờ lặng lẽ trong vùng thông báo, cạnh đồng hồ.
+vietnamese.OptAdmin=Luôn mở ở chế độ quản trị viên
+vietnamese.OptAdminHint=Mọi công cụ dùng được ngay, Windows không hỏi quyền mỗi lần.
+vietnamese.OptAdminHintUser=Mọi công cụ dùng được ngay. Windows sẽ hỏi quyền mỗi khi StellarHub mở.
+vietnamese.OptWidget=Hiện widget luôn ở trên cùng khi khởi động
+vietnamese.OptWidgetHint=Một bảng nhỏ hiển thị trực tiếp các chỉ số chính của PC, nằm trên mọi cửa sổ.
+vietnamese.OptUpdate=Luôn cập nhật StellarHub
+vietnamese.OptUpdateHint=Khi mở, StellarHub kiểm tra phiên bản mới trên GitHub và hỏi trước khi cập nhật.
+vietnamese.OptLanguage=Ngôn ngữ ứng dụng
+vietnamese.StatusApplying=Đang áp dụng lựa chọn của bạn...
+vietnamese.StatusWarm=Đang chuẩn bị StellarHub cho lần khởi động đầu tiên...
+vietnamese.RunWebView=Đang cài đặt Microsoft Edge WebView2 Runtime...
+vietnamese.RunApp=Mở StellarHub ngay
+vietnamese.RunNotes=Xem có gì mới trong phiên bản %1
+vietnamese.UninstRemoveData=Xóa luôn cả cài đặt StellarHub và lịch sử tác vụ đã lên lịch?%n%nChọn Không để giữ lại cho lần cài đặt sau.
+
 [InstallDelete]
 ; an update replaces the runtime folder completely (the old one is kept as _internal.bak until the new one is in
 ; place, see CurStepChanged), so no file from an older version is left behind
@@ -544,6 +577,7 @@ begin
     6: Result := 'ja';
     7: Result := 'ru';
     8: Result := 'uk';
+    9: Result := 'vi';
   else
     Result := 'en';
   end;
@@ -555,7 +589,7 @@ var
 begin
   Result := -1;
   Code := Lowercase(Copy(Trim(Code), 1, 2));
-  for I := 0 to 8 do
+  for I := 0 to 9 do
     if AppLangAt(I) = Code then
       Result := I;
 end;
@@ -570,6 +604,7 @@ begin
   else if WizardLanguage = 'japanese' then Result := 'ja'
   else if WizardLanguage = 'russian' then Result := 'ru'
   else if WizardLanguage = 'ukrainian' then Result := 'uk'
+  else if WizardLanguage = 'vietnamese' then Result := 'vi'
   else Result := 'en';
 end;
 
@@ -729,6 +764,7 @@ begin
   LangCombo.Items.Add('日本語');
   LangCombo.Items.Add('Русский');
   LangCombo.Items.Add('Українська');
+  LangCombo.Items.Add('Tiếng Việt');
   LangCombo.ItemIndex := AppLangIndex(WasLang);
   LangLabel.FocusControl := LangCombo;
 end;

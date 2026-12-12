@@ -1997,6 +1997,31 @@ def _whole_hash(p):
     return h.hexdigest()
 
 
+_FINE_TIMES = {"ntfs", "refs", "apfs", "ext4", "btrfs", "xfs", "zfs", "f2fs"}
+_fs_kind = {"t": 0.0, "map": {}}
+
+
+def _times_trusted(path):
+    """True when the file system holding `path` is local and stamps every write so that _identity() sees it (see
+    _keep_problem). Anything else, or unknown, is not trusted: the files are read again before a copy goes."""
+    try:
+        if _POSIX:
+            fs = _platform.get("fs")
+            if fs.drive_type(path) == "network":
+                return False
+            return (fs.mount_of(path)[1] or "").lower() in _FINE_TIMES
+        root = os.path.splitdrive(os.path.abspath(path))[0]
+        if not root or root.startswith("\\\\"):
+            return False                                  # a network share (a UNC path)
+        now = time.monotonic()
+        if now - _fs_kind["t"] > 30:                      # drives come and go: asked again after a while
+            _fs_kind["map"] = {d["letter"].upper(): (d["fs"] or "").lower() for d in drives()}
+            _fs_kind["t"] = now
+        return _fs_kind["map"].get(root.upper(), "") in _FINE_TIMES   # local fixed or removable drives only
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def _keep_problem(keep, path):
     """None when `keep` (the copy the user keeps) is still there, a different file from `path`, with the same content;
     otherwise ("keep" | "copy", why). Checked again right before each copy goes: the search may be minutes old, the kept
@@ -2013,14 +2038,32 @@ def _keep_problem(keep, path):
             return "keep", tr("That copy is the same file as the one you keep, so it was not deleted.")
         if a[3:5] != b[3:5]:            # sizes differ
             return "copy", tr("It changed since the search: it is no longer the same as the copy you keep.")
-        _hashes_hold()
-        try:
-            same = _remembered(keep, "whole", lambda: _whole_hash(keep)) == \
-                _remembered(path, "whole", lambda: _whole_hash(path))
-        finally:
-            _hashes_release()
+        # The hash the search remembered is trusted only where _identity() surely moves with every write. A file
+        # system may stamp two writes with the same time (FAT/exFAT: 2 s, HFS+: 1 s, tmpfs: ~1 ms, some network
+        # shares: worse): an edit that keeps the size then leaves that tuple untouched, the remembered hash -- of the
+        # content before the edit -- would be served as current, and the copy would go while the one the user keeps
+        # is no longer the same. There both files are read again, whole (PR #46). NTFS and ReFS move their change time
+        # on every write (a program cannot put it back), APFS, ext4, btrfs, xfs and zfs keep nanoseconds: there the
+        # remembered hash holds, and a click on a big copy costs no reading of gigabytes (4.2.0).
+        if _times_trusted(keep) and _times_trusted(path):
+            _hashes_hold()
+            try:
+                same = _remembered(keep, "whole", lambda: _whole_hash(keep)) ==                     _remembered(path, "whole", lambda: _whole_hash(path))
+            finally:
+                _hashes_release()
+        else:
+            same = _whole_hash(keep) == _whole_hash(path)
         if not same:
             return "copy", tr("It changed since the search: it is no longer the same as the copy you keep.")
+        # The two hashes are of what was on disk while they were read, and a program may write either file meanwhile
+        # (a large file takes a while to read). Both are asked for their identity once more, as late as this check
+        # can: a file that moved or changed under it is not deleted. What is left after this is the instant between
+        # this stat and the file reaching the Recycle Bin, which only the trash itself can close (the move takes the
+        # file that is there by then, not the one hashed here).
+        if _identity(path) != b:
+            return "copy", tr("It changed since the search: it is no longer the same as the copy you keep.")
+        if _identity(keep) != a:
+            return "keep", tr("The copy you keep could not be checked, so the other copies were not deleted.")
     except OSError:
         return "keep", tr("The copy you keep could not be checked, so the other copies were not deleted.")
     return None

@@ -728,6 +728,7 @@ const FLAGS = {
   ja: () => '<rect width="30" height="20" fill="#fff"/><circle cx="15" cy="10" r="6" fill="#BC002D"/>',
   ru: () => '<rect width="30" height="20" fill="#fff"/><rect y="6.67" width="30" height="6.67" fill="#0039A6"/><rect y="13.33" width="30" height="6.67" fill="#D52B1E"/>',
   uk: () => '<rect width="30" height="20" fill="#FFD700"/><rect width="30" height="10" fill="#0057B7"/>',
+  vi: () => `<rect width="30" height="20" fill="#DA251D"/><path d="${STAR(15, 10, 6)}" fill="#FFFF00"/>`,
 };
 const flag = code => code === 'auto' ? `<span class="flag auto">${ic('globe')}</span>` : `<span class="flag"><svg viewBox="0 0 30 20" aria-hidden="true">${FLAGS[code]()}</svg></span>`;
 function langPicker() {
@@ -1486,9 +1487,10 @@ addEventListener('keydown', e => {
    when the table hides something ('caps' is never emitted on Windows: nothing changes there). A module may also say
    what it is in this system's words (TAB_NAME: a tab's name; MOD_DESC: its description), e.g. the Program Updater's
    Windows tab is the system's own updates on macOS and Linux. */
-const TAB_CAP = { monitor: { health: 'monitor.health' }, updater: { store: 'updater.store', runtimes: 'updater.components', dev: 'updater.dev' } };
+const TAB_CAP = { monitor: { health: 'monitor.health' }, updater: { store: 'updater.store', runtimes: 'updater.components', dev: 'updater.dev' }, optimizer: { services: 'optimizer.services', registry: 'optimizer.registry', repair: 'optimizer.repair', performance: 'optimizer.performance', debloat: 'optimizer.debloat' } };
 const TAB_NAME = { updater: { windows: [() => !SH.has('updater.winget'), () => SH.t('System')] } };
-const MOD_DESC = { updater: [() => !SH.has('updater.winget'), () => SH.t('Your apps and the system up to date, in a single queue.')] };
+const MOD_DESC = { updater: [() => !SH.has('updater.winget'), () => SH.t('Your apps and the system up to date, in a single queue.')],
+  optimizer: [() => !SH.has('optimizer.services'), () => SH.t('Clean caches and junk files and choose what starts with you. Every change can be undone.')] };
 function applyCaps() {
   const list = SH.capsList(DOCK);
   if (list.join() !== dockNow) { dockBuild(list); dkAct.clear(); paintDockActs(); dotDirty = true; }
