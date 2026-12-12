@@ -178,7 +178,7 @@ def _wait_for_pid(pid, seconds):
         pass
 
 
-_MUTEX_NAME = r"Local\StellarHub.SingleInstance"
+_MUTEX_NAME = r"Local\ShaulaCleaner.SingleInstance"
 
 
 def lock_suffix():

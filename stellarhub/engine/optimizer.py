@@ -32,11 +32,11 @@ JOBS = {"clean_scan", "clean", "startup_list", "registry_scan", "registry_fix", 
 
 # Machine-wide copies (services, HKLM registry keys): they are only written and read by elevated runs, so
 # ProgramData's default permissions (read-only for ordinary users, nobody can tamper with them) are what we want.
-DATA = os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "StellarHub", "optimizer")
+DATA = os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "ShaulaCleaner", "optimizer")
 # Per-user copies (HKCU registry keys, the Debloat and Privacy records). In the user's own profile: an elevated run
 # can never leave them read-only for the same user's later non-elevated runs, and other users can't read them.
 USER_DATA = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Local"),
-                         "StellarHub", "optimizer")
+                         "ShaulaCleaner", "optimizer")
 
 
 def new_bid():

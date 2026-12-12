@@ -43,7 +43,7 @@ EXPORTS = {"cached", "permissions", "perm_live", "tracking_read", "tracking_set"
 JOBS = {"protection", "persistence", "perm_details", "quick_scan"}
 
 DATA = os.path.join(os.path.dirname(USER_DATA), "privacy")
-_LEGACY = os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "StellarHub", "privacy")
+_LEGACY = os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "ShaulaCleaner", "privacy")
 _DEFAULT_DATA = DATA
 _migrated = set()
 HKCU, HKLM, HKU = winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_USERS

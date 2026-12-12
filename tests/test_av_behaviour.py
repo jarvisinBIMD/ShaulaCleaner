@@ -300,30 +300,30 @@ class TasksThroughTheTaskSchedulerInterface(unittest.TestCase):
 
     def test_every_operation_goes_through_com_without_starting_schtasks(self):
         s = self.schtask
-        self.assertTrue(s.create(r"StellarHub\Update", r"C:\Program Files\StellarHub\StellarHub.exe", "--self-update"))
-        self.assertIn("<Command>", s.query_xml(r"StellarHub\Update"))
-        self.assertTrue(s.exists(r"StellarHub\Update"))
-        self.assertTrue(s.run(r"StellarHub\Update"))
-        s.end(r"StellarHub\Update")
-        self.assertTrue(s.delete(r"StellarHub\Update"))
-        self.assertFalse(s.delete(r"StellarHub\Update"))
-        self.assertEqual(s.query_xml(r"StellarHub\Update"), "")
-        self.assertFalse(s.run(r"StellarHub\Update"))
+        self.assertTrue(s.create(r"ShaulaCleaner\Update", r"C:\Program Files\StellarHub\StellarHub.exe", "--self-update"))
+        self.assertIn("<Command>", s.query_xml(r"ShaulaCleaner\Update"))
+        self.assertTrue(s.exists(r"ShaulaCleaner\Update"))
+        self.assertTrue(s.run(r"ShaulaCleaner\Update"))
+        s.end(r"ShaulaCleaner\Update")
+        self.assertTrue(s.delete(r"ShaulaCleaner\Update"))
+        self.assertFalse(s.delete(r"ShaulaCleaner\Update"))
+        self.assertEqual(s.query_xml(r"ShaulaCleaner\Update"), "")
+        self.assertFalse(s.run(r"ShaulaCleaner\Update"))
         self.assertEqual([c[0] for c in self.fake.calls],
                          ["register", "xml", "xml", "run", "stop", "delete", "delete", "xml", "run"])
         self.assertEqual(self.fake.closed, len(self.fake.calls))   # one short session each, always closed
 
     def test_a_refusal_is_an_answer_not_a_reason_to_start_schtasks(self):
         self.fake.refuse = 0x80070005   # access denied
-        self.assertFalse(self.schtask.create(r"StellarHub\Update", r"C:\x\StellarHub.exe"))
-        self.assertEqual(self.schtask.query_xml(r"StellarHub\Update"), "")
-        self.assertFalse(self.schtask.run(r"StellarHub\Update"))
-        self.assertFalse(self.schtask.delete(r"StellarHub\Update"))
+        self.assertFalse(self.schtask.create(r"ShaulaCleaner\Update", r"C:\x\StellarHub.exe"))
+        self.assertEqual(self.schtask.query_xml(r"ShaulaCleaner\Update"), "")
+        self.assertFalse(self.schtask.run(r"ShaulaCleaner\Update"))
+        self.assertFalse(self.schtask.delete(r"ShaulaCleaner\Update"))
 
     def test_schtasks_only_when_the_interface_is_not_there(self):
         with mock.patch.object(self.schtask, "_service", lambda: None), \
                 mock.patch("subprocess.run", return_value=mock.Mock(returncode=0, stdout=b"")) as run:
-            self.assertTrue(self.schtask.delete(r"StellarHub\Update"))
+            self.assertTrue(self.schtask.delete(r"ShaulaCleaner\Update"))
         self.assertEqual(run.call_args[0][0][:2], ["schtasks", "/delete"])
 
     def test_the_callers_start_no_process(self):
@@ -360,7 +360,7 @@ class TasksThroughTheTaskSchedulerInterface(unittest.TestCase):
         dom = minidom.parseString(x.split("?>", 1)[1])
         text = lambda tag: dom.getElementsByTagName(tag)[0].firstChild.nodeValue  # noqa: E731
         self.assertEqual(text("Author"), "StellarHub")
-        self.assertIn("github.com/estebanarosemena/StellarHub", text("Source"))
+        self.assertIn("github.com/jarvisinBIMD/ShaulaCleaner", text("Source"))
         self.assertIn("never runs on its own", text("Description"))
         self.assertEqual(dom.getElementsByTagName("Triggers")[0].childNodes.length, 0)   # no trigger: on demand only
         self.assertEqual(text("Hidden"), "false")
@@ -368,7 +368,7 @@ class TasksThroughTheTaskSchedulerInterface(unittest.TestCase):
 
     def test_the_names_are_split_into_folder_and_task(self):
         split = self.schtask.Scheduler.split
-        self.assertEqual(split(r"StellarHub\Open as administrator"), ("\\StellarHub", "Open as administrator"))
+        self.assertEqual(split(r"ShaulaCleaner\Open as administrator"), ("\\ShaulaCleaner", "Open as administrator"))
         self.assertEqual(split("\\Top"), ("\\", "Top"))
         self.assertEqual(split(r"\A\B\C"), ("\\A\\B", "C"))
         with self.assertRaises(ValueError):
@@ -520,7 +520,7 @@ class RunEntry(unittest.TestCase):
         self.assertEqual(self.writes, [])   # nothing there: nothing deleted
         self.value["v"] = self.a.command()
         self.assertTrue(self.a.set_enabled(False))
-        self.assertEqual(self.writes, [("del", "StellarHub")])
+        self.assertEqual(self.writes, [("del", "ShaulaCleaner")])
 
     def test_the_setting_off_reads_nothing(self):
         with mock.patch.object(self.a.settings, "read", lambda: {}), \

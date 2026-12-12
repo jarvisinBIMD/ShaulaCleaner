@@ -43,8 +43,8 @@ REPARSE = 0x400
 DATA = (_app_paths.isolated_cache("storage")
         or (os.path.join(_app_paths.local_dir(), "storage") if _POSIX else None)
         or os.path.join(os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Local"),
-                        "StellarHub", "storage"))
-_LEGACY = os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "StellarHub", "storage")
+                        "ShaulaCleaner", "storage"))
+_LEGACY = os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "ShaulaCleaner", "storage")
 
 # ---------------- types (same keys as the UI) ----------------
 EXT_TYPE = {}
@@ -1719,7 +1719,7 @@ def _protected(path):
             return tr("It's inside a folder StellarHub never touches.")
         roots = [os.environ.get("SystemRoot", r"C:\Windows"), r"C:\$Recycle.Bin", r"C:\System Volume Information"]
         pd = os.environ.get("ProgramData", r"C:\ProgramData")
-        roots += [os.path.join(pd, "Microsoft"), os.path.join(pd, "StellarHub"),
+        roots += [os.path.join(pd, "Microsoft"), os.path.join(pd, "ShaulaCleaner"),
                   str(Path(os.path.abspath(__file__)).parents[2])]
         if getattr(sys, "frozen", False):  # installed: the folder that holds StellarHub.exe
             roots.append(os.path.dirname(sys.executable))

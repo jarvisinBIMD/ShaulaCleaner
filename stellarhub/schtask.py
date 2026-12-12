@@ -21,7 +21,7 @@ from xml.sax.saxutils import escape
 
 NO_WINDOW = 0x08000000
 AUTHOR = "StellarHub"
-SOURCE = "StellarHub (https://github.com/estebanarosemena/StellarHub)"
+SOURCE = "StellarHub (https://github.com/jarvisinBIMD/ShaulaCleaner)"
 ON_DEMAND = (" It has no trigger: it never runs on its own, only when StellarHub asks for it. Turning the setting off "
              "or uninstalling StellarHub removes it.")
 

@@ -65,12 +65,12 @@ class IsolatedCopyCaches(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if k != "STELLARHUB_ISOLATED"}
         got = _probe(env)
         pd = os.environ.get("ProgramData", r"C:\ProgramData")
-        self.assertEqual(os.path.normcase(got["pcinfo"]), os.path.normcase(os.path.join(pd, "StellarHub", "pcinfo.json")))
+        self.assertEqual(os.path.normcase(got["pcinfo"]), os.path.normcase(os.path.join(pd, "ShaulaCleaner", "pcinfo.json")))
         local = os.environ["LOCALAPPDATA"]
         self.assertEqual(os.path.normcase(got["debloat_sizes"]),
-                         os.path.normcase(os.path.join(local, "StellarHub", "optimizer", "debloat", "sizes.json")))
-        self.assertEqual(os.path.normcase(got["storage"]), os.path.normcase(os.path.join(local, "StellarHub", "storage")))
-        self.assertTrue(_inside(got["privacy_cache"], os.path.join(local, "StellarHub", "privacy")))
+                         os.path.normcase(os.path.join(local, "ShaulaCleaner", "optimizer", "debloat", "sizes.json")))
+        self.assertEqual(os.path.normcase(got["storage"]), os.path.normcase(os.path.join(local, "ShaulaCleaner", "storage")))
+        self.assertTrue(_inside(got["privacy_cache"], os.path.join(local, "ShaulaCleaner", "privacy")))
         self.assertTrue(_inside(got["remover_sizes"], os.environ["STELLARHUB_DATA"]))
 
     def test_isolated_cache_is_none_outside_a_test_copy(self):

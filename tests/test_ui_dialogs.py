@@ -381,7 +381,7 @@ class Dialogs(unittest.TestCase):
 
     def test_report_a_bug(self):
         shell = read("js", "shell.js")
-        self.assertIn("const BUG_URL = 'https://github.com/estebanarosemena/StellarHub/issues/new';", shell)
+        self.assertIn("const BUG_URL = 'https://github.com/jarvisinBIMD/ShaulaCleaner/issues/new';", shell)
         self.assertIn("SH.call('open_url', BUG_URL) === undefined) window.open(BUG_URL)", shell)
         self.assertRegex(read("index.html"), r'<button class="bug-btn" id="bugBtn" type="button" aria-label="Report a bug" title="Report a bug"[^>]*data-t-attr="aria-label title"')
         for f, pat in (("gamepad.js", r"const OVERLAYS = \[(.*?)\];"), ("gamepad.js", r"const MODALS = \[(.*?)\];"),

@@ -88,7 +88,7 @@ def _portable_data_dir():
     except OSError:
         import hashlib
         tag = hashlib.sha1(os.path.normcase(program_dir()).encode("utf-8")).hexdigest()[:8]
-        d = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "StellarHub", "Portable-" + tag)
+        d = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "ShaulaCleaner", "Portable-" + tag)
     _portable_data = d
     return d
 

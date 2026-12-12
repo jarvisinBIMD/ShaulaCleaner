@@ -15,19 +15,19 @@ def _xdg(var):
 
 
 def data_dir():
-    return os.path.join(_xdg("XDG_CONFIG_HOME"), "StellarHub")
+    return os.path.join(_xdg("XDG_CONFIG_HOME"), "ShaulaCleaner")
 
 
 def local_dir():
-    return os.path.join(_xdg("XDG_CACHE_HOME"), "StellarHub")
+    return os.path.join(_xdg("XDG_CACHE_HOME"), "ShaulaCleaner")
 
 
 def log_dir():
-    return os.path.join(_xdg("XDG_STATE_HOME"), "StellarHub")
+    return os.path.join(_xdg("XDG_STATE_HOME"), "ShaulaCleaner")
 
 
 def machine_dir():
-    return os.path.join(_xdg("XDG_DATA_HOME"), "StellarHub")
+    return os.path.join(_xdg("XDG_DATA_HOME"), "ShaulaCleaner")
 
 
 def lock_dir():

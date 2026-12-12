@@ -946,7 +946,7 @@ async function runAct(a) {
     const html = b && b.innerHTML; if (b) { b.disabled = true; b.classList.add('su-busy'); b.innerHTML = `<span class="su-spin"></span>${SH.t('Checking GitHub…')}`; }
     try { await SH.selfUpdate.check(true); } finally { if (b && b.isConnected) { b.disabled = false; b.classList.remove('su-busy'); b.innerHTML = html; } }
   }
-  else if (a === 'github') { if (await SH.call('open_url', 'https://github.com/estebanarosemena/StellarHub') === undefined) window.open('https://github.com/estebanarosemena/StellarHub'); }
+  else if (a === 'github') { if (await SH.call('open_url', 'https://github.com/jarvisinBIMD/ShaulaCleaner') === undefined) window.open('https://github.com/estebanarosemena/StellarHub'); }
   else if (a === 'freesound') { const u = 'https://freesound.org/people/unfa/sounds/565131/'; if (await SH.call('open_url', u) === undefined) window.open(u); }
   else if (a === 'jcsounds') { const u = 'https://opengameart.org/content/jc-sounds-ui-utility-pack-vol-1'; if (await SH.call('open_url', u) === undefined) window.open(u); }
   else if (a === 'soundsample') SH.sound('success', { preview: true });
@@ -1430,7 +1430,7 @@ SH.toast = toast;
 /* A popover above it says how, and "Report on GitHub" opens a new issue in the browser. It is a dialog like the
    others (gamepad.js OVERLAYS / MODALS, sounds.js MODALS): focus trap, B or Esc or a click outside closes it. */
 SH.icons.add({ bugreport: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><path d="M12 8v5M12 16.25v.01"/>' });
-const BUG_URL = 'https://github.com/estebanarosemena/StellarHub/issues/new';
+const BUG_URL = 'https://github.com/jarvisinBIMD/ShaulaCleaner/issues/new';
 const bugBtn = $('#bugBtn');
 let bugPop = null;
 function bugClose() {

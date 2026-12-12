@@ -367,7 +367,7 @@ def updates_cache_path():
     from .. import paths as app_paths
     local = os.environ.get("LOCALAPPDATA") or os.path.join(os.path.expanduser("~"), "AppData", "Local")
     tag = re.sub(r"[^\w.-]", "_", os.environ.get("USERNAME") or "user")[:40] or "user"
-    base = app_paths.isolated_cache("privacy") or os.path.join(local, "StellarHub", "privacy")  # a test copy: its own
+    base = app_paths.isolated_cache("privacy") or os.path.join(local, "ShaulaCleaner", "privacy")  # a test copy: its own
     return os.path.join(base, f"updates-{tag}.json")
 
 

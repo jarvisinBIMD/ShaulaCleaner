@@ -265,7 +265,7 @@ class Contract(unittest.TestCase):
         with mock.patch.dict(os.environ, {"STELLARHUB_ISOLATED": "", "STELLARHUB_PORTABLE": ""}):
             if not paths.PORTABLE:
                 self.assertEqual(wpaths.data_dir(), paths.data_dir())
-        self.assertTrue(wpaths.machine_dir().endswith(os.path.join("", "StellarHub")))
+        self.assertTrue(wpaths.machine_dir().endswith(os.path.join("", "ShaulaCleaner")))
         self.assertEqual(window.GUI, "edgechromium")
         self.assertEqual(window.create_kwargs({"frameless": True}), {"frameless": True})
         self.assertEqual(window.start_kwargs()["gui"], "edgechromium")

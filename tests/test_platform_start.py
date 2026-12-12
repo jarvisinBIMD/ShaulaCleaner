@@ -116,16 +116,16 @@ class Paths(unittest.TestCase):
         env = {"XDG_CONFIG_HOME": os.path.join(h, ".cfg"), "XDG_CACHE_HOME": os.path.join(h, ".c"),
                "XDG_STATE_HOME": os.path.join(h, ".st"), "XDG_DATA_HOME": os.path.join(h, ".d")}
         with mock.patch.dict(os.environ, env):
-            self.assertEqual(lx_paths.data_dir(), os.path.join(h, ".cfg", "StellarHub"))
-            self.assertEqual(lx_paths.local_dir(), os.path.join(h, ".c", "StellarHub"))
-            self.assertEqual(lx_paths.log_dir(), os.path.join(h, ".st", "StellarHub"))
-            self.assertEqual(lx_paths.machine_dir(), os.path.join(h, ".d", "StellarHub"))
+            self.assertEqual(lx_paths.data_dir(), os.path.join(h, ".cfg", "ShaulaCleaner"))
+            self.assertEqual(lx_paths.local_dir(), os.path.join(h, ".c", "ShaulaCleaner"))
+            self.assertEqual(lx_paths.log_dir(), os.path.join(h, ".st", "ShaulaCleaner"))
+            self.assertEqual(lx_paths.machine_dir(), os.path.join(h, ".d", "ShaulaCleaner"))
 
     def test_linux_defaults_when_unset_or_relative(self):
         home = os.path.expanduser("~")
         with mock.patch.dict(os.environ, {"XDG_CONFIG_HOME": "relative/path", "XDG_CACHE_HOME": ""}):
-            self.assertEqual(lx_paths.data_dir(), os.path.join(home, ".config", "StellarHub"))
-            self.assertEqual(lx_paths.local_dir(), os.path.join(home, ".cache", "StellarHub"))
+            self.assertEqual(lx_paths.data_dir(), os.path.join(home, ".config", "ShaulaCleaner"))
+            self.assertEqual(lx_paths.local_dir(), os.path.join(home, ".cache", "ShaulaCleaner"))
 
     def test_linux_lock_in_the_runtime_folder(self):
         d = tempfile.mkdtemp()
@@ -137,9 +137,9 @@ class Paths(unittest.TestCase):
 
     def test_macos_library(self):
         lib = os.path.join(os.path.expanduser("~"), "Library")
-        self.assertEqual(mac_paths.data_dir(), os.path.join(lib, "Application Support", "StellarHub"))
-        self.assertEqual(mac_paths.local_dir(), os.path.join(lib, "Caches", "StellarHub"))
-        self.assertEqual(mac_paths.log_dir(), os.path.join(lib, "Logs", "StellarHub"))
+        self.assertEqual(mac_paths.data_dir(), os.path.join(lib, "Application Support", "ShaulaCleaner"))
+        self.assertEqual(mac_paths.local_dir(), os.path.join(lib, "Caches", "ShaulaCleaner"))
+        self.assertEqual(mac_paths.log_dir(), os.path.join(lib, "Logs", "ShaulaCleaner"))
 
 
 class Autostart(unittest.TestCase):

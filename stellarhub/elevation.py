@@ -16,7 +16,7 @@ from pathlib import Path
 from . import config, instance, paths, settings
 from .log import phase
 
-ADMIN_TASK = r"StellarHub\Open as administrator"
+ADMIN_TASK = r"ShaulaCleaner\Open as administrator"
 START_HIDDEN = str(Path(paths.local_dir()) / "start-hidden")  # see elevate_on_start
 CHECKS_STAMP = str(Path(paths.local_dir()) / "admin-checks")  # see admin_maintenance
 LEGACY_ADMIN_TASKS = (r"StellarHub\Abrir como administrador",)  # name used by earlier versions

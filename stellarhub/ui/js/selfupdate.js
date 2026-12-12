@@ -5,7 +5,7 @@
 (() => {
 const { $, $$, anim, EASE, ic, esc, state } = SH;
 const t = SH.t;
-const REL = 'https://github.com/estebanarosemena/StellarHub/releases';
+const REL = 'https://github.com/jarvisinBIMD/ShaulaCleaner/releases';
 let box = null, running = false, timer = 0, info = null;
 
 /* ---------- release notes: the little Markdown GitHub releases use ---------- */

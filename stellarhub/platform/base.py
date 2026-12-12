@@ -196,7 +196,7 @@ class autostart:
     """"Open with Windows" / "Open at login", minimized to the tray. The rules of stellarhub/autostart.py stay there
     (the portable copy never adds itself; sync() only fixes an entry that points to a StellarHub that is gone, never
     rewrites it on its own). Windows: HKCU\\...\\Run (today's code). macOS: ~/Library/LaunchAgents/
-    io.github.estebanarosemena.stellarhub.plist (RunAtLoad, ProgramArguments [exe, --tray]). Linux:
+    io.github.jarvisinbimd.shaulacleaner.plist (RunAtLoad, ProgramArguments [exe, --tray]). Linux:
     ~/.config/autostart/stellarhub.desktop (Exec="<exe>" --tray, X-GNOME-Autostart-enabled=true)."""
 
     def command():

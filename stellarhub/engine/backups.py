@@ -36,7 +36,7 @@ from .ps import NO_WINDOW, run
 EXPORTS = {"is_admin", "open_path", "reason_text"}
 JOBS = {"status", "own_backups", "create_point", "protect", "delete_point", "delete_own"}
 
-DATA = os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "StellarHub")
+DATA = os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "ShaulaCleaner")
 OPT_DIR = os.path.join(DATA, "optimizer")
 # Per-user Super Optimizer copies (HKCU registry fixes, network settings) are in the user's profile.
 USER_OPT_DIR = USER_DATA

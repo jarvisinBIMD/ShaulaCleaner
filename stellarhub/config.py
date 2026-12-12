@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import paths
 
-APP_ID = "StellarHub.App"
+APP_ID = "ShaulaCleaner.App"
 BG = "#08090B"
 BG_LIGHT = "#F5F4EC"  # light mode's --void (ANTARES warm architectural paper)
 # each theme's --void (css/base.css), dark and light: Deep space / Star chart, Dusk / Dawn, Eclipse / Zenith

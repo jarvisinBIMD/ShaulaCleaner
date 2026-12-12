@@ -11,7 +11,7 @@ from functools import lru_cache
 # ---------------------------------------------------------------- app data
 # Always in ProgramData: the Microsoft Store Python virtualizes whatever is created in AppData.
 DATA_DIR = (os.environ.get("STELLARHUB_DATA") or os.environ.get("MINIREVO_DATA")
-            or os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "StellarHub", "remover"))
+            or os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "ShaulaCleaner", "remover"))
 
 
 def data_path(*parts, make=True):

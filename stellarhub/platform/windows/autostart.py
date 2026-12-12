@@ -6,7 +6,7 @@ import os
 import sys
 
 RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
-VALUE = "StellarHub"
+VALUE = "ShaulaCleaner"
 _UNREAD = object()
 
 

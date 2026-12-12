@@ -27,7 +27,7 @@ EXPORTS = {"list_drivers", "last_search", "problems", "history", "backups", "def
            "open_folder", "driver_versions", "restart", "cancel_restart", "is_admin", "store_packages"}
 JOBS = {"search", "install", "export", "restore_backup", "set_enabled", "remove_device", "rollback", "delete_backup", "delete_packages"}
 
-DATA = os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "StellarHub")
+DATA = os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "ShaulaCleaner")
 LAST = os.path.join(DATA, "drivers_last_search.json")
 KNOWN_BACKUPS = os.path.join(DATA, "drivers_backups.json")
 INF_DIR = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), "INF")
@@ -707,7 +707,7 @@ def default_backup_dir():
             docs = winreg.QueryValueEx(k, "Personal")[0]
     except OSError:
         pass
-    return os.path.join(docs, "StellarHub", "Driver backups")
+    return os.path.join(docs, "ShaulaCleaner", "Driver backups")
 
 
 def _legacy_backup_dir():

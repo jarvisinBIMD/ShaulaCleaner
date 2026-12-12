@@ -36,7 +36,7 @@ JOBS = {"apps_scan", "apply", "reinstall", "undo_all"}
 # ProgramData created by an elevated run is read-only for the same user's later non-elevated runs, so the records
 # could not be saved. Other users can't read it either.
 STATE_DIR = os.path.join(USER_DATA, "debloat")
-_LEGACY_DIR = os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "StellarHub", "optimizer", "debloat")
+_LEGACY_DIR = os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "ShaulaCleaner", "optimizer", "debloat")
 _DEFAULT_STATE_DIR = STATE_DIR
 _state_lock = threading.Lock()
 _migrated = set()

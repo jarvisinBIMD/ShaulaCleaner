@@ -5,7 +5,7 @@ How an update runs (the same steps for every kind of install):
   2. The user says yes: the app starts the updater, which is StellarHub.exe itself with --self-update:
        - installed for one user (the default, in %LOCALAPPDATA%\\Programs) or already running as administrator:
          started directly ("direct": no administrator rights, no task, no prompt, nothing to set up);
-       - installed for everyone (in Program Files) with the "StellarHub\\Update" scheduled task: through the task,
+       - installed for everyone (in Program Files) with the "ShaulaCleaner\\Update" scheduled task: through the task,
          which runs it with administrator rights without the Windows prompt ("task");
        - installed for everyone without the task (the installer no longer creates it): Windows asks ONCE ("uac"),
          and the elevated updater then creates the task (ensure_task), so every later update is silent. The prompt
@@ -68,14 +68,14 @@ from ..i18n import tr
 
 EXPORTS = {"check", "mode", "start", "state", "cancel", "after_update", "finish", "prefetch", "staged"}
 
-REPO = "estebanarosemena/StellarHub"
+REPO = "jarvisinBIMD/ShaulaCleaner"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
-TASK = r"StellarHub\Update"
+TASK = r"ShaulaCleaner\Update"
 # Public keys (hex, 32 bytes) whose signature makes a release acceptable. The owner's key comes from
 # `python tools/release_sign.py keygen`. To rotate: add the new key HERE, release it signed with the old one, and
 # only later drop the old key.
 TRUSTED_KEYS = [
-    "cd88f316f9852616bee4a48ee1863dd821f0b9f686ea15b4758798b518fe88d7",  # Esteban Arosemena, release key 1 (2026-11-20)
+    # ShaulaCleaner's own release key goes here (python tools/release_sign.py keygen); until then no update is accepted
 ]
 ASSET_RE = re.compile(r"^StellarHub-Setup-(\d+(?:\.\d+){1,3})\.exe$", re.I)
 PORTABLE_RE = re.compile(r"^StellarHub-Portable-(\d+(?:\.\d+){1,3})\.zip$", re.I)
@@ -235,7 +235,7 @@ def _under(path, root):
     return path == root or path.startswith(root.rstrip("\\/") + os.sep)
 
 
-APP_ID = "{0F1795D8-7D52-45CC-8518-7A1E4E76E43E}_is1"  # the installer's AppId (packaging/StellarHub.iss)
+APP_ID = "{D33ED2DC-59CB-4568-B6B4-2DAB3B33FEFB}_is1"  # the installer's AppId (packaging/StellarHub.iss)
 
 
 def _registered_scope():

@@ -4,7 +4,7 @@ import os
 
 
 def data_dir():
-    return os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "StellarHub")
+    return os.path.join(os.environ.get("APPDATA") or os.path.expanduser("~"), "ShaulaCleaner")
 
 
 def local_dir():
@@ -12,7 +12,7 @@ def local_dir():
     if not local:   # (never on a normal Windows) the data folder as stellarhub/paths.py has always resolved it
         from ... import paths
         local = paths.data_dir()
-    return os.path.join(local, "StellarHub")
+    return os.path.join(local, "ShaulaCleaner")
 
 
 def log_dir():
@@ -20,4 +20,4 @@ def log_dir():
 
 
 def machine_dir():
-    return os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "StellarHub")
+    return os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "ShaulaCleaner")

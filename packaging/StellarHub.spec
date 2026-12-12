@@ -89,7 +89,7 @@ exe = EXE(  # noqa: F821
     a.scripts,
     [],
     exclude_binaries=True,
-    name="ShaulaCleaner",
+    name="StellarHub",
     icon=os.path.join(ASSETS, "StellarHub.ico"),
     version=os.path.join(ASSETS, "version_info.txt"),  # CompanyName, FileDescription, ProductName... (make_assets.py)
     manifest=os.path.join(SPECPATH, "StellarHub.manifest"),  # asInvoker, supportedOS, dpiAware (see the file)
@@ -104,5 +104,5 @@ coll = COLLECT(  # noqa: F821
     a.binaries,
     a.datas,
     upx=False,
-    name="ShaulaCleaner",
+    name="StellarHub",
 )

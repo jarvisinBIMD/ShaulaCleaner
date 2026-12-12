@@ -74,7 +74,7 @@ app = BUNDLE(  # noqa: F821
     coll,
     name="StellarHub.app",
     icon=os.path.join(ASSETS, "StellarHub.icns"),
-    bundle_identifier="io.github.estebanarosemena.stellarhub",
+    bundle_identifier="io.github.jarvisinbimd.shaulacleaner",
     version=VERSION,
     codesign_identity=IDENTITY,
     entitlements_file=ENTITLEMENTS,

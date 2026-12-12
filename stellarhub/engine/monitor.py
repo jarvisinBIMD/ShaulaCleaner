@@ -1379,7 +1379,7 @@ def dns_test(router=None):
 
 
 DNS = {"cloudflare": ("1.1.1.1", "1.0.0.1"), "google": ("8.8.8.8", "8.8.4.4")}
-DNS_BACKUPS = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "StellarHub", "monitor", "dns")
+DNS_BACKUPS = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "ShaulaCleaner", "monitor", "dns")
 
 
 def _current_dns(alias):

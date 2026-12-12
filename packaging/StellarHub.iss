@@ -30,16 +30,16 @@
 
 #define AppName "ShaulaCleaner"
 #define AppExe "StellarHub.exe"
-#define AppUrl "https://github.com/estebanarosemena/StellarHub"
+#define AppUrl "https://github.com/jarvisinBIMD/ShaulaCleaner"
 #define A "..\build\assets\"
 
 [Setup]
 ; never change AppId: Windows uses it to recognize upgrades and the uninstaller
-AppId={{0F1795D8-7D52-45CC-8518-7A1E4E76E43E}
+AppId={{D33ED2DC-59CB-4568-B6B4-2DAB3B33FEFB}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}
-AppPublisher=Esteban Arosemena
+AppPublisher=jarvisinBIMD
 AppPublisherURL={#AppUrl}
 AppSupportURL={#AppUrl}/issues
 AppUpdatesURL={#AppUrl}/releases
@@ -431,8 +431,8 @@ Source: "..\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreve
 Source: "https://go.microsoft.com/fwlink/p/?LinkId=2124703"; DestDir: "{tmp}"; DestName: "MicrosoftEdgeWebview2Setup.exe"; ExternalSize: 2097152; Flags: external download ignoreversion deleteafterinstall; Check: NeedsWebView2
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; AppUserModelID: "StellarHub.App"; Comment: "{cm:AppTagline}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; AppUserModelID: "StellarHub.App"; Comment: "{cm:AppTagline}"; Check: WantDesktopIcon
+Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"; AppUserModelID: "ShaulaCleaner.App"; Comment: "{cm:AppTagline}"
+Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; AppUserModelID: "ShaulaCleaner.App"; Comment: "{cm:AppTagline}"; Check: WantDesktopIcon
 
 [Run]
 ; (an all-users install runs elevated: the bootstrapper is checked and run from a copy in the install folder, where

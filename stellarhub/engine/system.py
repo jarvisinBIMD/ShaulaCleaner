@@ -113,7 +113,7 @@ CACHE_VERSION = 8  # bump when labels or fields change, so an old cache is not s
 # A test copy (STELLARHUB_ISOLATED=1) keeps its own, inside its data folder (paths.isolated_cache).
 _CACHE = (_app_paths.isolated_cache("pcinfo.json")
           or (os.path.join(_app_paths.local_dir(), "pcinfo.json") if _POSIX else None)
-          or os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "StellarHub", "pcinfo.json"))
+          or os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "ShaulaCleaner", "pcinfo.json"))
 _lock = threading.Lock()
 _mem = None
 
