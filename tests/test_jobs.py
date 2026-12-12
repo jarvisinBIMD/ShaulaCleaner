@@ -3,7 +3,7 @@ import json
 import threading
 import unittest
 
-from stellarhub.engine import jobs
+from shaulacleaner.engine import jobs
 
 
 class JobEndAlwaysDelivered(unittest.TestCase):

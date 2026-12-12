@@ -172,7 +172,7 @@ class WindowsSentencesAreSwitched(unittest.TestCase):
         ("home.js", "t('No device errors')", "Disks, temperatures and free space over time"),
         ("shell.js", "Opening and quitting, administrator mode,", "Opening and quitting, updates, controllers"),
         ("shell.js", "(open when Windows starts, always open as administrator)", "(open at sign-in)"),
-        ("shell.js", "The X hides the window; StellarHub keeps running in the tray.", "keeps running in the menu bar"),
+        ("shell.js", "The X hides the window; ShaulaCleaner keeps running in the tray.", "keeps running in the menu bar"),
         ("shell.js", "Storage Checker, Super Optimizer, Privacy & Security and Program Updater", "Storage Checker and Program Updater check"),
         ("shell.js", "Python, pywebview and WebView2;", "Python, pywebview and {engine};"),
         ("shell.js", "Windows did not allow changing automatic startup.", "{os} did not allow changing automatic startup."),

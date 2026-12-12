@@ -11,7 +11,7 @@ from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 import release_sign as rs  # noqa: E402
 
-from stellarhub.engine import selfupdate as su  # noqa: E402
+from shaulacleaner.engine import selfupdate as su  # noqa: E402
 
 
 def run(*argv):
@@ -27,7 +27,7 @@ class ReleaseTool(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.tmp, True)
         self.keys = os.path.join(self.tmp, "keys")
-        p = mock.patch.dict(os.environ, {"STELLARHUB_RELEASE_KEY_DIR": self.keys})
+        p = mock.patch.dict(os.environ, {"SHAULACLEANER_RELEASE_KEY_DIR": self.keys})
         p.start()
         self.addCleanup(p.stop)
 
@@ -36,7 +36,7 @@ class ReleaseTool(unittest.TestCase):
         pub = out.strip().splitlines()[-1]
         self.assertEqual(len(pub), 64)
         self.assertEqual(run("pubkey")[1].strip(), pub)
-        f = os.path.join(self.tmp, "StellarHub-Setup-2.1.0.exe")
+        f = os.path.join(self.tmp, "ShaulaCleaner-Setup-2.1.0.exe")
         with open(f, "wb") as fh:
             fh.write(b"installer")
         run("sign", f, "--version", "2.1.0")
@@ -56,7 +56,7 @@ class ReleaseTool(unittest.TestCase):
 
     def test_the_key_is_protected_not_plain(self):
         run("keygen")
-        from stellarhub import ed25519
+        from shaulacleaner import ed25519
         seed = rs.load_seed()
         with open(os.path.join(self.keys, "release.key"), "rb") as fh:
             self.assertNotIn(seed, fh.read())
@@ -78,7 +78,7 @@ class ReleaseTool(unittest.TestCase):
         self.assertEqual(run("pubkey")[1].strip(), pub)
 
     def test_the_key_and_backup_cannot_go_inside_the_repo(self):
-        with mock.patch.dict(os.environ, {"STELLARHUB_RELEASE_KEY_DIR": os.path.join(rs.ROOT, "oops")}):
+        with mock.patch.dict(os.environ, {"SHAULACLEANER_RELEASE_KEY_DIR": os.path.join(rs.ROOT, "oops")}):
             with self.assertRaises(SystemExit):
                 run("keygen")
         with self.assertRaises(SystemExit):
@@ -90,25 +90,25 @@ class ReleaseTool(unittest.TestCase):
 class ReleaseFiles(unittest.TestCase):
     """4.0.0: the six files of a release (Windows, macOS, Linux). Portable: no key is made (verify needs none)."""
     VER = "4.0.0"
-    NAMES = ("StellarHub-Setup-4.0.0.exe", "StellarHub-Portable-4.0.0.zip", "StellarHub-4.0.0-macos-arm64.zip",
-             "StellarHub-4.0.0-macos-arm64.dmg", "StellarHub-4.0.0-x86_64.AppImage", "stellarhub_4.0.0_amd64.deb")
+    NAMES = ("ShaulaCleaner-Setup-4.0.0.exe", "ShaulaCleaner-Portable-4.0.0.zip", "ShaulaCleaner-4.0.0-macos-arm64.zip",
+             "ShaulaCleaner-4.0.0-macos-arm64.dmg", "ShaulaCleaner-4.0.0-x86_64.AppImage", "shaulacleaner_4.0.0_amd64.deb")
 
     def test_only_release_file_names_of_that_version(self):
         for n in self.NAMES:
             self.assertTrue(rs.release_name_ok(n, self.VER), n)
             self.assertFalse(rs.release_name_ok(n, "4.0.1"), n)
-        for n in ("StellarHub-4.0.0.AppImage", "StellarHub-4.0.0-macos-x86_64.zip", "stellarhub_4.0.0_arm64.deb",
-                  "StellarHub-Setup-4.0.0.exe.sha256", "StellarHub.app.zip", "notes.txt"):
+        for n in ("ShaulaCleaner-4.0.0.AppImage", "ShaulaCleaner-4.0.0-macos-x86_64.zip", "shaulacleaner_4.0.0_arm64.deb",
+                  "ShaulaCleaner-Setup-4.0.0.exe.sha256", "ShaulaCleaner.app.zip", "notes.txt"):
             self.assertFalse(rs.release_name_ok(n, self.VER), n)
 
     def test_sign_refuses_other_names_before_touching_the_key(self):
         with mock.patch.object(rs, "load_seed", side_effect=AssertionError("the key was read")):
             with self.assertRaises(SystemExit) as e:
-                run("sign", "StellarHub-4.0.0.AppImage", "--version", self.VER)
+                run("sign", "ShaulaCleaner-4.0.0.AppImage", "--version", self.VER)
         self.assertIn("Not a release file", str(e.exception))
 
     def test_verify_accepts_all_six_and_only_under_their_own_name(self):
-        from stellarhub import ed25519
+        from shaulacleaner import ed25519
         import hashlib
         seed = bytes(range(7, 39))  # a throwaway key
         pub = ed25519.public_key(seed).hex()

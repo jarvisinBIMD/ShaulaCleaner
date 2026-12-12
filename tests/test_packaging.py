@@ -1,5 +1,5 @@
 """What the installer and the build promise, checked from their sources: per-user by default, no update task made
-at install time, a complete version resource and manifest on StellarHub.exe, and a compiled PyInstaller bootloader
+at install time, a complete version resource and manifest on ShaulaCleaner.exe, and a compiled PyInstaller bootloader
 in release builds."""
 import os
 import re
@@ -16,7 +16,7 @@ def read(*parts):
 
 
 class Installer(unittest.TestCase):
-    ISS = read("packaging", "StellarHub.iss")
+    ISS = read("packaging", "ShaulaCleaner.iss")
 
     def test_installs_for_the_current_user_unless_the_user_chooses_otherwise(self):
         self.assertRegex(self.ISS, r"(?m)^PrivilegesRequired=lowest\s*$")
@@ -53,7 +53,7 @@ class InstallerLanguages(unittest.TestCase):
         return m.group(0)
 
     def test_every_language_maps_both_ways(self):
-        from stellarhub import i18n
+        from shaulacleaner import i18n
         wizard = re.findall(r'(?m)^Name: "(\w+)"; MessagesFile:', self._section("Languages"))
         self.assertEqual(wizard[0], "english")
         of = dict(re.findall(r"WizardLanguage = '(\w+)' then Result := '(\w+)'", self._function("AppLangOf")))
@@ -73,7 +73,7 @@ class InstallerLanguages(unittest.TestCase):
         self.assertEqual(int(loop.group(1)), n - 1)                      # AppLangIndex finds the last one too
 
         rows = re.findall(r"LangCombo\.Items\.Add\('([^']+)'\);", self.ISS)
-        js = read("stellarhub", "ui", "js", "i18n.js")
+        js = read("shaulacleaner", "ui", "js", "i18n.js")
         native = dict(re.findall(r"\['(\w+)', '([^']+)', '[^']+', '[\w-]+'\]", js))
         self.assertEqual(rows, [native[at[i]] for i in range(n)])        # row i is the language AppLangAt(i) names
         self.assertIn(", ".join(i18n.CODES) + ")", self.ISS)              # the /APPLANG list in the header
@@ -107,12 +107,12 @@ class ExeResources(unittest.TestCase):
             self.assertRegex(text, rf"StringStruct\('{key}', '[^']+'\)")
 
     def test_manifest(self):
-        root = ET.parse(os.path.join(ROOT, "packaging", "StellarHub.manifest")).getroot()
-        text = read("packaging", "StellarHub.manifest")
+        root = ET.parse(os.path.join(ROOT, "packaging", "ShaulaCleaner.manifest")).getroot()
+        text = read("packaging", "ShaulaCleaner.manifest")
         self.assertEqual(root.find(".//{*}requestedExecutionLevel").get("level"), "asInvoker")
         self.assertGreaterEqual(len(root.findall(".//{*}supportedOS")), 5)
         self.assertIn("<dpiAware", text)
-        self.assertIn("StellarHub.manifest", read("packaging", "StellarHub.spec"))
+        self.assertIn("ShaulaCleaner.manifest", read("packaging", "ShaulaCleaner.spec"))
 
 
 class Bootloader(unittest.TestCase):
@@ -120,11 +120,11 @@ class Bootloader(unittest.TestCase):
         ps1, yml = read("packaging", "build.ps1"), read(".github", "workflows", "build.yml")
         self.assertIn("PYINSTALLER_COMPILE_BOOTLOADER", ps1)
         self.assertIn("--no-binary", ps1)
-        self.assertIn("STELLARHUB_COMPILE_BOOTLOADER", ps1)
+        self.assertIn("SHAULACLEANER_COMPILE_BOOTLOADER", ps1)
         self.assertIn("vswhere", ps1)
         self.assertIn("check_bootloader.py", ps1)
-        self.assertIn("STELLARHUB_REQUIRE_COMPILED_BOOTLOADER=1", yml)
-        self.assertIn("STELLARHUB_COMPILE_BOOTLOADER=1", yml)
+        self.assertIn("SHAULACLEANER_REQUIRE_COMPILED_BOOTLOADER=1", yml)
+        self.assertIn("SHAULACLEANER_COMPILE_BOOTLOADER=1", yml)
         self.assertIn("check_bootloader.py", yml)
         pinned = re.search(r'\$pyi = "pyinstaller==([\d.]+)"', ps1)
         self.assertTrue(pinned, "PyInstaller stays pinned to one exact version")

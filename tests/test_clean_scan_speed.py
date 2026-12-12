@@ -4,7 +4,7 @@ import tempfile
 import time
 import unittest
 
-from stellarhub.engine.removal import cleaner
+from shaulacleaner.engine.removal import cleaner
 
 
 class LazyInUse(unittest.TestCase):

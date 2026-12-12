@@ -1,4 +1,4 @@
-"""Program Remover (3.1): an uninstaller that keeps StellarHub waiting.
+"""Program Remover (3.1): an uninstaller that keeps ShaulaCleaner waiting.
 
 - One that leaves something of its own open once the program is gone from Windows' list (a browser on a survey page,
   the program's helper) is not waited for: run_tracked returns with `lingering` (nothing is closed).
@@ -15,8 +15,8 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import remover
-from stellarhub.engine.removal import uninstaller
+from shaulacleaner.engine import remover
+from shaulacleaner.engine.removal import uninstaller
 
 
 def _kill(pids):
@@ -261,7 +261,7 @@ class OneAtATime(unittest.TestCase):
 
     def test_the_page_asks_before_it_starts(self):
         """The flow and the batch don't start a second one: the page says so at once (the engine refuses anyway)."""
-        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stellarhub", "ui", "js",
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "shaulacleaner", "ui", "js",
                                "modules", "remover.js"), encoding="utf-8") as fh:
             js = fh.read()
         self.assertIn("Another uninstall is running. Wait for it to finish.", js)

@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub.engine import benchmark as B
-from stellarhub.engine.jobs import Cancelled, Job
+from shaulacleaner.engine import benchmark as B
+from shaulacleaner.engine.jobs import Cancelled, Job
 from tests import windows_only
 
 

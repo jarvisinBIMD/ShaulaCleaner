@@ -24,7 +24,7 @@ from unittest import mock
 
 from webview.window import FixPoint
 
-from stellarhub.api import widget as W
+from shaulacleaner.api import widget as W
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -235,7 +235,7 @@ class PageSide(unittest.TestCase):
     and ends with a saving call; the limits carry the page's scale."""
 
     def test_drag_size_math(self):
-        with open(os.path.join(ROOT, "stellarhub", "ui", "js", "widget.js"), encoding="utf-8") as fh:
+        with open(os.path.join(ROOT, "shaulacleaner", "ui", "js", "widget.js"), encoding="utf-8") as fh:
             src = fh.read()
         i = src.index("function dragSize(")
         j = src.index("\nfunction pageDrag(", i)
@@ -256,7 +256,7 @@ class PageSide(unittest.TestCase):
         self.assertEqual(got, [[450, 230], [450, 200], [400, 170], [720, 450]])
 
     def test_windows_keeps_its_loop(self):
-        with open(os.path.join(ROOT, "stellarhub", "ui", "js", "widget.js"), encoding="utf-8") as fh:
+        with open(os.path.join(ROOT, "shaulacleaner", "ui", "js", "widget.js"), encoding="utf-8") as fh:
             src = fh.read()
         self.assertIn("const PAGE_DRAG = SH.inApp && !SH.webview2;", src)
         self.assertIn("SH.call('widget_drag_resize', h.dataset.edge)", src)

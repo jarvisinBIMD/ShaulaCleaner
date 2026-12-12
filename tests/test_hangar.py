@@ -8,10 +8,10 @@ import shutil
 import tempfile
 import unittest
 
-from stellarhub.engine import hangar as h
-from stellarhub.i18n import tr
+from shaulacleaner.engine import hangar as h
+from shaulacleaner.i18n import tr
 
-UI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stellarhub", "ui")
+UI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "shaulacleaner", "ui")
 
 
 class FakeJob:
@@ -38,9 +38,9 @@ class FakeJob:
 class TempData(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.mkdtemp(prefix="hangar_test_")
-        self._env = {k: os.environ.get(k) for k in ("STELLARHUB_HANGAR_DATA", "STELLARHUB_HANGAR_DRYRUN")}
-        os.environ["STELLARHUB_HANGAR_DATA"] = self.dir
-        os.environ.pop("STELLARHUB_HANGAR_DRYRUN", None)
+        self._env = {k: os.environ.get(k) for k in ("SHAULACLEANER_HANGAR_DATA", "SHAULACLEANER_HANGAR_DRYRUN")}
+        os.environ["SHAULACLEANER_HANGAR_DATA"] = self.dir
+        os.environ.pop("SHAULACLEANER_HANGAR_DRYRUN", None)
         h.RUNNER = None
 
     def tearDown(self):
@@ -80,7 +80,7 @@ class Catalog(unittest.TestCase):
     def test_macos_and_linux_apps_and_packages(self):
         """4.3.0: the apps of their own are real Homebrew casks / Flathub ids, after every Windows app (an app's
         position is its bit in share codes); each catalog app's package there has its source's format."""
-        from stellarhub.platform.posix import apps as pa
+        from shaulacleaner.platform.posix import apps as pa
         self.assertGreaterEqual(len(self.mac), 10)
         self.assertGreaterEqual(len(self.lin), 10)
         for i in self.mac:
@@ -133,7 +133,7 @@ class Installed(unittest.TestCase):
         self.assertEqual(h.match_installed([["Notepad++.Notepad++", "Notepad++"]], rows), ["Notepad++.Notepad++"])
         rows = [{"name": "Notepad++", "id": "ARP\\Machine\\X64\\Notepad++"}]
         self.assertEqual(h.match_installed([["Notepad++.Notepad++", "Notepad++"]], rows), ["Notepad++.Notepad++"])
-        from stellarhub.engine import updater as U
+        from shaulacleaner.engine import updater as U
         self.assertNotEqual(U._norm("Notepad++"), U._norm("Notepad"))
 
 
@@ -269,7 +269,7 @@ class Queue(TempData):
 
     def test_an_install_windows_refuses_while_another_runs_waits_its_turn(self):
         from unittest import mock
-        from stellarhub.engine import updater as U
+        from shaulacleaner.engine import updater as U
         calls = self.fake({
             "Wait.App": [(0x8A150102, ["Another installation is already in progress."]),
                          (0x8A150049, ["Installer failed with exit code: 1618"]),
@@ -287,7 +287,7 @@ class Queue(TempData):
         """jobs.Job sends progress at most every 0.1 s: the start and end of a busy wait and the switch to installing
         must still be sent (they were dropped, so "Waiting for another installation" never showed)."""
         from unittest import mock
-        from stellarhub.engine import jobs, updater as U
+        from shaulacleaner.engine import jobs, updater as U
         sent = []
         self.addCleanup(jobs.set_emitter, jobs._emit)
         jobs.set_emitter(lambda ev, m: sent.append([dict(s) for s in m["data"].get("items", [])]))
@@ -311,8 +311,8 @@ class Queue(TempData):
         self.assertEqual(h.history(), [])
 
     def test_dry_run_installs_nothing_and_says_so(self):
-        os.environ["STELLARHUB_HANGAR_DRYRUN"] = "1"
-        os.environ["STELLARHUB_HANGAR_DRYRUN_SPEED"] = "50"
+        os.environ["SHAULACLEANER_HANGAR_DRYRUN"] = "1"
+        os.environ["SHAULACLEANER_HANGAR_DRYRUN_SPEED"] = "50"
         try:
             self.assertIs(h._runner({}), h._fake_winget)
             job = FakeJob()
@@ -322,7 +322,7 @@ class Queue(TempData):
             self.assertTrue(any("example.invalid" in ln for ln in job.logs))
             self.assertTrue(h.history()[0]["dry"])
         finally:
-            os.environ.pop("STELLARHUB_HANGAR_DRYRUN_SPEED", None)
+            os.environ.pop("SHAULACLEANER_HANGAR_DRYRUN_SPEED", None)
 
     def test_history_clear_and_restore(self):
         h._history_add("x", {"id": "A.A", "name": "A", "st": "done", "msg": None, "at": 1.0}, {"scope": "", "dry": True})

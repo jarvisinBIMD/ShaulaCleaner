@@ -10,7 +10,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import privacy, secstatus
+from shaulacleaner.engine import privacy, secstatus
 
 WIN = os.name == "nt"
 ROWS = [{"HotFixID": "KB1", "Description": "Update", "InstalledOn": "11/23/2026"},

@@ -1,9 +1,9 @@
 """Optimizer > Registry: the page says where the backup really is (round 6, #39). The user's own keys (HKCU) are kept
-in %LOCALAPPDATA%\\StellarHub\\optimizer, only the machine's in ProgramData, and the page always said ProgramData."""
+in %LOCALAPPDATA%\\ShaulaCleaner\\optimizer, only the machine's in ProgramData, and the page always said ProgramData."""
 import os
 import unittest
 
-from stellarhub.engine.removal.registry import RegRef, V64
+from shaulacleaner.engine.removal.registry import RegRef, V64
 from tests import test_undo_safety as U
 from tests.test_ui_runtime import block, read
 

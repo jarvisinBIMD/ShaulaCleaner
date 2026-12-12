@@ -5,7 +5,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import ps
+from shaulacleaner.engine import ps
 
 
 class SlotTests(unittest.TestCase):

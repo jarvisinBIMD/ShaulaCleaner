@@ -14,11 +14,11 @@ from unittest import mock
 
 from tests import windows_only
 
-os.environ["STELLARHUB_NO_DIALOGS"] = "1"
-os.environ["STELLARHUB_NO_SPLASH"] = "1"
+os.environ["SHAULACLEANER_NO_DIALOGS"] = "1"
+os.environ["SHAULACLEANER_NO_SPLASH"] = "1"
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-TELE = os.path.join(ROOT, "stellarhub", "ui", "js", "telemetry.js")
+TELE = os.path.join(ROOT, "shaulacleaner", "ui", "js", "telemetry.js")
 
 # window, document (a canvas whose WebGL names RENDERER), localStorage, SH with on/emit, and timers that run only when
 # the test says (flush)
@@ -109,7 +109,7 @@ class RendererProbe(unittest.TestCase):
 @windows_only   # 4.0.0: engine/system.py reads Windows (WMI, registry) until WP-B ports it
 class PcSheetRefresh(unittest.TestCase):
     def saved(self, ts):
-        from stellarhub.engine import system
+        from shaulacleaner.engine import system
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d, True)
         cache = os.path.join(d, "pcinfo.json")
@@ -124,7 +124,7 @@ class PcSheetRefresh(unittest.TestCase):
         return ra
 
     def test_the_saved_sheet_comes_at_once_and_is_measured_again_after_the_start(self):
-        from stellarhub.engine import system
+        from shaulacleaner.engine import system
         self.saved(time.time() - system.STALE_AFTER - 60).assert_called_once_with(system.START_REFRESH_DELAY)
         self.assertGreaterEqual(system.START_REFRESH_DELAY, 10)
 
@@ -134,7 +134,7 @@ class PcSheetRefresh(unittest.TestCase):
         self.saved(time.time() - 60).assert_not_called()
 
     def test_after_windows_restarted_or_with_an_odd_time_it_is_measured_again(self):
-        from stellarhub.engine import system
+        from shaulacleaner.engine import system
         now = 1_000_000.0
         self.assertTrue(system._measured_this_session(now - 60, now=now, boot=now - 3600))
         self.assertFalse(system._measured_this_session(now - 60, now=now, boot=now - 30))       # Windows started since
@@ -144,7 +144,7 @@ class PcSheetRefresh(unittest.TestCase):
             self.assertFalse(system._measured_this_session(odd, now=now, boot=0))
 
     def test_the_delayed_refresh_waits_then_measures_once(self):
-        from stellarhub.engine import system
+        from shaulacleaner.engine import system
         with mock.patch.object(system, "pc_info_fresh") as fresh, mock.patch.object(system.time, "sleep") as sleep:
             system._refreshing.set()
             system._refresh_bg(20.0)

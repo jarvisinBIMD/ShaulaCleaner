@@ -10,7 +10,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
-UI = Path(__file__).resolve().parent.parent / "stellarhub" / "ui"
+UI = Path(__file__).resolve().parent.parent / "shaulacleaner" / "ui"
 GPUSEL = UI / "js" / "gpusel.js"
 
 XTX = {"title": "AMD Radeon RX 7900 XTX", "vram": 24, "loc": [3, 0, 0]}

@@ -26,7 +26,7 @@
 
 > [!NOTE]
 > **ShaulaCleaner là fork của [StellarHub](https://github.com/estebanarosemena/StellarHub) (GNU GPLv3), custom branding & UI theo ngôn ngữ thiết kế ANTARES.**
-> Mọi giấy phép và ghi nhận nguồn gốc của StellarHub & các thư viện đi kèm được giữ nguyên trong `LICENSE`.
+> Mọi giấy phép và ghi nhận nguồn gốc của ShaulaCleaner & các thư viện đi kèm được giữ nguyên trong `LICENSE`.
 >
 > **Chạy nhanh trên Windows:**
 > ```powershell
@@ -36,11 +36,11 @@
 
 <div align="center">
 
-![StellarHub home screen](docs/img/home.png)
+![ShaulaCleaner home screen](docs/img/home.png)
 
 <table>
 <tr>
-<td width="50%"><img src="docs/img/start-screen.png" alt="The start screen: the StellarHub planet, its ring lights up while it loads" width="100%"></td>
+<td width="50%"><img src="docs/img/start-screen.png" alt="The start screen: the ShaulaCleaner planet, its ring lights up while it loads" width="100%"></td>
 <td width="50%"><img src="docs/img/home-3d.png" alt="Home in 3D: your PC as a model you can rotate" width="100%"></td>
 </tr>
 <tr>
@@ -71,7 +71,7 @@
 
 ## ✨ What it is
 
-StellarHub brings together the tools that are usually spread across half a dozen programs: a system monitor,
+ShaulaCleaner brings together the tools that are usually spread across half a dozen programs: a system monitor,
 a driver and app updater, an uninstaller that removes leftovers, a disk space analyzer, an optimizer and a
 peripheral tester.
 
@@ -86,10 +86,10 @@ uninstaller, optimizer, privacy, App Hangar, scheduled tasks) stay on Windows. S
 
 ## 🌗 What's new in 3.0
 
-StellarHub 3.0.0 **"Orion"** adds four things, each inside a place that was already there (no new module, no new
+ShaulaCleaner 3.0.0 **"Orion"** adds four things, each inside a place that was already there (no new module, no new
 dock icon):
 
-- **Light mode**: StellarHub follows Windows' light or dark setting by itself, or you pick one in
+- **Light mode**: ShaulaCleaner follows Windows' light or dark setting by itself, or you pick one in
   *Settings > Appearance*. Every screen, chart and the 3D view has a calm daylight look, and each theme has a light
   version of its own: *Star chart* (white cards floating on astronomer's graph paper), *Dawn* (a soft sunrise sky) and
   *Zenith* (cool porcelain, crisp, the most contrast).
@@ -97,7 +97,7 @@ dock icon):
   battery are doing over the weeks, in plain words. It only speaks up when something is really getting worse, and it
   stays on your PC.
 - **Gaming profile**: one click in the top bar or the tray for best performance, the apps you chose closed,
-  notifications quiet and StellarHub calm; one more click puts everything back exactly as it was. There's a Quiet
+  notifications quiet and ShaulaCleaner calm; one more click puts everything back exactly as it was. There's a Quiet
   profile for battery too.
 - **Weekly report**: once a week, a short summary of what was cleaned, updated and fixed, how your PC's health is
   trending, and one useful tip. You can turn it off in *Settings > General*.
@@ -150,7 +150,7 @@ VRAM), memory, disks with **SMART** health, network and Wi-Fi, battery wear, pro
 health (failing devices and critical events explained in plain language).
 
 ### ⇅ Driver Updater
-Drivers come from **Windows Update**: signed by Microsoft, the same source as Windows Settings. StellarHub has no driver
+Drivers come from **Windows Update**: signed by Microsoft, the same source as Windows Settings. ShaulaCleaner has no driver
 database of its own. A full driver inventory, search and install with a restore point first, devices with problems or no
 longer connected, **driver backups**, stored versions to roll back to, and history.
 
@@ -191,7 +191,7 @@ when, antivirus, firewall, Secure Boot, TPM, encryption and patch age, open port
 tracking settings with undo, and an audit of everything that starts on its own (tasks, services, browser extensions).
 
 ### ◷ Benchmark Testing
-Test every component or run them all for a **StellarHub Score**: processor (per core), graphics (WebGL scenes),
+Test every component or run them all for a **ShaulaCleaner Score**: processor (per core), graphics (WebGL scenes),
 memory bandwidth and latency, CrystalDiskMark-style disk tests, an opt-in network test, and a **stress test** with
 live temperatures, clocks and throttling detection. Every run is kept to compare over time.
 
@@ -208,12 +208,12 @@ under which conditions and what to do.
 - **Always-on-top widget**, large (with charts) or small (a slim bar), above everything including the taskbar and on
   every virtual desktop.
 - **Tray icon**: a left click opens a panel with live stats, every module and quick actions; a right click shows the
-  classic menu. Closing the window keeps StellarHub running in the background.
-- **Backups and restore** in Settings: restore points (create, turn on protection, delete) and every backup StellarHub
+  classic menu. Closing the window keeps ShaulaCleaner running in the background.
+- **Backups and restore** in Settings: restore points (create, turn on protection, delete) and every backup ShaulaCleaner
   made, in one place.
 - **Updates itself** from this repository's releases, and installs only files signed by its author (see
   [Updates and security](#-updates-and-security)). Versions with new
-  features download in the background and install the next time you open StellarHub; big versions ask you first;
+  features download in the background and install the next time you open ShaulaCleaner; big versions ask you first;
   small fixes wait in *Settings > Updates*. All of it can be turned off there.
 - **Command palette** (`Ctrl K`) to jump to any tool or action by typing.
 - **Optional administrator mode**, and a permanent one if you want it (installed for all users, it opens without the
@@ -224,9 +224,9 @@ under which conditions and what to do.
   more than one per action. Volume and four groups (interface, notifications, tasks, system) in *Settings > Sound*.
 - **Follow long work from anywhere**: while a scan, cleanup, update queue or test runs, the module's dock icon wears a
   thin progress ring, Home lists it live, and the taskbar button shows the progress; when it ends elsewhere you get a
-  notice with *View* (a Windows notification if StellarHub is in the tray) and a small badge on the icon.
+  notice with *View* (a Windows notification if ShaulaCleaner is in the tray) and a small badge on the icon.
 - The **side buttons of your mouse** go back and forward, like in a browser.
-- **Lighter effects on battery**: unplugged, StellarHub switches to simpler effects, a calmer starfield and slower
+- **Lighter effects on battery**: unplugged, ShaulaCleaner switches to simpler effects, a calmer starfield and slower
   live data, so it stays smooth and saves power (*Settings > Animation*, on by default). Hidden in the tray it uses
   no GPU at all.
 - **Ten languages**: English, Español, Português (Brasil), Italiano, Français, 简体中文, 日本語, Русский, Українська and Tiếng Việt. It follows the system's
@@ -236,8 +236,8 @@ under which conditions and what to do.
 
 ### ◇ Install it (Windows)
 
-Download **`StellarHub-Setup-x.y.z.exe`** from the [latest release](https://github.com/jarvisinBIMD/ShaulaCleaner/releases/latest)
-and run it. By default it installs **for you only**, in `%LOCALAPPDATA%\Programs\StellarHub`: no administrator
+Download **`ShaulaCleaner-Setup-x.y.z.exe`** from the [latest release](https://github.com/jarvisinBIMD/ShaulaCleaner/releases/latest)
+and run it. By default it installs **for you only**, in `%LOCALAPPDATA%\Programs\ShaulaCleaner`: no administrator
 rights and no Windows prompt (the setup also offers *Install for all users*, into `Program Files`, which asks Windows
 once). It adds a Start menu shortcut and can be removed from *Settings > Apps* like any other program, and the
 installer creates no scheduled task. Silent installs use `/CURRENTUSER` (the default) or `/ALLUSERS`, plus
@@ -245,14 +245,14 @@ installer creates no scheduled task. Silent installs use `/CURRENTUSER` (the def
 [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), the setup downloads it from Microsoft
 (and only runs it if it is signed by Microsoft).
 
-After that, StellarHub keeps itself up to date. A per-user install does it with no prompt at all. An all-users
-install asks Windows **once**, the first time, and then makes an on-demand *StellarHub\Update* task (no schedule) so
+After that, ShaulaCleaner keeps itself up to date. A per-user install does it with no prompt at all. An all-users
+install asks Windows **once**, the first time, and then makes an on-demand *ShaulaCleaner\Update* task (no schedule) so
 every later update is silent; uninstalling removes it.
 
 | Version | Example | What happens |
 |---|---|---|
 | Big | **2**.0.0 | A window shows what's new and you choose when to update |
-| New features | 1.**2**.0 | Downloads in the background and installs the next time you open StellarHub (*Settings > Updates > Install new features automatically*) |
+| New features | 1.**2**.0 | Downloads in the background and installs the next time you open ShaulaCleaner (*Settings > Updates > Install new features automatically*) |
 | Small fixes | 1.2.**3** | Never interrupts you: it waits in *Settings > Updates* |
 
 Every big version also gets a **name**: a figure of Greek or Roman mythology that is also a star, moon or
@@ -261,7 +261,7 @@ their big version. It shows in a corner of every view (`v3.0.0 · ORION`) and on
 
 #### Why an antivirus may flag it
 
-StellarHub is new, not code-signed yet and talks to Windows a lot (drivers, services, startup entries, the
+ShaulaCleaner is new, not code-signed yet and talks to Windows a lot (drivers, services, startup entries, the
 registry), which is exactly what heuristic and machine-learning detections watch. A few engines have flagged it as
 "generic" or "suspicious" with no specific malware name, Kaspersky's System Watcher has stopped 2.0.0 while it ran
 (`PDM:Trojan.Win32.Generic`) and Microsoft Defender has quarantined a 2.1 install
@@ -280,7 +280,7 @@ done about it:
   tasks when there can be something to fix (once per version), instead of at every start;
 - nothing is added to Windows' startup (the `Run` key) or the Task Scheduler unless you turn on the matching setting,
   and since 3.1 nothing is ever put back there on its own: an entry that is already right is not written again, one
-  that something else removed stays removed (the setting turns itself off), StellarHub's own tasks (only in an install
+  that something else removed stays removed (the setting turns itself off), ShaulaCleaner's own tasks (only in an install
   for all users) are made and read through the Task Scheduler's documented interface inside the process, with a plain
   description and no trigger, instead of starting `schtasks.exe`, and a per-user update leaves no helper behind to
   reopen the app (the installer does it);
@@ -290,17 +290,17 @@ What it still does, all of it visible in the code: it checks GitHub for a new ve
 and, for a version with new features, downloads the installer in the background (checked against the author's
 signature before it is ever run) to install it at the next start; the storage map (reading the disk's file table) and
 the cleaner (asking running programs which files they have open, so it never deletes them) work with a few helper
-copies of itself (`StellarHub.exe --multiprocessing-fork ...`), only while a scan or a cleanup runs.
+copies of itself (`ShaulaCleaner.exe --multiprocessing-fork ...`), only while a scan or a cleanup runs.
 
 If yours stops it, you can check the file yourself ([Verifying a download yourself](#verifying-a-download-yourself))
 or scan it on [VirusTotal](https://www.virustotal.com).
 
 ### ◇ Or take it with you (portable, Windows)
 
-Download **`StellarHub-Portable-x.y.z.zip`** from the same release and unzip it anywhere, for example a USB drive.
-Run `StellarHub.exe` inside the `StellarHub` folder: no installation. It keeps its settings in a `Data` folder next to
+Download **`ShaulaCleaner-Portable-x.y.z.zip`** from the same release and unzip it anywhere, for example a USB drive.
+Run `ShaulaCleaner.exe` inside the `ShaulaCleaner` folder: no installation. It keeps its settings in a `Data` folder next to
 it, adds nothing to Windows' startup or scheduled tasks, and updates itself in place like the installed version.
-The PC needs the WebView2 Runtime (Windows 11 and up-to-date Windows 10 already have it). What StellarHub backs up
+The PC needs the WebView2 Runtime (Windows 11 and up-to-date Windows 10 already have it). What ShaulaCleaner backs up
 before changing a PC stays on that PC, so those changes can be undone there.
 
 > The installer is not code-signed yet (see the [code signing policy](#-code-signing-policy)), so Windows
@@ -310,16 +310,16 @@ before changing a PC stays on that PC, so those changes can be undone there.
 
 ### ◇ macOS and Linux (4.0, first version)
 
-StellarHub 4.0 also runs on **macOS 13 or later on Apple Silicon** and on **64-bit Linux** (x86_64, glibc 2.35 or
+ShaulaCleaner 4.0 also runs on **macOS 13 or later on Apple Silicon** and on **64-bit Linux** (x86_64, glibc 2.35 or
 later: Ubuntu 22.04, Debian 12, Fedora, Arch and newer; X11 or Wayland). There it has Home, Live Monitor, Storage
 Checker, Benchmark Testing, Device Tester and Program Updater; the modules that change Windows itself stay on
 Windows.
 
 | | File | Updates itself |
 |---|---|---|
-| macOS (Apple Silicon) | `StellarHub-x.y.z-macos-arm64.dmg`: open it and drag StellarHub to Applications | yes (from `StellarHub-x.y.z-macos-arm64.zip`) |
-| Linux, any distribution | `StellarHub-x.y.z-x86_64.AppImage`: make it executable (`chmod +x`) and run it | yes, in place (if you can write its folder) |
-| Debian, Ubuntu, Mint, Pop!_OS | `stellarhub_x.y.z_amd64.deb`: `sudo apt install ./stellarhub_x.y.z_amd64.deb` | yes, asking for your password |
+| macOS (Apple Silicon) | `ShaulaCleaner-x.y.z-macos-arm64.dmg`: open it and drag ShaulaCleaner to Applications | yes (from `ShaulaCleaner-x.y.z-macos-arm64.zip`) |
+| Linux, any distribution | `ShaulaCleaner-x.y.z-x86_64.AppImage`: make it executable (`chmod +x`) and run it | yes, in place (if you can write its folder) |
+| Debian, Ubuntu, Mint, Pop!_OS | `shaulacleaner_x.y.z_amd64.deb`: `sudo apt install ./shaulacleaner_x.y.z_amd64.deb` | yes, asking for your password |
 
 The AppImage uses the graphics libraries every Linux desktop already has (Mesa/OpenGL, X11's xcb, Wayland); the
 `.deb` lists them as dependencies. Every file has its `.sha256` and its signature (`.sig`), like the Windows ones
@@ -327,24 +327,24 @@ The AppImage uses the graphics libraries every Linux desktop already has (Mesa/O
 
 **Opening it the first time on macOS.** The Mac version is not notarized by Apple yet (it is signed "ad hoc", which
 every app needs to run on Apple Silicon, but not with an Apple Developer ID). macOS therefore stops the first opening
-of a downloaded copy with "Apple could not verify StellarHub is free of malware". On **macOS 15 Sequoia and later**
+of a downloaded copy with "Apple could not verify ShaulaCleaner is free of malware". On **macOS 15 Sequoia and later**
 right-click > Open no longer gets past it; instead:
 
-1. Open StellarHub once (double-click) and close the warning.
-2. Go to **System Settings > Privacy & Security**, scroll down to "StellarHub was blocked..." and click
+1. Open ShaulaCleaner once (double-click) and close the warning.
+2. Go to **System Settings > Privacy & Security**, scroll down to "ShaulaCleaner was blocked..." and click
    **Open Anyway**, then confirm with your password (or Touch ID).
 
-Or, in Terminal, remove the download's quarantine mark: `xattr -dr com.apple.quarantine /Applications/StellarHub.app`.
-You only do this once: StellarHub's own updates are downloaded by the app itself, checked against the author's
-signature, and are not quarantined, so macOS does not ask again. (macOS may also ask once whether StellarHub may find
+Or, in Terminal, remove the download's quarantine mark: `xattr -dr com.apple.quarantine /Applications/ShaulaCleaner.app`.
+You only do this once: ShaulaCleaner's own updates are downloaded by the app itself, checked against the author's
+signature, and are not quarantined, so macOS does not ask again. (macOS may also ask once whether ShaulaCleaner may find
 devices on your local network: its window talks to its engine through a local port.)
 
-**Chromium's sandbox on Linux.** StellarHub's window is Qt WebEngine (Chromium), whose sandbox needs unprivileged user
+**Chromium's sandbox on Linux.** ShaulaCleaner's window is Qt WebEngine (Chromium), whose sandbox needs unprivileged user
 namespaces. Ubuntu 23.10 and later allow them only to programs with an AppArmor profile that says so. The `.deb`
-installs such a profile for `/opt/stellarhub` only (`/etc/apparmor.d/stellarhub`, the same kind Ubuntu ships for
-Chrome and VS Code), so the installed StellarHub keeps the sandbox on. An AppImage can be anywhere, so no profile can
-name it: there StellarHub checks at start whether the system allows the sandbox and turns it off only when it does
-not (the log says `Chromium sandbox: off` and why). The window only ever shows StellarHub's own local files, never
+installs such a profile for `/opt/shaulacleaner` only (`/etc/apparmor.d/shaulacleaner`, the same kind Ubuntu ships for
+Chrome and VS Code), so the installed ShaulaCleaner keeps the sandbox on. An AppImage can be anywhere, so no profile can
+name it: there ShaulaCleaner checks at start whether the system allows the sandbox and turns it off only when it does
+not (the log says `Chromium sandbox: off` and why). The window only ever shows ShaulaCleaner's own local files, never
 web pages, so this second wall is not what keeps you safe, but it is kept wherever the system allows it. Setting
 `QTWEBENGINE_DISABLE_SANDBOX` yourself always wins.
 
@@ -367,16 +367,16 @@ For development, `python run.py --debug` opens the developer tools for the inter
 powershell -ExecutionPolicy Bypass -File packaging\build.ps1
 ```
 
-It creates a clean build environment with pinned versions, runs the tests, builds `StellarHub.exe` with
+It creates a clean build environment with pinned versions, runs the tests, builds `ShaulaCleaner.exe` with
 PyInstaller and packs it with [Inno Setup](https://jrsoftware.org/isinfo.php) 6.7+ into `dist\`. The app is built
 as a folder (not a single self-extracting file) and without UPX, so it starts as fast as running from source and
 does not look like a packed executable to antivirus software. Release builds also **compile PyInstaller's
 bootloader from source**: the prebuilt one is byte-for-byte the same in thousands of programs, some of them malware,
 and antivirus machine-learning models match on it. The build installs the pinned PyInstaller from its source package
 with `PYINSTALLER_COMPILE_BOOTLOADER=1` and fails if `packaging\check_bootloader.py` finds the result identical to the
-official wheel's. Locally it compiles it when Visual Studio's C++ tools are found (`STELLARHUB_COMPILE_BOOTLOADER=1`
-forces it, `=0` skips it) and otherwise keeps the prebuilt one and says so. `StellarHub.exe` carries a complete version
-resource (`packaging\make_assets.py`) and an application manifest (`packaging\StellarHub.manifest`).
+official wheel's. Locally it compiles it when Visual Studio's C++ tools are found (`SHAULACLEANER_COMPILE_BOOTLOADER=1`
+forces it, `=0` skips it) and otherwise keeps the prebuilt one and says so. `ShaulaCleaner.exe` carries a complete version
+resource (`packaging\make_assets.py`) and an application manifest (`packaging\ShaulaCleaner.manifest`).
 
 Releases are built from this repository by GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)),
 with the same script.
@@ -389,18 +389,18 @@ and runs an end-to-end update (an older build updates itself to the new one from
 
 ### ◇ Administrator mode
 
-StellarHub works without it, in limited mode. Installing drivers, cleaning system files, repairing Windows or
+ShaulaCleaner works without it, in limited mode. Installing drivers, cleaning system files, repairing Windows or
 reading the CPU temperature and disk SMART data require it; the app suggests it quietly when needed.
 
-When something you click needs it, StellarHub asks in a small window; *Open as administrator* reopens it elevated
+When something you click needs it, ShaulaCleaner asks in a small window; *Open as administrator* reopens it elevated
 right where you were (same module, tab, search and scroll) and picks up the action you asked for, with its usual
 confirmation. *Always open as administrator* (Settings > Administrator) uses a scheduled task only in an install
 for all users, whose program folder only administrators can change. In a per-user install the folder is yours,
-so any program you run could replace StellarHub.exe there: Windows asks each time instead, and a task left by an
-earlier version is removed the next time StellarHub runs as administrator.
+so any program you run could replace ShaulaCleaner.exe there: Windows asks each time instead, and a task left by an
+earlier version is removed the next time ShaulaCleaner runs as administrator.
 
 Many PCs (especially desktop motherboards) don't report the CPU temperature to Windows at all. In that case
-StellarHub reads it from [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor),
+ShaulaCleaner reads it from [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor),
 [HWiNFO](https://www.hwinfo.com/) (with *Shared Memory Support* on) or [Core Temp](https://www.alcpu.com/CoreTemp/)
 if one of them is running, and says which one it used.
 
@@ -418,7 +418,7 @@ if one of them is running, and says which one it used.
 
 ## 🎮 Controller support
 
-Use StellarHub from the couch or on a handheld: it works with Xbox-style controllers and with handhelds such as the
+Use ShaulaCleaner from the couch or on a handheld: it works with Xbox-style controllers and with handhelds such as the
 ROG Ally, and shows PlayStation button names for DualShock and DualSense pads. A focus ring follows you around and
 a bar at the bottom lists the buttons that work right now. Plug in or pair a controller and press any button; touch
 the mouse or keyboard and the normal interface comes back. With no controller connected it costs nothing.
@@ -440,38 +440,38 @@ It can be turned off in *Settings > General*. To check a controller (buttons, tr
 
 ## 🛡️ Safety
 
-StellarHub touches sensitive parts of the system (above all on Windows), so it does it carefully:
+ShaulaCleaner touches sensitive parts of the system (above all on Windows), so it does it carefully:
 
 - Everything that changes the system **asks for confirmation** first.
 - Before important changes it creates a **restore point**, saves a **backup** (registry, services, startup) or
   moves deleted items to a **quarantine** they can be restored from.
 - Some areas are **never touched**: Windows itself, shared folders, personal data, critical services, kernel
-  drivers and StellarHub's own folder.
+  drivers and ShaulaCleaner's own folder.
 - Whatever the system does not report is shown as "—": the app never makes up numbers.
 
 ## 🔒 Privacy
 
-StellarHub has no account, no telemetry and no analytics: it never sends anything about you or your PC anywhere.
+ShaulaCleaner has no account, no telemetry and no analytics: it never sends anything about you or your PC anywhere.
 The few times it goes online (to check for its own updates, to download app icons, or for a network test you
 start) are listed in [PRIVACY.md](PRIVACY.md), with how to turn each one off.
 
 ## 🔐 Updates and security
 
-Every file of a release (`StellarHub-Setup-x.y.z.exe`, `StellarHub-Portable-x.y.z.zip`, and from 4.0
-`StellarHub-x.y.z-macos-arm64.dmg` / `.zip`, `StellarHub-x.y.z-x86_64.AppImage` and `stellarhub_x.y.z_amd64.deb`)
+Every file of a release (`ShaulaCleaner-Setup-x.y.z.exe`, `ShaulaCleaner-Portable-x.y.z.zip`, and from 4.0
+`ShaulaCleaner-x.y.z-macos-arm64.dmg` / `.zip`, `ShaulaCleaner-x.y.z-x86_64.AppImage` and `shaulacleaner_x.y.z_amd64.deb`)
 comes with a detached
-signature (`.sig`) made by the author on his own PC with an Ed25519 key that never leaves it. StellarHub 2.0.0 and
+signature (`.sig`) made by the author on his own PC with an Ed25519 key that never leaves it. ShaulaCleaner 2.0.0 and
 later carry the matching public key inside the program and install an update only if:
 
 1. the release has a `.sig` for that file,
-2. the signature covers the file's name, its version and the SHA-256 of the exact bytes StellarHub downloaded, and
-3. it was made by a key StellarHub trusts.
+2. the signature covers the file's name, its version and the SHA-256 of the exact bytes ShaulaCleaner downloaded, and
+3. it was made by a key ShaulaCleaner trusts.
 
 So a stolen GitHub account is not enough to push a malicious update: whoever has it can upload files, but cannot
-sign them. A release without a valid signature is never installed by StellarHub; it only offers to open the release
+sign them. A release without a valid signature is never installed by ShaulaCleaner; it only offers to open the release
 page. The published `.sha256` files are for people; the signature is what the app relies on. The key list lives in
-`stellarhub/engine/selfupdate.py` and can be rotated by a release signed with the old key. The verification code is
-plain Python (`stellarhub/ed25519.py`, tested against all the RFC 8032 test vectors), with no extra dependencies.
+`shaulacleaner/engine/selfupdate.py` and can be rotated by a release signed with the old key. The verification code is
+plain Python (`shaulacleaner/ed25519.py`, tested against all the RFC 8032 test vectors), with no extra dependencies.
 Each copy takes only its own system's file (a Mac never takes the AppImage, a `.deb` install never takes the Windows
 installer), and since the signature covers the file name, a signature made for another system's file is refused.
 
@@ -480,7 +480,7 @@ installer), and since the signature covers the file name, a signature made for a
 Download the file and its `.sig` from the release, then, with Python 3.12+ and this repository:
 
 ```powershell
-python tools/release_sign.py verify StellarHub-Setup-2.1.0.exe StellarHub-Setup-2.1.0.exe.sig --version 2.1.0
+python tools/release_sign.py verify ShaulaCleaner-Setup-2.1.0.exe ShaulaCleaner-Setup-2.1.0.exe.sig --version 2.1.0
 ```
 
 It prints `OK` only if the file is exactly what the author signed for that version. (`--pubkey <hex>` checks against
@@ -488,7 +488,7 @@ a key you got elsewhere instead of the one in the code.)
 
 ## 🔏 Code signing policy
 
-StellarHub is applying to the [SignPath Foundation](https://signpath.org) for free code signing for open-source
+ShaulaCleaner is applying to the [SignPath Foundation](https://signpath.org) for free code signing for open-source
 projects. Once accepted, releases will say: *Free code signing provided by [SignPath.io](https://about.signpath.io),
 certificate by [SignPath Foundation](https://signpath.org)*.
 
@@ -501,18 +501,18 @@ certificate by [SignPath Foundation](https://signpath.org)*.
 
 ## 🏗️ How it's built
 
-- **Python** for everything that talks to the system (`stellarhub/engine/`, with each system's own parts in
-  `stellarhub/platform/`). On Windows: live telemetry (psutil, performance counters, nvidia-smi), WMI (in-process,
+- **Python** for everything that talks to the system (`shaulacleaner/engine/`, with each system's own parts in
+  `shaulacleaner/platform/`). On Windows: live telemetry (psutil, performance counters, nvidia-smi), WMI (in-process,
   through .NET), PowerShell only for what you ask for, Windows Update, winget, pnputil… On macOS and Linux: psutil and
   the system's own tools and files.
-- **A single interface** in plain HTML, CSS and JavaScript, no frameworks (`stellarhub/ui/`), inside a native
+- **A single interface** in plain HTML, CSS and JavaScript, no frameworks (`shaulacleaner/ui/`), inside a native
   window powered by [pywebview](https://pywebview.flowrl.com/): WebView2 on Windows, WebKit on macOS and Qt WebEngine on
   Linux.
 - How a module is written and how it talks to the engine: [`docs/UI_CONTRACT.md`](docs/UI_CONTRACT.md).
 
 ```
 run.py                     launcher
-stellarhub/
+shaulacleaner/
 ├─ app.py                  entry point: main() wires the pieces below together
 ├─ config.py               constants, folders and the mode this copy runs in (installed, portable, test)
 ├─ settings.py             settings.json: read, write, reset, the installer's --setup, file migrations
@@ -542,10 +542,10 @@ designs/                   the early design explorations
 
 - [x] Full interface for all 12 modules
 - [x] Real engine: telemetry, drivers, apps, updates, disk, optimizer and monitor
-- [x] Scheduled tasks running on their own (while StellarHub is open, also hidden in the tray)
+- [x] Scheduled tasks running on their own (while ShaulaCleaner is open, also hidden in the tray)
 - [x] `.exe` installer
 - [x] Ten languages
-- [x] Automatic StellarHub updates from this repository
+- [x] Automatic ShaulaCleaner updates from this repository
 - [x] Portable version (1.0.0)
 - [x] Updates signed by the author, verified before installing (2.0.0)
 - [x] Controller navigation and a controller tester (2.0.0)
@@ -566,14 +566,14 @@ Ideas, bug reports and improvements are welcome: open an issue or a pull request
 start with [`docs/UI_CONTRACT.md`](docs/UI_CONTRACT.md), and only test anything that touches the system in
 read-only mode.
 
-Translations live in [`stellarhub/ui/i18n/`](stellarhub/ui/i18n/): one JSON file per language and area, with the
+Translations live in [`shaulacleaner/ui/i18n/`](shaulacleaner/ui/i18n/): one JSON file per language and area, with the
 rules and glossary in its README. Corrections from native speakers are especially welcome.
 
 ## 📜 License and credits
 
 Created by **Esteban Arosemena** and **Claude**.
 
-StellarHub is free software: you can redistribute it and/or modify it under the terms of the
+ShaulaCleaner is free software: you can redistribute it and/or modify it under the terms of the
 **GNU General Public License v3.0**. See [LICENSE](LICENSE).
 
 Built with [pywebview](https://github.com/r0x0r/pywebview) (BSD-3), [psutil](https://github.com/giampaolo/psutil)
@@ -585,11 +585,11 @@ The processor's temperature through PawnIO (only after the user installs it) com
 [LibreHardwareMonitorLib](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) 0.9.6 (MPL-2.0, unmodified),
 which embeds the signed [PawnIO modules](https://github.com/namazso/PawnIO.Modules) by namazso (LGPL-2.1), with
 Microsoft's System.Memory, System.Buffers, System.Runtime.CompilerServices.Unsafe and System.Numerics.Vectors (MIT).
-[PawnIO](https://pawnio.eu/) itself (free, closed-source) is not part of StellarHub. Versions, sources, hashes and the
-license texts are in [`stellarhub/vendor/lhm`](stellarhub/vendor/lhm/NOTICE.txt).
+[PawnIO](https://pawnio.eu/) itself (free, closed-source) is not part of ShaulaCleaner. Versions, sources, hashes and the
+license texts are in [`shaulacleaner/vendor/lhm`](shaulacleaner/vendor/lhm/NOTICE.txt).
 
-Sounds: **Orbital**, an original set made for StellarHub (CC0), except the soft hover of secondary elements, based on
+Sounds: **Orbital**, an original set made for ShaulaCleaner (CC0), except the soft hover of secondary elements, based on
 ["UI hover"](https://freesound.org/people/unfa/sounds/565131/) by unfa on Freesound (CC0; low-passed and shortened), and the notification
 sound, "UI_Single_Set 2_01.wav" from ["UI Utility Pack Vol 1"](https://opengameart.org/content/jc-sounds-ui-utility-pack-vol-1)
 by JC Sounds, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (modified: trimmed, faded and
-loudness-normalized). The list is in [`stellarhub/ui/sounds/CREDITS.json`](stellarhub/ui/sounds/CREDITS.json).
+loudness-normalized). The list is in [`shaulacleaner/ui/sounds/CREDITS.json`](shaulacleaner/ui/sounds/CREDITS.json).

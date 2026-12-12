@@ -6,15 +6,15 @@ import threading
 import unittest
 from unittest import mock
 
-from stellarhub.engine import secstatus
-from stellarhub.engine import updater as U
+from shaulacleaner.engine import secstatus
+from shaulacleaner.engine import updater as U
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 class ProtectionWarm(unittest.TestCase):
     def test_the_same_file_privacy_uses(self):
-        from stellarhub.engine import privacy
+        from shaulacleaner.engine import privacy
         with mock.patch.object(privacy, "_migrate_legacy"), mock.patch.object(privacy.os, "makedirs"):
             self.assertEqual(os.path.normcase(secstatus.updates_cache_path()),
                              os.path.normcase(privacy._dpath(f"updates-{privacy._user_tag()}.json")))
@@ -37,13 +37,13 @@ class ProtectionWarm(unittest.TestCase):
             self.assertFalse(secstatus.warm_updates())
 
     def test_a_minute_after_the_window_shows_once_per_run(self):
-        import stellarhub.api as api
+        import shaulacleaner.api as api
         with mock.patch.object(api, "_updates_warm", []), mock.patch.object(api.threading, "Timer") as timer:
             api._warm_later()
             api._warm_later()
         timer.assert_called_once()
         self.assertEqual(timer.call_args[0], (60, api._warm_updates))
-        with open(os.path.join(ROOT, "stellarhub", "api", "__init__.py"), encoding="utf-8") as fh:
+        with open(os.path.join(ROOT, "shaulacleaner", "api", "__init__.py"), encoding="utf-8") as fh:
             src = fh.read()
         ready = src[src.index("    def ui_ready(self):"):]
         ready = ready[:ready.index("\n    def ")]

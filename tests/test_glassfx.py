@@ -1,7 +1,7 @@
 """Liquid glass (3.0.0, an experiment: ui/js/glassfx.js, setting liquidGlass). The gesture logic, in Node: a press only
 becomes a drag past its threshold (5 px with a mouse, 10 with a finger); a long press fires at 450 ms and only if the press
 has not moved; the click after a long press or a stretch is swallowed once, a plain click never; nothing runs while the
-setting is off, with reduced motion, at intensity Minimum, under Calm StellarHub or in controller mode; the rubber band
+setting is off, with reduced motion, at intensity Minimum, under Calm ShaulaCleaner or in controller mode; the rubber band
 stays under its limit; the springs settle (the stretch's with a damped wobble, Lighter effects' without). And the hooks
 it needs: the setting and its switch in Settings > Animation, its translations, its files in index.html, the CSS on
 tokens and the press off for the controller."""
@@ -14,7 +14,7 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 LANGS = ["es", "pt", "it", "fr", "zh", "ja", "ru", "uk"]
 
 

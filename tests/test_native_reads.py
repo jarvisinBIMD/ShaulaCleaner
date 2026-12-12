@@ -9,7 +9,7 @@ import subprocess
 import unittest
 from unittest import mock
 
-from stellarhub.engine import monitor, optimizer, privacy, secstatus
+from shaulacleaner.engine import monitor, optimizer, privacy, secstatus
 
 WIN = os.name == "nt"
 
@@ -103,13 +103,13 @@ class Fallbacks(unittest.TestCase):
         self.assertTrue(d["trim"])
 
     def test_events(self):
-        from stellarhub.engine import wevt
+        from shaulacleaner.engine import wevt
         with mock.patch.object(wevt, "events", side_effect=OSError), mock.patch.object(monitor, "ps_json", return_value=["x"]) as pj:
             self.assertEqual(monitor._events(), ["x"])
         self.assertEqual(pj.call_args.args[0], monitor._EVENTS_PS)
 
     def test_store_apps(self):
-        from stellarhub.engine import appx
+        from shaulacleaner.engine import appx
         with mock.patch.object(appx, "main_packages", side_effect=OSError), mock.patch.object(optimizer, "ps_json", return_value=["p"]) as pj:
             self.assertEqual(optimizer._main_packages(), ["p"])
         self.assertIn("Get-AppxPackage -PackageTypeFilter Main", pj.call_args.args[0])
@@ -125,7 +125,7 @@ class Fallbacks(unittest.TestCase):
 @unittest.skipUnless(WIN, "Windows")
 class SameAsPowerShell(unittest.TestCase):
     def test_store_apps(self):
-        from stellarhub.engine import appx
+        from shaulacleaner.engine import appx
         # Windows' folder can be spelled C:\WINDOWS on one side and C:\Windows on the other (same folder), and a
         # package can update between the two reads (winget's source does it often): compare paths case-blind and
         # read both again once if they differ
@@ -142,7 +142,7 @@ class SameAsPowerShell(unittest.TestCase):
         self.assertEqual(mine, theirs)
 
     def test_system_log_errors(self):
-        from stellarhub.engine.ps import ps_json
+        from shaulacleaner.engine.ps import ps_json
         old = ps_json(monitor._EVENTS_PS, timeout=60, as_list=True)
         new = monitor._events()
         if len(new) != len(old):    # an error logged between the two reads
@@ -156,11 +156,11 @@ class SameAsPowerShell(unittest.TestCase):
         self.assertLessEqual(len(new), 60)
 
     def test_updates_and_tpm(self):
-        from stellarhub.engine.ps import ps_json
+        from shaulacleaner.engine.ps import ps_json
         self.assertEqual(secstatus.qfe(), ps_json(privacy._QFE_PS, 60))
 
     def test_disks(self):
-        from stellarhub.engine.ps import ps_json
+        from shaulacleaner.engine.ps import ps_json
         vols = lambda rows: [{k: v for k, v in r.items() if k != "free"} for r in rows]
         self.assertEqual(vols(monitor._vols_wmi()), vols(ps_json(monitor._VOLS_PS, timeout=60, as_list=True)))
         live = ("temp", "tempMax", "hours", "starts", "wear", "readErr", "writeErr")

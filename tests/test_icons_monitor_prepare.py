@@ -11,8 +11,8 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import monitor
-from stellarhub.engine.removal import icons
+from shaulacleaner.engine import monitor
+from shaulacleaner.engine.removal import icons
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SYS = os.environ.get("SystemRoot", r"C:\Windows")
@@ -246,7 +246,7 @@ class MonitorPrepare(unittest.TestCase):
 
     def test_exported_and_asked_from_the_dock(self):
         self.assertIn("prepare", monitor.EXPORTS)
-        with open(os.path.join(ROOT, "stellarhub", "ui", "js", "shell.js"), encoding="utf-8") as fh:
+        with open(os.path.join(ROOT, "shaulacleaner", "ui", "js", "shell.js"), encoding="utf-8") as fh:
             shell = fh.read()
         self.assertIn("e.target.closest('[data-go=\"monitor\"]')", shell)
         self.assertIn("SH.engine('monitor', 'prepare')", shell)

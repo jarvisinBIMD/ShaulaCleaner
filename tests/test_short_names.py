@@ -6,7 +6,7 @@ import shutil
 import tempfile
 import unittest
 
-from stellarhub.engine.removal import paths as rp
+from shaulacleaner.engine.removal import paths as rp
 
 
 def short(p):

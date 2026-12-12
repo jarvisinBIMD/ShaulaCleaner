@@ -13,8 +13,8 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import storage
-from stellarhub.engine.storage import BIG_KEEP, D, FA_CLOUD, FA_DIR, LINK_TAGS, REPARSE, _nid, ftype
+from shaulacleaner.engine import storage
+from shaulacleaner.engine.storage import BIG_KEEP, D, FA_CLOUD, FA_DIR, LINK_TAGS, REPARSE, _nid, ftype
 
 LONG = "\\\\?\\"
 

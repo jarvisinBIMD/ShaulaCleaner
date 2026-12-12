@@ -2,8 +2,8 @@
 import os
 import unittest
 
-from stellarhub.engine.removal import paths, safety
-from stellarhub.engine.removal.registry import V32, V64, RegRef
+from shaulacleaner.engine.removal import paths, safety
+from shaulacleaner.engine.removal.registry import V32, V64, RegRef
 
 K = paths.known_folders()
 PF, LOCAL, ROAM = K["ProgramFiles"], K["LocalAppData"], K["RoamingAppData"]
@@ -141,8 +141,8 @@ class OtherDrives(unittest.TestCase):
 
     def test_shared_folders_on_every_drive(self):
         from unittest import mock
-        from stellarhub.engine.removal import safety as sf
-        from stellarhub.engine.removal.paths import norm_path
+        from shaulacleaner.engine.removal import safety as sf
+        from shaulacleaner.engine.removal.paths import norm_path
         with mock.patch.object(sf, "_drives", lambda: ["C:\\", "D:\\", "E:\\"]):
             pe, ft = sf.protected_exact(), sf.forbidden_trees()
         for p in (r"D:\Program Files", r"E:\Games", r"E:\SteamLibrary", r"D:\Program Files (x86)"):
@@ -159,7 +159,7 @@ class MovedProfileFolders(unittest.TestCase):
         import shutil
         import tempfile
         from unittest import mock
-        from stellarhub.engine.removal.paths import norm_path
+        from shaulacleaner.engine.removal.paths import norm_path
         tmp = tempfile.mkdtemp(prefix="sh_moved_")
         self.addCleanup(shutil.rmtree, tmp, True)
         prof, od = os.path.join(tmp, "bob"), os.path.join(tmp, "bob", "OneDrive")

@@ -1,9 +1,9 @@
-"""stellarhub/ed25519.py against every Ed25519 test vector of RFC 8032 section 7.1, plus rejection cases."""
+"""shaulacleaner/ed25519.py against every Ed25519 test vector of RFC 8032 section 7.1, plus rejection cases."""
 import json
 import os
 import unittest
 
-from stellarhub import ed25519
+from shaulacleaner import ed25519
 
 with open(os.path.join(os.path.dirname(__file__), "rfc8032_ed25519_vectors.json"), encoding="utf-8") as _fh:
     VECTORS = json.load(_fh)

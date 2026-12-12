@@ -16,8 +16,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 OUT = os.path.join(ROOT, "build", "assets")
 
-from stellarhub import VERSION  # noqa: E402
-from stellarhub.tray import make_icon_image, save_ico  # noqa: E402
+from shaulacleaner import VERSION  # noqa: E402
+from shaulacleaner.tray import make_icon_image, save_ico  # noqa: E402
 
 SPACE_TOP, SPACE_BOTTOM = (11, 14, 20), (20, 25, 35)  # ANTARES Obsidian #0B0E14 → #141923
 CORAL, ICE = (56, 189, 248), (158, 214, 255)          # Shaula Starlight cyan & ice
@@ -25,7 +25,7 @@ CORAL, ICE = (56, 189, 248), (158, 214, 255)          # Shaula Starlight cyan & 
 
 def icon():
     """Every size in the .ico is drawn on its own: 16 to 40 px are the hand-tuned small drawings."""
-    path = os.path.join(OUT, "StellarHub.ico")
+    path = os.path.join(OUT, "ShaulaCleaner.ico")
     save_ico(path)
     return path
 
@@ -53,7 +53,7 @@ def _space(w, h, seed):
 
 
 def _font(size, weight):
-    f = ImageFont.truetype(os.path.join(ROOT, "stellarhub", "ui", "fonts", "unbounded-latin.woff2"), size)
+    f = ImageFont.truetype(os.path.join(ROOT, "shaulacleaner", "ui", "fonts", "unbounded-latin.woff2"), size)
     try:
         f.set_variation_by_axes([weight])
     except (OSError, AttributeError):
@@ -90,7 +90,7 @@ def wizard_large(w, h):
     img.alpha_composite(g, (int(cx - g.width * .5), int(cy - g.height * .53)))
     # the name, in the app's display font
     f = _font(int(W * .1), 560)
-    text = "StellarHub"
+    text = "ShaulaCleaner"
     tw = f.getlength(text)
     ty = H * .79
     ImageDraw.Draw(img).text((cx - tw / 2, ty), text, font=f, fill=(238, 242, 249, 255))
@@ -150,7 +150,7 @@ def version_file():
       StringStruct('FileDescription', 'ShaulaCleaner — ANTARES PC Cleaner & Control Center'),
       StringStruct('FileVersion', '{VERSION}'),
       StringStruct('InternalName', 'ShaulaCleaner'),
-      StringStruct('LegalCopyright', 'ANTARES Ecosystem (fork of StellarHub by Esteban Arosemena, GNU GPL v3).'),
+      StringStruct('LegalCopyright', 'ANTARES Ecosystem (fork of ShaulaCleaner by Esteban Arosemena, GNU GPL v3).'),
       StringStruct('OriginalFilename', 'ShaulaCleaner.exe'),
       StringStruct('ProductName', 'ShaulaCleaner'),
       StringStruct('ProductVersion', '{VERSION}')])]),
@@ -166,7 +166,7 @@ def version_file():
 def project_stats():
     langs = {".py": "Python", ".js": "JavaScript", ".css": "CSS", ".html": "HTML"}
     out = {}
-    for dirpath, dirs, files in os.walk(os.path.join(ROOT, "stellarhub")):
+    for dirpath, dirs, files in os.walk(os.path.join(ROOT, "shaulacleaner")):
         dirs[:] = [d for d in dirs if d not in ("vendor", "fonts", "__pycache__")]
         for f in files:
             lang = langs.get(os.path.splitext(f)[1].lower())

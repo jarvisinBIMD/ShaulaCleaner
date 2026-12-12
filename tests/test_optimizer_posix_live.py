@@ -1,5 +1,5 @@
 """4.3.0: Super Optimizer's Cleanup and Startup with the real system on the CI runners (macos-latest, ubuntu-latest).
-Skipped unless STELLARHUB_OPT_LIVE=1, which only .github/workflows/tests.yml sets: these really delete caches and
+Skipped unless SHAULACLEANER_OPT_LIVE=1, which only .github/workflows/tests.yml sets: these really delete caches and
 change what starts at sign-in, inside the runner only (never on anyone's computer).
 
 - Cleanup: in the user's real cache folder (~/Library/Caches, ~/.cache) an old entry goes, a recent one and one a
@@ -16,12 +16,12 @@ import sys
 import time
 import unittest
 
-from stellarhub import platform
+from shaulacleaner import platform
 
-LIVE = os.environ.get("STELLARHUB_OPT_LIVE") == "1" and platform.OS in ("macos", "linux")
+LIVE = os.environ.get("SHAULACLEANER_OPT_LIVE") == "1" and platform.OS in ("macos", "linux")
 MAC = platform.OS == "macos"
 OLD = time.time() - 40 * 86400
-TAG = f"stellarhub-live-{os.getpid()}"
+TAG = f"shaulacleaner-live-{os.getpid()}"
 
 
 class Job:
@@ -52,7 +52,7 @@ def make(path, n=3, size=4096, old=True):
         os.utime(path, (OLD, OLD))
 
 
-@unittest.skipUnless(LIVE, "live: CI only (STELLARHUB_OPT_LIVE=1)")
+@unittest.skipUnless(LIVE, "live: CI only (SHAULACLEANER_OPT_LIVE=1)")
 class Cleanup(unittest.TestCase):
     def setUp(self):
         self.root = cache_root()
@@ -71,7 +71,7 @@ class Cleanup(unittest.TestCase):
             self.addCleanup(shutil.rmtree, p, True)
 
     def test_scan_then_clean(self):
-        from stellarhub.engine import optimizer_posix as E
+        from shaulacleaner.engine import optimizer_posix as E
         t0 = time.monotonic()
         rows = {r["id"]: r for r in E.clean_scan(Job(), {"days": 7})}
         print(f"\n   scan: {len(rows)} categories in {time.monotonic() - t0:.1f} s", flush=True)
@@ -95,7 +95,7 @@ class Cleanup(unittest.TestCase):
         self.assertGreaterEqual(res["freed"], 3 * 4096)
 
     def test_startup_list_and_boot(self):
-        from stellarhub.engine import optimizer_posix as E
+        from shaulacleaner.engine import optimizer_posix as E
         r = E.startup_list(Job())
         self.assertIn("items", r)
         print(f"\n   startup: {len(r['items'])} items: " + ", ".join(i["id"] for i in r["items"][:12]), flush=True)
@@ -106,7 +106,7 @@ class Cleanup(unittest.TestCase):
 
 @unittest.skipUnless(LIVE and MAC, "live macOS only")
 class MacAgents(unittest.TestCase):
-    LABEL = "com.stellarhub.livetest"
+    LABEL = "com.shaulacleaner.livetest"
 
     def setUp(self):
         import plistlib
@@ -144,16 +144,16 @@ class MacAgents(unittest.TestCase):
 
 @unittest.skipUnless(LIVE and not MAC, "live Linux only")
 class LinuxAutostart(unittest.TestCase):
-    NAME = "stellarhub-livetest.desktop"
+    NAME = "shaulacleaner-livetest.desktop"
 
     def setUp(self):
         self.sys = f"/etc/xdg/autostart/{self.NAME}"
-        body = "[Desktop Entry]\nType=Application\nName=StellarHub live test\nExec=/bin/true\n"
+        body = "[Desktop Entry]\nType=Application\nName=ShaulaCleaner live test\nExec=/bin/true\n"
         r = subprocess.run(["sudo", "-n", "tee", self.sys], input=body, text=True, capture_output=True)
         if r.returncode != 0:
             self.skipTest("no passwordless sudo to write a system autostart entry")
         self.addCleanup(subprocess.run, ["sudo", "-n", "rm", "-f", self.sys], capture_output=True)
-        from stellarhub.platform.linux import startitems as LS
+        from shaulacleaner.platform.linux import startitems as LS
         self.LS = LS
         self.user = os.path.join(LS.user_dir(), self.NAME)
         self.addCleanup(lambda: os.path.exists(self.user) and os.remove(self.user))
@@ -179,7 +179,7 @@ class LinuxAutostart(unittest.TestCase):
 
 @unittest.skipUnless(LIVE and not MAC, "live Linux only")
 class LinuxUserService(unittest.TestCase):
-    UNIT = "stellarhub-livetest.service"
+    UNIT = "shaulacleaner-livetest.service"
 
     def setUp(self):
         r = subprocess.run(["systemctl", "--user", "list-unit-files", "--no-pager"], capture_output=True, text=True)
@@ -189,12 +189,12 @@ class LinuxUserService(unittest.TestCase):
         os.makedirs(d, exist_ok=True)
         self.path = os.path.join(d, self.UNIT)
         with open(self.path, "w", encoding="utf-8") as fh:
-            fh.write("[Unit]\nDescription=StellarHub live test\n[Service]\nType=oneshot\nExecStart=/bin/true\n"
+            fh.write("[Unit]\nDescription=ShaulaCleaner live test\n[Service]\nType=oneshot\nExecStart=/bin/true\n"
                      "[Install]\nWantedBy=default.target\n")
         subprocess.run(["systemctl", "--user", "daemon-reload"], check=True)
         subprocess.run(["systemctl", "--user", "enable", self.UNIT], check=True, capture_output=True)
         self.addCleanup(self.cleanup)
-        from stellarhub.platform.linux import startitems as LS
+        from shaulacleaner.platform.linux import startitems as LS
         self.LS = LS
 
     def cleanup(self):
@@ -214,7 +214,7 @@ class LinuxUserService(unittest.TestCase):
         self.assertTrue(self.item()["on"])
         r = self.LS.set_enabled([f"unit|{self.UNIT}"], False)
         self.assertTrue(r["ok"], r)
-        self.assertFalse(self.item()["on"])       # still listed: StellarHub turned it off
+        self.assertFalse(self.item()["on"])       # still listed: ShaulaCleaner turned it off
         r = self.LS.set_enabled([f"unit|{self.UNIT}"], True)
         self.assertTrue(r["ok"], r)
         self.assertTrue(self.item()["on"])

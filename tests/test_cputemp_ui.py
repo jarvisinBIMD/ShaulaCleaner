@@ -9,7 +9,7 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 
 PRELUDE = r"""
 globalThis.window = globalThis;

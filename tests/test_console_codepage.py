@@ -5,8 +5,8 @@ Only sample bytes: nothing here runs a console program."""
 import unittest
 from unittest import mock
 
-from stellarhub.engine import ps
-from stellarhub.engine.optimizer import ConsoleStream
+from shaulacleaner.engine import ps
+from shaulacleaner.engine.optimizer import ConsoleStream
 
 RU = [  # chkdsk's own lines (Russian Windows 11)
     "Тип файловой системы: NTFS.",

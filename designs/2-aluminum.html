@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StellarHub · Aluminum</title>
+<title>ShaulaCleaner · Aluminum</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -342,7 +342,7 @@ kbd{font:inherit;font-size:11px;min-width:22px;height:20px;padding:0 5px;border-
   <aside class="rail">
     <div class="brand">
       <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="5.2" fill="var(--sig)"/><circle cx="16.4" cy="7.6" r="1.4" fill="currentColor"/></svg>
-      StellarHub
+      ShaulaCleaner
     </div>
     <nav class="nav" id="nav"><div class="groove"><div class="carriage" id="carriage"><i></i></div></div></nav>
     <div class="rail-foot">
@@ -489,7 +489,7 @@ kbd{font:inherit;font-size:11px;min-width:22px;height:20px;padding:0 5px;border-
     </div>
   </div>
   <div class="field">
-    <div class="toggle-row"><div><span class="lbl">Start with Windows</span><p class="help" style="margin:0">Opens StellarHub minimized in the tray.</p></div><button class="sw on" data-sw><i></i></button></div>
+    <div class="toggle-row"><div><span class="lbl">Start with Windows</span><p class="help" style="margin:0">Opens ShaulaCleaner minimized in the tray.</p></div><button class="sw on" data-sw><i></i></button></div>
   </div>
   <div class="field">
     <div class="toggle-row"><div><span class="lbl">Tray icon</span><p class="help" style="margin:0">Mini monitor and quick actions next to the clock.</p></div><button class="sw on" data-sw><i></i></button></div>
@@ -873,7 +873,7 @@ const meters = new Meters($('#cThr'), 24, 9);
 const gMon = new Gauge($('#gMon'));
 const ramSegs = $('#ramSegs');
 for (let i = 0; i < 32; i++) ramSegs.insertAdjacentHTML('beforeend', '<i class="seg"></i>');
-const PROCS = [['Google Chrome', 2.1], ['FL Studio', 1.4], ['Windows Explorer', .31], ['StellarHub', .12]];
+const PROCS = [['Google Chrome', 2.1], ['FL Studio', 1.4], ['Windows Explorer', .31], ['ShaulaCleaner', .12]];
 $('#procs').innerHTML = PROCS.map(([n]) => `<li><span>${n}</span><b class="pv"></b><div class="minibar"><i></i></div></li>`).join('');
 
 const S = { cpu: 18, gpu: 22, temp: 54, w: 38, vram: 2.3, ram: 9.2, down: 8, up: 1.2, rd: 3, wr: 1, thr: Array.from({ length: 24 }, () => Math.random() * 30) };
@@ -942,8 +942,8 @@ const PAL = [
   { label: 'Review what starts with Windows', icon: 'opt', go: 'optimizer', group: 'Actions', hint: 'Super Optimizer', mock: 1 },
   { label: 'See the graphics temperature', icon: 'gpu', go: 'monitor', group: 'Actions', hint: 'Live Monitor' },
   { label: 'Test the keyboard', icon: 'kbd', go: 'tester', group: 'Actions', hint: 'Device Tester', mock: 1 },
-  { label: 'Open settings', icon: 'gear', act: 'settings', group: 'Actions', hint: 'StellarHub' },
-  { label: 'Turn on administrator mode', icon: 'shield', act: 'admin', group: 'Actions', hint: 'StellarHub' },
+  { label: 'Open settings', icon: 'gear', act: 'settings', group: 'Actions', hint: 'ShaulaCleaner' },
+  { label: 'Turn on administrator mode', icon: 'shield', act: 'admin', group: 'Actions', hint: 'ShaulaCleaner' },
 ];
 const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const palWrap = $('#palWrap'), pal = $('#pal'), palInput = $('#palInput'), palItems = $('#palItems'), palHl = $('#palHl'), palList = $('#palList');
@@ -1082,7 +1082,7 @@ function activateAdmin() {
   $('#modeLed').classList.add('on');
   $('#modeLabel').textContent = 'Administrator mode';
   $('#mode').classList.remove('ask');
-  toast('Administrator mode on. In the real app, StellarHub restarts with elevated rights.');
+  toast('Administrator mode on. In the real app, ShaulaCleaner restarts with elevated rights.');
 }
 $('#adminOn').addEventListener('click', activateAdmin);
 $('#adminLater').addEventListener('click', () => hideAdminCard(() => $('#mode').classList.add('ask')));

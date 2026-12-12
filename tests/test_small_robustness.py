@@ -9,10 +9,10 @@ import types
 import unittest
 from unittest import mock
 
-from stellarhub import i18n, schtask
-from stellarhub.engine import drivers as D
-from stellarhub.engine import hangar as H
-from stellarhub.engine import updater as U
+from shaulacleaner import i18n, schtask
+from shaulacleaner.engine import drivers as D
+from shaulacleaner.engine import hangar as H
+from shaulacleaner.engine import updater as U
 
 
 class StuckTaskScheduler(unittest.TestCase):
@@ -24,7 +24,7 @@ class StuckTaskScheduler(unittest.TestCase):
             seen["xml"] = cmd[cmd.index("/xml") + 1]
             raise subprocess.TimeoutExpired(cmd, kw.get("timeout") or 0)
         with mock.patch.object(schtask.subprocess, "run", side_effect=run):
-            self.assertFalse(schtask.create(r"StellarHubTest\never", "C:\\x.exe"))
+            self.assertFalse(schtask.create(r"ShaulaCleanerTest\never", "C:\\x.exe"))
         self.assertTrue(seen["timeout"])
         self.assertFalse(os.path.exists(seen["xml"]))  # the temp XML is still removed
 
@@ -109,7 +109,7 @@ class RollbackError(unittest.TestCase):
             r = D.rollback(types.SimpleNamespace(progress=lambda p, text, **k: steps.append(text)), "PCI\\VEN_1&DEV_2\\3&A&0&08",
                            "oem41.inf", None, True)
         self.assertTrue(r["ok"])
-        self.assertEqual(seen, ["StellarHub: before reinstalling a driver"])
+        self.assertEqual(seen, ["ShaulaCleaner: before reinstalling a driver"])
         self.assertIn("Installing the driver again", steps)
         self.assertIn("DiInstallDevice", [n for n, _a in log])
 
@@ -131,7 +131,7 @@ class DriverBackupRestore(unittest.TestCase):
                 mock.patch.object(D, "run", side_effect=lambda cmd, **kw: order.append(("run", cmd[:2])) or (0, "Added driver packages: 3")):
             r = D.restore_backup(types.SimpleNamespace(progress=lambda *a, **k: None), folder)
         self.assertTrue(r["ok"])
-        self.assertEqual(order[0], ("rp", "StellarHub: before reinstalling drivers from a backup"))
+        self.assertEqual(order[0], ("rp", "ShaulaCleaner: before reinstalling drivers from a backup"))
         self.assertEqual(order[1], ("run", ["pnputil", "/add-driver"]))
         self.assertEqual(r["restorePoint"], {"ok": True})
 
@@ -199,10 +199,10 @@ class SettingsThatAreNotAnObject(unittest.TestCase):
         p = os.path.join(d, "settings.json")
         with open(p, "w", encoding="utf-8") as fh:
             json.dump(["not", "an", "object"], fh)
-        env = {k: v for k, v in os.environ.items() if k != "STELLARHUB_LANG"}
+        env = {k: v for k, v in os.environ.items() if k != "SHAULACLEANER_LANG"}
         with mock.patch.object(i18n, "_lang", None), mock.patch.object(i18n, "_dict", {}), \
                 mock.patch.dict(os.environ, env, clear=True), \
-                mock.patch("stellarhub.paths.settings_file", return_value=p):
+                mock.patch("shaulacleaner.paths.settings_file", return_value=p):
             self.assertIn(i18n.language(), i18n.CODES)
 
 

@@ -8,7 +8,7 @@ import struct
 import unittest
 from unittest import mock
 
-from stellarhub.engine import ntfs, storage
+from shaulacleaner.engine import ntfs, storage
 
 SECTOR, SPC = 512, 8
 CL = SECTOR * SPC                 # 4 KB clusters

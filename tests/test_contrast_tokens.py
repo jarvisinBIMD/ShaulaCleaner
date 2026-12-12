@@ -9,7 +9,7 @@ import shutil
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CSS = os.path.join(ROOT, "stellarhub", "ui", "css", "base.css")
+CSS = os.path.join(ROOT, "shaulacleaner", "ui", "css", "base.css")
 
 
 def blocks():
@@ -76,7 +76,7 @@ def light_grounds(theme):
 
 def tone_ground():
     """The ground SH.tone() makes every accent read on (core.js LIGHT_GROUND)."""
-    with open(os.path.join(ROOT, "stellarhub", "ui", "js", "core.js"), encoding="utf-8") as fh:
+    with open(os.path.join(ROOT, "shaulacleaner", "ui", "js", "core.js"), encoding="utf-8") as fh:
         return rgba(re.search(r"const LIGHT_GROUND = lumOf\(hexRgb\('(#[0-9A-Fa-f]{6})'\)\)", fh.read()).group(1))
 
 

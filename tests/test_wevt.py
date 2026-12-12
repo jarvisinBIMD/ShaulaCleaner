@@ -4,7 +4,7 @@ import sys
 import time
 import unittest
 
-from stellarhub.engine import wevt
+from shaulacleaner.engine import wevt
 
 
 @unittest.skipUnless(sys.platform == "win32", "Windows event log")

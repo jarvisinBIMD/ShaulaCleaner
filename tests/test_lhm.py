@@ -12,10 +12,10 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import hangar, lhm, sensors
+from shaulacleaner.engine import hangar, lhm, sensors
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-VENDOR = os.path.join(ROOT, "stellarhub", "vendor", "lhm")
+VENDOR = os.path.join(ROOT, "shaulacleaner", "vendor", "lhm")
 SHIPPED = {  # SHA-256, as NOTICE.txt lists them (nuget.org packages, checked when they were added)
     "LibreHardwareMonitorLib.dll": "6ebc194316536ba61af5be24508ad9fcbb2ecc685e716c12e787c79530f66bf0",
     "System.Memory.dll": "d5e8e4866f9cfa66f7765660f84b210198893e55335487afe5ebda342c0e913d",
@@ -112,11 +112,11 @@ class ShippedLibrary(unittest.TestCase):
             self.assertFalse([f for f in os.listdir(VENDOR) if f.startswith(dep)], dep)
 
     def test_packaged_and_credited(self):
-        spec = _text(os.path.join(ROOT, "packaging", "StellarHub.spec"))
-        self.assertIn('os.path.join(ROOT, "stellarhub", "vendor", "lhm")', spec)
+        spec = _text(os.path.join(ROOT, "packaging", "ShaulaCleaner.spec"))
+        self.assertIn('os.path.join(ROOT, "shaulacleaner", "vendor", "lhm")', spec)
         readme = _text(os.path.join(ROOT, "README.md"))
         self.assertIn("LibreHardwareMonitorLib", readme)
-        self.assertIn("stellarhub/vendor/lhm/NOTICE.txt", readme)
+        self.assertIn("shaulacleaner/vendor/lhm/NOTICE.txt", readme)
         self.assertTrue(os.path.isfile(os.path.join(lhm.vendor_dir(), lhm.DLL)))
 
 
@@ -218,7 +218,7 @@ class Reading(Base):
         for where in ("open", "hardware"):
             hw.Computer = lambda w=where: PC(w)
             with mock.patch.dict(sys.modules, {"LibreHardwareMonitor": types.ModuleType("LibreHardwareMonitor"),
-                                               "LibreHardwareMonitor.Hardware": hw}),                     mock.patch("stellarhub.dotnet.load", lambda: fake_clr),                     mock.patch.object(lhm.os.path, "isfile", return_value=True), mock.patch("builtins.print"):
+                                               "LibreHardwareMonitor.Hardware": hw}),                     mock.patch("shaulacleaner.dotnet.load", lambda: fake_clr),                     mock.patch.object(lhm.os.path, "isfile", return_value=True), mock.patch("builtins.print"):
                 self.assertFalse(lhm._open())
             self.assertIsNone(lhm._st["pc"])
         self.assertEqual(closed, ["open", "hardware"])
@@ -286,7 +286,7 @@ class Order(Base):
             self.assertIsNone(sensors.peek_fan())
 
     def test_the_telemetry_closes_it_when_it_stops(self):
-        src = _text(os.path.join(ROOT, "stellarhub", "engine", "telemetry.py"))
+        src = _text(os.path.join(ROOT, "shaulacleaner", "engine", "telemetry.py"))
         stop = src[src.index("    def stop(self):"):src.index("    def _release_gpu")]
         self.assertIn("sensors.close()", stop)
         self.assertIn('"fanCpu": self._cpu_fan()', src)
@@ -311,7 +311,7 @@ class Status(Base):
         p = lhm.pawnio(fresh=True)
         self.assertLess(time.perf_counter() - t0, 1.0)
         self.assertEqual(set(p), {"installed", "running", "version"})
-        self.assertIsNone(lhm._service_state("StellarHubNoSuchService"))
+        self.assertIsNone(lhm._service_state("ShaulaCleanerNoSuchService"))
         self.assertIsNotNone(lhm._service_state("EventLog"))  # a service every Windows runs
 
     def test_exported_to_the_interface(self):
@@ -334,7 +334,7 @@ class Install(Base):
     def setUp(self):
         super().setUp()
         d = os.path.join(os.environ.get("TEMP", "."), f"sh_lhm_hangar_{os.getpid()}")
-        p = mock.patch.dict(os.environ, {"STELLARHUB_HANGAR_DATA": d})
+        p = mock.patch.dict(os.environ, {"SHAULACLEANER_HANGAR_DATA": d})
         p.start()
         self.addCleanup(p.stop)
         import shutil
@@ -401,11 +401,11 @@ class Install(Base):
 class RealLibrary(unittest.TestCase):
     def test_real_library_without_the_driver(self):
         """The real load path in a fresh interpreter, the driver pretended running: LibreHardwareMonitorLib loads from
-        stellarhub/vendor/lhm, opens the CPU and motherboard groups, and (with no PawnIO device to talk to) reports no
+        shaulacleaner/vendor/lhm, opens the CPU and motherboard groups, and (with no PawnIO device to talk to) reports no
         temperature, cleanly; then closes. With PawnIO really installed and elevated, a plausible value is fine too."""
         code = r"""
 import time
-from stellarhub.engine import lhm
+from shaulacleaner.engine import lhm
 lhm.elevated = lambda: True
 lhm.pawnio = lambda fresh=False: {"installed": True, "running": True, "version": "test"}
 t0 = time.perf_counter(); r1 = lhm.read(); t1 = time.perf_counter(); r2 = lhm.read(); t2 = time.perf_counter()

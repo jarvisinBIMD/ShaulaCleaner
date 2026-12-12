@@ -15,8 +15,8 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub import config, i18n, settings
-from stellarhub.engine import health
+from shaulacleaner import config, i18n, settings
+from shaulacleaner.engine import health
 from tests import windows_only
 
 TODAY = "2026-11-29"
@@ -127,7 +127,7 @@ class Recording(Base):
         health.tick()
         health._flush(force=True)
         self.assertEqual(self.file("today.json")["act"], 5)
-        health._reset()                                      # StellarHub quits and starts again
+        health._reset()                                      # ShaulaCleaner quits and starts again
         self.now = base + 3600
         self.start()
         for i in range(3):
@@ -193,7 +193,7 @@ class Recording(Base):
 
 
 class Quit(Base):
-    """StellarHub ends with os._exit, which runs no atexit handler: the quit and a Windows sign-out flush the history
+    """ShaulaCleaner ends with os._exit, which runs no atexit handler: the quit and a Windows sign-out flush the history
     themselves (health.quit_flush), or every quit lost up to 15 minutes of today's active minutes."""
 
     def test_quit_keeps_the_minutes_not_written_yet(self):
@@ -211,9 +211,9 @@ class Quit(Base):
 
     @windows_only
     def test_quit_and_session_end_flush_the_history(self):
-        from stellarhub import startup
-        from stellarhub.api.main_window import MainWindowApi
-        from stellarhub.engine import autopilot, profiles
+        from shaulacleaner import startup
+        from shaulacleaner.api.main_window import MainWindowApi
+        from shaulacleaner.engine import autopilot, profiles
 
         class W(MainWindowApi):
             def __init__(self):
@@ -545,7 +545,7 @@ class Rules(Base):
         self.assertEqual(some["rows"][-1]["text"], "6 errors in the system log this month, about the usual.")
 
     def test_no_stability_row_without_a_system_log(self):
-        """4.0.0: macOS / Linux have no System log StellarHub counts (read_errors gives every count None): no Stability
+        """4.0.0: macOS / Linux have no System log ShaulaCleaner counts (read_errors gives every count None): no Stability
         row there, instead of "No unexpected shutdowns". Windows (a log that could not be read) keeps its row."""
         with mock.patch.object(health, "_posix", return_value=True):
             none = health.read_errors(24)
@@ -734,7 +734,7 @@ class Snapshot(Base):
         health._min = None
         with mock.patch.object(health, "_gaming", return_value=True):
             self.assertFalse(health._snap_due(self.now + 301))  # in the Gaming profile
-        from stellarhub.engine import profiles
+        from shaulacleaner.engine import profiles
         for name, calm, waits in (("gaming", False, True), ("quiet", True, True), ("quiet", False, False), ("normal", False, False)):
             with mock.patch.object(profiles, "active", return_value=name), mock.patch.object(profiles, "calm", return_value=calm):
                 self.assertEqual(health._snap_due(self.now + 301), not waits, (name, calm))
@@ -796,8 +796,8 @@ class Summary(Base):
         self.assertEqual(health._num(2.5, 1), "2,5")
 
     def test_a_fake_pc_shows_a_calm_made_up_history(self):
-        with mock.patch.object(health, "_fake_days", side_effect=lambda: __import__("stellarhub.engine.fakepc", fromlist=["x"]).health_days(TODAY)), \
-                mock.patch.object(config, "ISOLATED", True), mock.patch.dict(os.environ, {"STELLARHUB_ISOLATED": "1", "STELLARHUB_FAKE_PC": "desktop"}):
+        with mock.patch.object(health, "_fake_days", side_effect=lambda: __import__("shaulacleaner.engine.fakepc", fromlist=["x"]).health_days(TODAY)), \
+                mock.patch.object(config, "ISOLATED", True), mock.patch.dict(os.environ, {"SHAULACLEANER_ISOLATED": "1", "SHAULACLEANER_FAKE_PC": "desktop"}):
             s = health.summary("30d")
             self.assertGreaterEqual(s["days"], 45)
             self.assertIsNone(s["alert"])

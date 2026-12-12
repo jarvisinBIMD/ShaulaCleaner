@@ -2,8 +2,8 @@
 import os
 import unittest
 
-from stellarhub.engine import updater as u
-from stellarhub.engine.removal import programs as pm
+from shaulacleaner.engine import updater as u
+from shaulacleaner.engine.removal import programs as pm
 
 TABLE_ES = (
     "Nombre        Id          Versión   Disponible  Origen\n"
@@ -157,12 +157,12 @@ class PinnedApps(unittest.TestCase):
             self.assertFalse(u.pin("Mozilla.Firefox")["ok"])         # no winget
 
     def test_the_page_says_when_it_could_not_pin(self):
-        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stellarhub", "ui", "js",
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "shaulacleaner", "ui", "js",
                                "modules", "updater.js"), encoding="utf-8") as fh:
             self.assertIn("r = await SH.engine(ID, 'pin', it.wid); if (r && r.ok === false) throw new Error(", fh.read())
 
     def test_pinned_items_stay_out_of_the_scheduled_updates(self):
-        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stellarhub", "engine",
+        with open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "shaulacleaner", "engine",
                                "autopilot.py"), encoding="utf-8") as fh:
             self.assertIn('if not i.get("pinned") and not i.get("optional")', fh.read())   # (test_autopilot_apps)
 
@@ -199,7 +199,7 @@ class WingetBusy(unittest.TestCase):
         """jobs.Job sends progress at most every 0.1 s: the start and end of a busy wait and the switch to installing
         must still be sent (they were dropped, so the row never said "Waiting for another installation to finish")."""
         from unittest import mock
-        from stellarhub.engine import jobs
+        from shaulacleaner.engine import jobs
         sent = []
         self.addCleanup(jobs.set_emitter, jobs._emit)
         jobs.set_emitter(lambda ev, m: sent.append([dict(s) for s in m["data"].get("items", [])]))

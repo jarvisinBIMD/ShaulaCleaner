@@ -12,7 +12,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine.removal import cleaner, handles
+from shaulacleaner.engine.removal import cleaner, handles
 
 # a child that holds `path` open (and the folder it is in, as a handle of its own) until its stdin closes: it sits
 # in a blocking, synchronous read of a pipe the whole time (the case where asking a handle's name can hang)

@@ -1,5 +1,5 @@
 """4.3.0: App Hangar with the real tools on the CI runners (macos-latest with Homebrew; ubuntu-latest with Flatpak,
-which .github/workflows/tests.yml installs without Flathub). Skipped unless STELLARHUB_PKG_LIVE=1, which only that
+which .github/workflows/tests.yml installs without Flathub). Skipped unless SHAULACLEANER_PKG_LIVE=1, which only that
 workflow sets: these ask the network and really install inside the runner (never on anyone's computer).
 
 - status / setup: Homebrew is found; on Linux Flatpak is found, Flathub is missing, and setup("flathub") adds it for
@@ -14,9 +14,9 @@ import os
 import time
 import unittest
 
-from stellarhub import platform
+from shaulacleaner import platform
 
-LIVE = os.environ.get("STELLARHUB_PKG_LIVE") == "1"
+LIVE = os.environ.get("SHAULACLEANER_PKG_LIVE") == "1"
 MAC = platform.OS == "macos"
 # small and quick: GNU hello (a bottle, < 1 MB) and Flatseal (Flathub, verified; it brings the GNOME runtime)
 APP = "formula:hello" if MAC else "flatpak:com.github.tchx84.Flatseal"
@@ -40,15 +40,15 @@ class Job:
         pass
 
 
-@unittest.skipUnless(LIVE and platform.POSIX, "the real package managers: CI only (STELLARHUB_PKG_LIVE=1)")
+@unittest.skipUnless(LIVE and platform.POSIX, "the real package managers: CI only (SHAULACLEANER_PKG_LIVE=1)")
 class Live(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.pk = platform.get("packages")
         # (as test_packages_live: the real HOME, which Homebrew and Flatpak's user installation need)
         cls._env = dict(os.environ)
-        if os.environ.get("STELLARHUB_TEST_REAL_HOME"):
-            os.environ["HOME"] = os.environ["STELLARHUB_TEST_REAL_HOME"]
+        if os.environ.get("SHAULACLEANER_TEST_REAL_HOME"):
+            os.environ["HOME"] = os.environ["SHAULACLEANER_TEST_REAL_HOME"]
             for v in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME"):
                 os.environ.pop(v, None)
 
@@ -67,7 +67,7 @@ class Live(unittest.TestCase):
             return
         self.assertEqual(st["tool"], "flatpak")
         if st["setup"] == "flathub":
-            from stellarhub.engine import hangar
+            from shaulacleaner.engine import hangar
             t0 = time.monotonic()
             r = hangar.setup(Job(), "flathub")
             print(f"setup('flathub') in {time.monotonic() - t0:.1f} s:", json.dumps(r), flush=True)
@@ -91,7 +91,7 @@ class Live(unittest.TestCase):
         self.assertLess(took, 120)
 
     def test_3_install_through_the_engine(self):
-        from stellarhub.engine import hangar
+        from shaulacleaner.engine import hangar
         item = {"id": APP, "name": APP.split(":")[-1], "pkg": APP, "source": "brew" if MAC else "flathub"}
         t0 = time.monotonic()
         res = hangar.install(Job(), [item], {"skipInstalled": True, "run": "ci-live"})
@@ -111,7 +111,7 @@ class Live(unittest.TestCase):
         self.assertTrue(extra.get("terminal"), extra)
         self.assertFalse(os.path.exists("/Applications/zoom.us.app"))
         # (what "Open in Terminal" copies; not opened here: a window on the runner)
-        from stellarhub.platform.posix import apps
+        from shaulacleaner.platform.posix import apps
         self.assertTrue(apps.brew_command("cask", "zoom").endswith("brew install --cask zoom"))
 
     @unittest.skipIf(MAC, "Linux")

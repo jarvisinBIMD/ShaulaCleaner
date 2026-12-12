@@ -1,4 +1,4 @@
-"""StellarHub's own updates (engine/selfupdate.py). Nothing is installed: a local web server plays GitHub."""
+"""ShaulaCleaner's own updates (engine/selfupdate.py). Nothing is installed: a local web server plays GitHub."""
 import functools
 import hashlib
 import http.server
@@ -10,23 +10,23 @@ import threading
 import unittest
 from unittest import mock
 
-os.environ["STELLARHUB_NO_DIALOGS"] = "1"  # (the updater also shows a message box on failure)
-os.environ["STELLARHUB_NO_SPLASH"] = "1"  # the updater shows the start screen; a test must not
+os.environ["SHAULACLEANER_NO_DIALOGS"] = "1"  # (the updater also shows a message box on failure)
+os.environ["SHAULACLEANER_NO_SPLASH"] = "1"  # the updater shows the start screen; a test must not
 
-from stellarhub import ed25519
-from stellarhub.engine import selfupdate as su
+from shaulacleaner import ed25519
+from shaulacleaner.engine import selfupdate as su
 
 
 def setUpModule():  # the updater sets the start screen's language: the rest of the suite keeps its own
-    from stellarhub import i18n
+    from shaulacleaner import i18n
     setUpModule.saved = (i18n._lang, i18n._dict)
 
 
 def tearDownModule():
-    from stellarhub import i18n
+    from shaulacleaner import i18n
     i18n._lang, i18n._dict = setUpModule.saved
     # the updater keeps its lock file open for the life of its process (_LOCK); the tests' process goes on, and an open
-    # updater.lock kept the run's temp folder from being removed at the end (one stellarhub_tests_* left per run)
+    # updater.lock kept the run's temp folder from being removed at the end (one shaulacleaner_tests_* left per run)
     lock, su._LOCK = su._LOCK, None
     if lock not in (None, True):
         try:
@@ -45,7 +45,7 @@ def sign_file(name, ver, data, seed=SEED):
 
 
 def release(ver, base, draft=False, name=None, sig=True):
-    name = name or f"StellarHub-Setup-{ver}.exe"
+    name = name or f"ShaulaCleaner-Setup-{ver}.exe"
     r = {"tag_name": "v" + ver, "draft": draft, "prerelease": False, "body": "### New\n- thing",
             "html_url": f"{base}/tag/v{ver}", "published_at": "2026-11-18T00:00:00Z",
             "assets": [{"name": name, "size": 11, "browser_download_url": f"{base}/{name}"},
@@ -68,21 +68,21 @@ class Versions(unittest.TestCase):
         base = "https://github.com/x/y/releases/download/v0.5.0"
         info = su.pick(release("0.5.0", base))
         self.assertEqual(info["ver"], "0.5.0")
-        self.assertTrue(info["setup"]["url"].endswith("StellarHub-Setup-0.5.0.exe"))
+        self.assertTrue(info["setup"]["url"].endswith("ShaulaCleaner-Setup-0.5.0.exe"))
         rel = release("0.5.0", base)
         rel["assets"] = [a for a in rel["assets"] if not a["name"].endswith(".sha256")]  # the .sha256 is not needed
         self.assertIsNotNone(su.pick(rel))
         self.assertIsNone(su.pick(release("0.5.0", base, sig=False)))  # no .sig: never automatic
         rel = release("0.5.0", base)
-        rel["assets"] = [a for a in rel["assets"] if a["name"] != "StellarHub-Setup-0.5.0.exe.sig"]
-        rel["assets"].append({"name": "StellarHub-Setup-0.4.0.exe.sig", "size": 64, "browser_download_url": base + "/x"})
+        rel["assets"] = [a for a in rel["assets"] if a["name"] != "ShaulaCleaner-Setup-0.5.0.exe.sig"]
+        rel["assets"].append({"name": "ShaulaCleaner-Setup-0.4.0.exe.sig", "size": 64, "browser_download_url": base + "/x"})
         self.assertIsNone(su.pick(rel))  # a .sig of another file does not count
         self.assertIsNone(su.pick(release("0.5.0", base, draft=True)))
         # an installer for another version than the tag is not taken
-        self.assertIsNone(su.pick(release("0.5.0", base, name="StellarHub-Setup-0.4.0.exe")))
+        self.assertIsNone(su.pick(release("0.5.0", base, name="ShaulaCleaner-Setup-0.4.0.exe")))
 
     def test_pick_refuses_plain_http(self):
-        with mock.patch.dict(os.environ, {"STELLARHUB_UPDATE_URL": ""}):
+        with mock.patch.dict(os.environ, {"SHAULACLEANER_UPDATE_URL": ""}):
             self.assertIsNone(su.pick(release("0.5.0", "http://example.com")))
 
 
@@ -110,7 +110,7 @@ class Manifest(unittest.TestCase):
 
     def setUp(self):
         self.data = b"installer bytes"
-        self.name = "StellarHub-Setup-2.1.0.exe"
+        self.name = "ShaulaCleaner-Setup-2.1.0.exe"
         self.sig = sign_file(self.name, "2.1.0", self.data)
         self.sha = hashlib.sha256(self.data).hexdigest()
 
@@ -118,14 +118,14 @@ class Manifest(unittest.TestCase):
         return su.signature_ok(name or self.name, ver, sha or self.sha, sig or self.sig, [PUB] if keys is None else keys)
 
     def test_manifest_text(self):
-        self.assertEqual(su.manifest("a.exe", "2.1.0", "AB"), b"StellarHub release\nfile: a.exe\nversion: 2.1.0\nsha256: ab\n")
+        self.assertEqual(su.manifest("a.exe", "2.1.0", "AB"), b"ShaulaCleaner release\nfile: a.exe\nversion: 2.1.0\nsha256: ab\n")
 
     def test_valid(self):
         self.assertTrue(self.ok())
 
     def test_wrong_version_name_or_hash_is_refused(self):
         self.assertFalse(self.ok(ver="2.1.1"))  # an old signed file passed off as a newer version
-        self.assertFalse(self.ok(name="StellarHub-Setup-2.1.1.exe"))
+        self.assertFalse(self.ok(name="ShaulaCleaner-Setup-2.1.1.exe"))
         self.assertFalse(self.ok(sha=hashlib.sha256(b"tampered").hexdigest()))
 
     def test_unknown_key_or_no_keys_is_refused(self):
@@ -153,7 +153,7 @@ def _get_slow(real, url, limit, timeout=15):
 
 class ServedUpdates(unittest.TestCase):
     """A local web server plays GitHub (serve), and the updater runs against it (run_it)."""
-    NAME = "StellarHub-Setup-9.9.9.exe"
+    NAME = "ShaulaCleaner-Setup-9.9.9.exe"
 
     def setUp(self):
         self.payload = b"fake-setup!"
@@ -172,8 +172,8 @@ class ServedUpdates(unittest.TestCase):
         with open(os.path.join(s.dir, "latest.json"), "w", encoding="utf-8") as fh:
             json.dump(release("9.9.9", s.base, sig=sig is not None), fh)
         self.addCleanup(s.close)
-        for p in (mock.patch.dict(os.environ, {"STELLARHUB_UPDATE_URL": s.base + "/latest.json",
-                                               "STELLARHUB_UPDATE_DIR": self.tmp, "LOCALAPPDATA": self.tmp}),
+        for p in (mock.patch.dict(os.environ, {"SHAULACLEANER_UPDATE_URL": s.base + "/latest.json",
+                                               "SHAULACLEANER_UPDATE_DIR": self.tmp, "LOCALAPPDATA": self.tmp}),
                   mock.patch.object(su, "TRUSTED_KEYS", [PUB]), mock.patch.object(su, "FROZEN", True),
                   mock.patch.object(su, "per_machine", lambda: False), mock.patch.object(su, "_app_running", lambda: False),
                   # the local server answers in milliseconds, but on a loaded 2-core PC its thread can wait its turn for
@@ -220,7 +220,7 @@ class CheckAndDownload(ServedUpdates):
         self.assertEqual((r["mode"], r["latest"]), ("page", "9.9.9"))
 
     def test_check_offline_is_not_an_exception(self):
-        with mock.patch.dict(os.environ, {"STELLARHUB_UPDATE_URL": "http://127.0.0.1:9/none.json"}):
+        with mock.patch.dict(os.environ, {"SHAULACLEANER_UPDATE_URL": "http://127.0.0.1:9/none.json"}):
             r = su.check()
         self.assertFalse(r["ok"])
 
@@ -246,7 +246,7 @@ class CheckAndDownload(ServedUpdates):
         self.assertNotIn("/NOREOPEN=1", args)  # not elevated: Setup opens the app again itself, as the user
 
     def test_an_elevated_updater_leaves_the_reopening_to_the_user(self):
-        """From an elevated updater, Setup's "open StellarHub" would run elevated (or as the administrator who
+        """From an elevated updater, Setup's "open ShaulaCleaner" would run elevated (or as the administrator who
         answered the prompt): it is told not to, and the reopener the app left (as the user) opens it."""
         self.serve()
         with mock.patch.object(su, "_admin", return_value=True), mock.patch.object(su, "per_machine", return_value=False):
@@ -353,13 +353,13 @@ class Portable(unittest.TestCase):
     def test_pick_takes_the_zip_in_the_portable_version(self):
         base = "https://github.com/x/y/releases/download/v0.6.0"
         rel = release("0.6.0", base)
-        rel["assets"] += [{"name": "StellarHub-Portable-0.6.0.zip", "size": 9, "browser_download_url": base + "/StellarHub-Portable-0.6.0.zip"},
-                          {"name": "StellarHub-Portable-0.6.0.zip.sha256", "size": 90, "browser_download_url": base + "/StellarHub-Portable-0.6.0.zip.sha256"},
-                          {"name": "StellarHub-Portable-0.6.0.zip.sig", "size": 64, "browser_download_url": base + "/StellarHub-Portable-0.6.0.zip.sig"}]
+        rel["assets"] += [{"name": "ShaulaCleaner-Portable-0.6.0.zip", "size": 9, "browser_download_url": base + "/ShaulaCleaner-Portable-0.6.0.zip"},
+                          {"name": "ShaulaCleaner-Portable-0.6.0.zip.sha256", "size": 90, "browser_download_url": base + "/ShaulaCleaner-Portable-0.6.0.zip.sha256"},
+                          {"name": "ShaulaCleaner-Portable-0.6.0.zip.sig", "size": 64, "browser_download_url": base + "/ShaulaCleaner-Portable-0.6.0.zip.sig"}]
         self.assertTrue(su.pick(rel, portable=True)["setup"]["url"].endswith(".zip"))
         self.assertTrue(su.pick(rel, portable=False)["setup"]["url"].endswith(".exe"))
         self.assertIsNone(su.pick(release("0.6.0", base), portable=True))  # an old release without the .zip
-        rel["assets"] = [x for x in rel["assets"] if x["name"] != "StellarHub-Portable-0.6.0.zip.sig"]
+        rel["assets"] = [x for x in rel["assets"] if x["name"] != "ShaulaCleaner-Portable-0.6.0.zip.sig"]
         self.assertIsNone(su.pick(rel, portable=True))  # the .zip has no signature
         self.assertIsNotNone(su.pick(rel, portable=False))  # (the installer's is there)
 
@@ -369,14 +369,14 @@ class Portable(unittest.TestCase):
         self.addCleanup(shutil.rmtree, tmp, True)
         good = os.path.join(tmp, "good.zip")
         with zipfile.ZipFile(good, "w") as z:
-            z.writestr("StellarHub/StellarHub.exe", b"x")
-            z.writestr("StellarHub/_internal/a.dll", b"y")
+            z.writestr("ShaulaCleaner/ShaulaCleaner.exe", b"x")
+            z.writestr("ShaulaCleaner/_internal/a.dll", b"y")
         base = su.unpack_portable(good, os.path.join(tmp, "out"))
-        self.assertTrue(os.path.isfile(os.path.join(base, "StellarHub.exe")))
+        self.assertTrue(os.path.isfile(os.path.join(base, "ShaulaCleaner.exe")))
         evil = os.path.join(tmp, "evil.zip")
         with zipfile.ZipFile(evil, "w") as z:
             z.writestr("../escape.txt", b"no")
-            z.writestr("StellarHub.exe", b"x")
+            z.writestr("ShaulaCleaner.exe", b"x")
         with self.assertRaises(ValueError):
             su.unpack_portable(evil, os.path.join(tmp, "out2"))
         self.assertFalse(os.path.exists(os.path.join(tmp, "escape.txt")))
@@ -389,14 +389,14 @@ class Portable(unittest.TestCase):
 
 class PortableUpdater(unittest.TestCase):
     """The whole updater for the portable copy: the signed .zip is unpacked, a forged one is not."""
-    NAME = "StellarHub-Portable-9.9.9.zip"
+    NAME = "ShaulaCleaner-Portable-9.9.9.zip"
 
     def zip_bytes(self, marker):
         import io
         import zipfile
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w") as z:
-            z.writestr("StellarHub/StellarHub.exe", marker)
+            z.writestr("ShaulaCleaner/ShaulaCleaner.exe", marker)
         return buf.getvalue()
 
     def run_with(self, payload, sig):
@@ -408,7 +408,7 @@ class PortableUpdater(unittest.TestCase):
         rel = release("9.9.9", s.base, name=self.NAME)
         with open(os.path.join(s.dir, "latest.json"), "w", encoding="utf-8") as fh:
             json.dump(rel, fh)
-        with mock.patch.dict(os.environ, {"STELLARHUB_UPDATE_URL": s.base + "/latest.json", "STELLARHUB_UPDATE_DIR": tmp,
+        with mock.patch.dict(os.environ, {"SHAULACLEANER_UPDATE_URL": s.base + "/latest.json", "SHAULACLEANER_UPDATE_DIR": tmp,
                                           "LOCALAPPDATA": tmp}),                 mock.patch.object(su, "TRUSTED_KEYS", [PUB]), mock.patch.object(su, "FROZEN", True),                 mock.patch.object(su, "_portable", lambda: True), mock.patch.object(su, "per_machine", lambda: False):
             code = su.run_updater()
             return code, su.state(), tmp
@@ -417,7 +417,7 @@ class PortableUpdater(unittest.TestCase):
         good = self.zip_bytes(b"new exe")
         code, st, tmp = self.run_with(good, sign_file(self.NAME, "9.9.9", good))
         self.assertEqual((code, st["st"]), (0, "ready"))
-        self.assertTrue(os.path.isfile(os.path.join(st["new"], "StellarHub.exe")))
+        self.assertTrue(os.path.isfile(os.path.join(st["new"], "ShaulaCleaner.exe")))
         self.assertFalse(os.path.exists(os.path.join(tmp, "update", self.NAME)) or os.path.exists(os.path.join(tmp, self.NAME)))
 
     def test_forged_zip_is_refused_and_deleted(self):
@@ -432,20 +432,20 @@ class PortableUpdater(unittest.TestCase):
 
 class PortablePaths(unittest.TestCase):
     def test_data_next_to_the_program(self):
-        from stellarhub import paths
+        from shaulacleaner import paths
         tmp = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, tmp, True)
-        d = os.path.join(tmp, "StellarHub", "Data")
+        d = os.path.join(tmp, "ShaulaCleaner", "Data")
         with mock.patch.object(paths, "PORTABLE", True), mock.patch.object(paths, "_portable_data", None), \
-                mock.patch.dict(os.environ, {"STELLARHUB_PORTABLE_DATA": d}):
+                mock.patch.dict(os.environ, {"SHAULACLEANER_PORTABLE_DATA": d}):
             self.assertEqual(paths.data_dir(), d)
             self.assertEqual(paths.settings_file(), os.path.join(d, "settings.json"))
             self.assertTrue(paths.local_dir().startswith(d))
 
     def test_read_only_drive_falls_back_to_this_pc(self):
-        from stellarhub import paths
+        from shaulacleaner import paths
         with mock.patch.object(paths, "PORTABLE", True), mock.patch.object(paths, "_portable_data", None), \
-                mock.patch.dict(os.environ, {"STELLARHUB_PORTABLE_DATA": r"Q:\nowhere\Data"}):
+                mock.patch.dict(os.environ, {"SHAULACLEANER_PORTABLE_DATA": r"Q:\nowhere\Data"}):
             d = paths.data_dir()
         self.assertIn("Portable-", d)
         self.assertTrue(d.lower().startswith(os.environ["LOCALAPPDATA"].lower()))
@@ -457,37 +457,37 @@ class PortableFinish(unittest.TestCase):
     def test_new_copy_replaces_program_files_and_keeps_data(self):
         root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, root, True)
-        dst = os.path.join(root, "StellarHub")
-        src = os.path.join(dst, "update", "new", "StellarHub")
+        dst = os.path.join(root, "ShaulaCleaner")
+        src = os.path.join(dst, "update", "new", "ShaulaCleaner")
         for d in (os.path.join(dst, "_internal"), os.path.join(dst, "Data"), os.path.join(src, "_internal")):
             os.makedirs(d)
-        files = {os.path.join(dst, "StellarHub.exe"): "old exe", os.path.join(dst, "_internal", "old.dll"): "old",
-                 os.path.join(dst, "Data", "settings.json"): "{}", os.path.join(src, "StellarHub.exe"): "new exe",
-                 os.path.join(src, "_internal", "new.dll"): "new", os.path.join(src, "StellarHub.portable"): "m"}
+        files = {os.path.join(dst, "ShaulaCleaner.exe"): "old exe", os.path.join(dst, "_internal", "old.dll"): "old",
+                 os.path.join(dst, "Data", "settings.json"): "{}", os.path.join(src, "ShaulaCleaner.exe"): "new exe",
+                 os.path.join(src, "_internal", "new.dll"): "new", os.path.join(src, "ShaulaCleaner.portable"): "m"}
         for f, c in files.items():
             with open(f, "w") as fh:
                 fh.write(c)
         with mock.patch.object(su, "install_dir", lambda: src), mock.patch.object(su.subprocess, "Popen") as popen:
             self.assertEqual(su.finish_update(dst, "999999"), 0)
-        self.assertEqual(open(os.path.join(dst, "StellarHub.exe")).read(), "new exe")
+        self.assertEqual(open(os.path.join(dst, "ShaulaCleaner.exe")).read(), "new exe")
         self.assertEqual(os.listdir(os.path.join(dst, "_internal")), ["new.dll"])
         self.assertEqual(open(os.path.join(dst, "Data", "settings.json")).read(), "{}")
         self.assertFalse([n for n in os.listdir(dst) if n.endswith(".old")])
         with open(os.path.join(dst, "update", "state.json")) as fh:
             self.assertEqual(json.load(fh)["st"], "done")
-        self.assertEqual(popen.call_args[0][0], [os.path.join(os.path.realpath(dst), "StellarHub.exe")])
+        self.assertEqual(popen.call_args[0][0], [os.path.join(os.path.realpath(dst), "ShaulaCleaner.exe")])
 
     def test_refuses_a_copy_that_is_not_inside_the_update_folder(self):
         root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, root, True)
-        dst = os.path.join(root, "StellarHub")
+        dst = os.path.join(root, "ShaulaCleaner")
         os.makedirs(dst)
-        open(os.path.join(dst, "StellarHub.exe"), "w").close()
+        open(os.path.join(dst, "ShaulaCleaner.exe"), "w").close()
         with mock.patch.object(su, "install_dir", lambda: os.path.join(root, "elsewhere")), mock.patch.object(su.subprocess, "Popen") as popen:
             self.assertEqual(su.finish_update(dst, "1"), 2)
         # nothing is copied; the old program (which closed for the update) opens again as it was (by its real
         # path: where the temp folder is a short 8.3 name, like CI's RUNNER~1, the two spellings differ)
-        self.assertEqual(popen.call_args[0][0], [os.path.join(os.path.realpath(dst), "StellarHub.exe")])
+        self.assertEqual(popen.call_args[0][0], [os.path.join(os.path.realpath(dst), "ShaulaCleaner.exe")])
         self.assertFalse([n for n in os.listdir(dst) if n.endswith(".old")])
 
     def test_a_copy_at_the_root_of_a_drive_can_update(self):
@@ -577,7 +577,7 @@ class InstallModes(ServedUpdates):
         self.assertEqual((code, st["st"]), (0, "installing"))
 
     def test_the_uninstaller_only_removes_the_tasks_that_start_this_copy(self):
-        from stellarhub import elevation, startup
+        from shaulacleaner import elevation, startup
         with mock.patch.object(elevation, "task_opens_this_copy", lambda name: False), \
                 mock.patch.object(su, "_task_exists", lambda: False), mock.patch("subprocess.run") as run, \
                 mock.patch.object(su, "delete_task") as delete, mock.patch.object(startup.autostart, "remove_if_ours"):
@@ -601,16 +601,16 @@ class TaskPaths(unittest.TestCase):
         return mock.Mock(returncode=0, stdout=b"\xff\xfe" + xml.encode("utf-16-le"))
 
     def test_a_folder_with_an_ampersand_still_matches(self):
-        from stellarhub import config, elevation
-        exe = "D:\Tom & Jerry\StellarHub\StellarHub.exe"
+        from shaulacleaner import config, elevation
+        exe = "D:\Tom & Jerry\ShaulaCleaner\ShaulaCleaner.exe"
         with mock.patch.object(su.sys, "executable", exe), \
-                mock.patch.object(su.subprocess, "run", return_value=self.query("D:\Tom &amp; Jerry\StellarHub\StellarHub.exe")):
+                mock.patch.object(su.subprocess, "run", return_value=self.query("D:\Tom &amp; Jerry\ShaulaCleaner\ShaulaCleaner.exe")):
             self.assertTrue(su._task_exists())
-        with mock.patch.object(su.subprocess, "run", return_value=self.query("&quot;D:\Tom &amp; Jerry\StellarHub\StellarHub.exe&quot;")), \
+        with mock.patch.object(su.subprocess, "run", return_value=self.query("&quot;D:\Tom &amp; Jerry\ShaulaCleaner\ShaulaCleaner.exe&quot;")), \
                 mock.patch.object(config, "FROZEN", True), mock.patch.object(config, "launch_cmd", return_value=(exe, "--from-task")):
             self.assertTrue(elevation.task_opens_this_copy(elevation.ADMIN_TASK))
         with mock.patch.object(su.sys, "executable", exe), \
-                mock.patch.object(su.subprocess, "run", return_value=self.query("D:\Other\StellarHub.exe")):
+                mock.patch.object(su.subprocess, "run", return_value=self.query("D:\Other\ShaulaCleaner.exe")):
             self.assertFalse(su._task_exists())
 
 
@@ -619,15 +619,15 @@ class ElevatedUpdaterTakesNoOrders(ServedUpdates):
     the user could set, and runs exactly the file it verified."""
 
     def elevated_frozen(self, on=True):
-        from stellarhub import paths
+        from shaulacleaner import paths
         for p in (mock.patch.object(su.sys, "frozen", on, create=True), mock.patch.object(paths, "_elevated", lambda: on)):
             p.start()
             self.addCleanup(p.stop)
 
     def test_test_switches_are_ignored_when_installed_and_elevated(self):
-        from stellarhub import paths
-        env = {"STELLARHUB_UPDATE_DIR": self.tmp, "STELLARHUB_UPDATE_URL": "http://127.0.0.1:9/evil.json",
-               "STELLARHUB_PORTABLE": "1", "STELLARHUB_PORTABLE_DATA": self.tmp}
+        from shaulacleaner import paths
+        env = {"SHAULACLEANER_UPDATE_DIR": self.tmp, "SHAULACLEANER_UPDATE_URL": "http://127.0.0.1:9/evil.json",
+               "SHAULACLEANER_PORTABLE": "1", "SHAULACLEANER_PORTABLE_DATA": self.tmp}
         with mock.patch.dict(os.environ, env):
             self.elevated_frozen()
             self.assertNotEqual(os.path.normcase(su.update_dir()), os.path.normcase(self.tmp))
@@ -641,12 +641,12 @@ class ElevatedUpdaterTakesNoOrders(ServedUpdates):
             self.assertEqual(get.call_args[0][0], su.API)
 
     def test_source_runs_and_tests_keep_the_switches(self):
-        from stellarhub import paths
-        with mock.patch.dict(os.environ, {"STELLARHUB_UPDATE_DIR": self.tmp}):
+        from shaulacleaner import paths
+        with mock.patch.dict(os.environ, {"SHAULACLEANER_UPDATE_DIR": self.tmp}):
             self.elevated_frozen(False)
             with mock.patch.object(paths, "_elevated", lambda: True):  # elevated but from source
                 self.assertEqual(su.update_dir(), self.tmp)
-                self.assertEqual(paths.env("STELLARHUB_UPDATE_DIR"), self.tmp)
+                self.assertEqual(paths.env("SHAULACLEANER_UPDATE_DIR"), self.tmp)
 
     def test_the_verified_installer_cannot_be_swapped_before_it_runs(self):
         self.serve()
@@ -708,17 +708,17 @@ class HelpersAndPortableData(unittest.TestCase):
             self.assertTrue(su._app_running())  # another account's copy (nothing readable) still counts
 
     def test_the_new_portable_copy_uses_the_old_copys_data(self):
-        from stellarhub import paths
+        from shaulacleaner import paths
         root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, root, True)
-        dst = os.path.join(root, "StellarHub")
-        new = os.path.join(dst, "update", "new", "StellarHub")
+        dst = os.path.join(root, "ShaulaCleaner")
+        new = os.path.join(dst, "update", "new", "ShaulaCleaner")
         os.makedirs(new)
         os.makedirs(os.path.join(dst, "Data"))
         with mock.patch.object(paths, "PORTABLE", True), mock.patch.object(paths, "_portable_data", None), \
                 mock.patch.object(paths, "program_dir", lambda: new), mock.patch.dict(os.environ, {}, clear=False), \
-                mock.patch.object(paths.sys, "argv", ["StellarHub.exe", "--finish-update", dst, "123"]):
-            os.environ.pop("STELLARHUB_PORTABLE_DATA", None)
+                mock.patch.object(paths.sys, "argv", ["ShaulaCleaner.exe", "--finish-update", dst, "123"]):
+            os.environ.pop("SHAULACLEANER_PORTABLE_DATA", None)
             self.assertEqual(paths.data_dir(), os.path.join(dst, "Data"))
         self.assertFalse(os.path.exists(os.path.join(new, "Data")))
 

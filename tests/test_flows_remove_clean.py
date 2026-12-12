@@ -165,7 +165,7 @@ class OptimizerUndo(Node):
           out({ calls, toasts, left: svcBids });
         """, "['b1', 'b2']")
         self.assertEqual(out["calls"], [["services_undo_job", "b2"], ["services_undo_job", "b1"], ["load"]])
-        self.assertEqual(out["toasts"], ["Services are back to how they were when StellarHub opened."])
+        self.assertEqual(out["toasts"], ["Services are back to how they were when ShaulaCleaner opened."])
         self.assertEqual(out["left"], [])
 
     def test_a_service_windows_did_not_put_back_is_named(self):
@@ -393,7 +393,7 @@ class RemoverBatch(Node):
         self.assertEqual(s["scan"], ["Looking for leftovers", "Looking for leftovers: Foxit PDF Editor"])
         self.assertEqual(out["calls"], [["uninstall_wait", "E1", "show"], ["uninstall_wait", "E1", "stop"]])
         self.assertEqual(out["chip"], "0 leftovers")
-        self.assertIn("Foxit PDF Editor: its uninstaller left brave.exe open. StellarHub did not wait for it; close it when you like.", out["toasts"])
+        self.assertIn("Foxit PDF Editor: its uninstaller left brave.exe open. ShaulaCleaner did not wait for it; close it when you like.", out["toasts"])
 
     def test_the_batch_can_be_stopped_and_its_question_reaches_you_elsewhere(self):
         """#27: an uninstaller with no activity while the user is in another module gets a toast whose View comes back

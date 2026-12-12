@@ -8,7 +8,7 @@ import os
 import unittest
 from unittest import mock
 
-from stellarhub.engine import optimizer
+from shaulacleaner.engine import optimizer
 
 WIN = os.environ.get("SystemRoot") or r"C:\Windows"
 
@@ -78,7 +78,7 @@ class StartupList(unittest.TestCase):
 
     def test_the_interface_says_why_a_row_is_locked(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        with open(os.path.join(root, "stellarhub", "ui", "js", "modules", "optimizer.js"), encoding="utf-8") as fh:
+        with open(os.path.join(root, "shaulacleaner", "ui", "js", "modules", "optimizer.js"), encoding="utf-8") as fh:
             self.assertIn("SH.toast(s.lockText ||", fh.read())
 
 

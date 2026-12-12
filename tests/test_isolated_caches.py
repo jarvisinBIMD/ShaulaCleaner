@@ -1,8 +1,8 @@
-"""A test copy (STELLARHUB_ISOLATED=1) keeps its caches in its own data folder (pendientes #24).
+"""A test copy (SHAULACLEANER_ISOLATED=1) keeps its caches in its own data folder (pendientes #24).
 
-It used to write C:\\ProgramData\\StellarHub\\pcinfo.json at every start, %LOCALAPPDATA%\\StellarHub\\optimizer\\debloat\\
+It used to write C:\\ProgramData\\ShaulaCleaner\\pcinfo.json at every start, %LOCALAPPDATA%\\ShaulaCleaner\\optimizer\\debloat\\
 sizes.json in Optimizer > Debloat, the storage snapshots ("Last scan") and the remover's size cache, and it read (and
-rewrote) the user's own Privacy results. The records StellarHub needs to undo a change stay where they were."""
+rewrote) the user's own Privacy results. The records ShaulaCleaner needs to undo a change stay where they were."""
 import json
 import os
 import subprocess
@@ -11,15 +11,15 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub import paths
+from shaulacleaner import paths
 from tests import windows_only
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 PROBE = r"""
 import json, os
-from stellarhub.engine import system, debloat, privacy, storage, secstatus
-from stellarhub.engine.removal import paths as rpaths
+from shaulacleaner.engine import system, debloat, privacy, storage, secstatus
+from shaulacleaner.engine.removal import paths as rpaths
 print(json.dumps({
     "pcinfo": system._CACHE,
     "debloat_sizes": debloat._size_cache_path(),
@@ -50,19 +50,19 @@ class IsolatedCopyCaches(unittest.TestCase):
     @windows_only   # Debloat, Privacy, Protection and the remover: Windows only; their folders are Windows'
     def test_caches_go_to_the_copys_data_folder(self):
         data = tempfile.mkdtemp()
-        env = dict(os.environ, STELLARHUB_ISOLATED="1", STELLARHUB_PORTABLE="1", STELLARHUB_PORTABLE_DATA=data)
+        env = dict(os.environ, SHAULACLEANER_ISOLATED="1", SHAULACLEANER_PORTABLE="1", SHAULACLEANER_PORTABLE_DATA=data)
         got = _probe(env)
         for k in ("pcinfo", "debloat_sizes", "privacy_cache", "privacy_hashes", "storage", "remover_sizes"):
             self.assertTrue(_inside(got[k], data), f"{k}: {got[k]} is outside {data}")
         # the warm-up a minute after the start refreshes the file Protection reads, the copy's own
         self.assertEqual(os.path.normcase(got["warm_updates"]), os.path.normcase(got["privacy_updates"]))
-        # what undoes a change is not a cache: it stays where the user's StellarHub looks for it
+        # what undoes a change is not a cache: it stays where the user's ShaulaCleaner looks for it
         self.assertFalse(_inside(got["privacy_changes"], data))
         self.assertFalse(_inside(got["remover_quarantine"], data))
 
     @windows_only
     def test_a_real_copy_keeps_its_places(self):
-        env = {k: v for k, v in os.environ.items() if k != "STELLARHUB_ISOLATED"}
+        env = {k: v for k, v in os.environ.items() if k != "SHAULACLEANER_ISOLATED"}
         got = _probe(env)
         pd = os.environ.get("ProgramData", r"C:\ProgramData")
         self.assertEqual(os.path.normcase(got["pcinfo"]), os.path.normcase(os.path.join(pd, "ShaulaCleaner", "pcinfo.json")))
@@ -71,10 +71,10 @@ class IsolatedCopyCaches(unittest.TestCase):
                          os.path.normcase(os.path.join(local, "ShaulaCleaner", "optimizer", "debloat", "sizes.json")))
         self.assertEqual(os.path.normcase(got["storage"]), os.path.normcase(os.path.join(local, "ShaulaCleaner", "storage")))
         self.assertTrue(_inside(got["privacy_cache"], os.path.join(local, "ShaulaCleaner", "privacy")))
-        self.assertTrue(_inside(got["remover_sizes"], os.environ["STELLARHUB_DATA"]))
+        self.assertTrue(_inside(got["remover_sizes"], os.environ["SHAULACLEANER_DATA"]))
 
     def test_isolated_cache_is_none_outside_a_test_copy(self):
-        with mock.patch.dict(os.environ, {"STELLARHUB_ISOLATED": ""}):
+        with mock.patch.dict(os.environ, {"SHAULACLEANER_ISOLATED": ""}):
             self.assertIsNone(paths.isolated_cache("x.json"))
 
 

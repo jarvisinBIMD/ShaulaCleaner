@@ -1,4 +1,4 @@
-"""4.0.0: the disks' health on Linux without root (stellarhub/platform/linux/hwinfo.py, base.hwinfo.disk_health). It
+"""4.0.0: the disks' health on Linux without root (shaulacleaner/platform/linux/hwinfo.py, base.hwinfo.disk_health). It
 was always "Unknown": now smartctl when this user may open the device, else UDisks (which reads SMART as root and lets
 anyone read the verdict). Live Monitor > Disks shows a drive with a verdict as Windows' SMART card, and Health over time
 keeps its wear and hours; a drive with none says "Not available" with the reason (the page's side is in
@@ -10,7 +10,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.platform.linux import hwinfo as lhw
+from shaulacleaner.platform.linux import hwinfo as lhw
 
 NVME_OK = {"smartctl": {"exit_status": 0}, "smart_status": {"passed": True}, "temperature": {"current": 41},
            "nvme_smart_health_information_log": {"critical_warning": 0, "percentage_used": 3, "available_spare": 100,
@@ -155,7 +155,7 @@ class Engine(unittest.TestCase):
         return {"hwinfo": hw, "fs": fs, "sensors": sn}
 
     def test_live_monitor_gets_the_smart_card(self):
-        from stellarhub.engine import monitor
+        from shaulacleaner.engine import monitor
         with mock.patch.object(monitor._platform, "get", side_effect=self.parts().__getitem__):
             nv, usb = monitor._disks_posix()["physical"]
         self.assertEqual((nv["health"], nv["smart"], nv["noSmart"], nv["wear"], nv["hours"], nv["temp"], nv["tempLimit"]),
@@ -163,8 +163,8 @@ class Engine(unittest.TestCase):
         self.assertEqual((usb["health"], usb["smart"], usb["noSmart"]), ("Unknown", False, True))
 
     def test_health_over_time_keeps_wear_and_hours(self):
-        from stellarhub import platform
-        from stellarhub.engine import health
+        from shaulacleaner import platform
+        from shaulacleaner.engine import health
         with mock.patch.object(platform, "get", side_effect=self.parts().__getitem__), \
                 mock.patch.object(health, "_admin", return_value=False):
             got = {v["n"]: v for v in health._read_disks_posix().values()}
@@ -173,7 +173,7 @@ class Engine(unittest.TestCase):
         self.assertEqual((got["USB stick"]["h"], got["USB stick"]["w"]), ("Unknown", None))
 
     def test_macos_says_nothing_more(self):
-        from stellarhub.platform.macos import hwinfo as mhw
+        from shaulacleaner.platform.macos import hwinfo as mhw
         self.assertEqual(mhw.disk_health(["disk0"]), {})
 
 

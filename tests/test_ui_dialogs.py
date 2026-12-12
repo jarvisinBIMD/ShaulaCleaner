@@ -19,7 +19,7 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 
 
 def read(*p):
@@ -267,7 +267,7 @@ class Dialogs(unittest.TestCase):
         self.assertRegex(js_function(src, "runPlan"), r"for \(const f of fs\) \{ if \(run\.stop\) break;[\s\S]*finally \{ planRun = null; \}")
 
     def test_self_update_waits_for_what_the_user_started(self):
-        """Update now while an install queue runs: the update would close StellarHub when it is ready and cut the
+        """Update now while an install queue runs: the update would close ShaulaCleaner when it is ready and cut the
         queue off, so it says so and starts nothing (as the administrator relaunch does); a bg read does not block."""
         src = read("js", "selfupdate.js")
         out = self.run_js(r"""
@@ -315,7 +315,7 @@ class Dialogs(unittest.TestCase):
         self.assertEqual(out["first"], ["finish:2.2.0"])
         self.assertEqual(out["starts"], 2)
         self.assertEqual(out["second"][0], "close")
-        self.assertTrue(out["second"][1].startswith("toast:StellarHub 2.2.0 is ready"))
+        self.assertTrue(out["second"][1].startswith("toast:ShaulaCleaner 2.2.0 is ready"))
         self.assertEqual(out["stagedVer"], "2.2.0")
 
     def test_a_privacy_change_that_failed_is_an_error(self):

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub.engine import monitor as M
+from shaulacleaner.engine import monitor as M
 from tests import windows_only
 
 
@@ -131,7 +131,7 @@ class AdaptersFromWmi(unittest.TestCase):
     }
 
     def test_rows(self):
-        from stellarhub.engine import wmi
+        from shaulacleaner.engine import wmi
         with mock.patch.object(wmi, "query", side_effect=lambda ns, cls, props=None, where=None: self.ROWS[cls]),                 mock.patch.object(M, "_dns_from_dhcp", side_effect=lambda g: g == "{GUID-W}"):
             rows = M._net_wmi()
         self.assertEqual([r["alias"] for r in rows], ["Wi-Fi", "Kaspersky VPN"])   # down and hidden adapters left out
@@ -142,7 +142,7 @@ class AdaptersFromWmi(unittest.TestCase):
         self.assertEqual((v["mac"], v["speed"], v["media"], v["dhcpDns"], v["gw"], v["ipv4"]), ("", "10 Gbps", "Unspecified", False, [], []))
 
     def test_wmi_failure_falls_back_to_powershell(self):
-        from stellarhub.engine import wmi
+        from shaulacleaner.engine import wmi
         with mock.patch.object(wmi, "query", side_effect=wmi.WmiError("no")),                 mock.patch.object(M, "ps_json", return_value=[{"alias": "Wi-Fi"}]) as ps:
             self.assertEqual(M._net_adapters(), [{"alias": "Wi-Fi"}])
         self.assertIn("Get-NetIPConfiguration", ps.call_args[0][0])

@@ -1,4 +1,4 @@
-"""4.0.0 phase 2.1: the Program Updater on macOS and Linux (stellarhub/platform/{posix,macos,linux}/packages.py and
+"""4.0.0 phase 2.1: the Program Updater on macOS and Linux (shaulacleaner/platform/{posix,macos,linux}/packages.py and
 engine/updater.py handing its jobs to them).
 
 - The parsers read what the tools print (tests/fixtures/platform/packages/: brew, mas, softwareupdate, pkcon, flatpak,
@@ -12,10 +12,10 @@ import os
 import unittest
 from unittest import mock
 
-from stellarhub.platform.linux import packages as lin
-from stellarhub.platform.macos import packages as mac
-from stellarhub.platform.posix import packages as P
-from stellarhub.platform.windows import packages as win
+from shaulacleaner.platform.linux import packages as lin
+from shaulacleaner.platform.macos import packages as mac
+from shaulacleaner.platform.posix import packages as P
+from shaulacleaner.platform.windows import packages as win
 
 FIX = os.path.join(os.path.dirname(__file__), "fixtures", "platform", "packages")
 # the keys every row of engine/updater.scan_apps has (the page reads them all)
@@ -130,7 +130,7 @@ class Parsers(unittest.TestCase):
         rows = P.parse_pkgcli_updates(fixture("pkgcli_list_updates.jsonl"))
         check_rows(self, rows)
         by = {r["name"]: r for r in rows}
-        self.assertEqual(list(by), ["openssl", "tzdata", "libglib2.0-0t64", "linux-generic", "stellarhub-ci-test", "bsdutils",
+        self.assertEqual(list(by), ["openssl", "tzdata", "libglib2.0-0t64", "linux-generic", "shaulacleaner-ci-test", "bsdutils",
                                     "kubectl"])   # (the last two: as Ubuntu 26.04 prints them)
         self.assertEqual(by["bsdutils"]["ref"], "bsdutils;1:2.41.3-3ubuntu2.4;amd64;ubuntu-resolute-updates-main")
         self.assertEqual(by["tzdata"]["pub"], "resolute-updates")
@@ -139,7 +139,7 @@ class Parsers(unittest.TestCase):
         self.assertEqual(by["openssl"]["id"], "packagekit:openssl.amd64")
         self.assertEqual((by["tzdata"]["cat"], by["tzdata"]["to"]), ("system", "2026c-1ubuntu1"))
         self.assertTrue(by["linux-generic"]["optional"])
-        self.assertEqual(by["stellarhub-ci-test"]["ref"], "stellarhub-ci-test")   # a repo with a space: by name
+        self.assertEqual(by["shaulacleaner-ci-test"]["ref"], "shaulacleaner-ci-test")   # a repo with a space: by name
         self.assertTrue(all(r["batch"] == "packagekit" for r in rows))
         self.assertEqual(P.parse_pkgcli_updates('{"info":"No updates"}\n'), [])
 
@@ -394,7 +394,7 @@ class Engine(unittest.TestCase):
     """engine/updater.py: on Windows its own winget code (NATIVE); with a non-native layer every job goes there."""
 
     def setUp(self):
-        from stellarhub.engine import updater
+        from shaulacleaner.engine import updater
         self.u = updater
         self.addCleanup(lambda: updater._pk.clear())
 
@@ -402,7 +402,7 @@ class Engine(unittest.TestCase):
         self.assertTrue(win.NATIVE)
         self.assertFalse(mac.NATIVE or lin.NATIVE)
         self.assertEqual(win.outdated()["items"], [])
-        from stellarhub import platform
+        from shaulacleaner import platform
         with self.assertRaises(platform.NotAvailable):
             win.upgrade(Job(), {})
 

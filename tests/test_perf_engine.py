@@ -4,7 +4,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import drivers, jobs, optimizer, ps, system
+from shaulacleaner.engine import drivers, jobs, optimizer, ps, system
 
 
 class GatherTests(unittest.TestCase):
@@ -81,7 +81,7 @@ class SystemQueryTests(unittest.TestCase):
                          ["1.2 Gbps", "1 Gbps", "866.7 Mbps", "100 Mbps", "2.5 Gbps", "0 bps"])
 
     def test_cim_dates(self):
-        from stellarhub.engine import wmi
+        from shaulacleaner.engine import wmi
         self.assertEqual(wmi.cim_datetime("20060621000000.******+***").strftime("%Y-%m-%d"), "2006-06-21")  # a driver date
         self.assertIsNone(wmi.cim_datetime("garbage"))
         self.assertIsNone(wmi.cim_datetime(None))
@@ -168,7 +168,7 @@ class PowerModeOverlayTests(unittest.TestCase):
 
     def test_better_performance_is_balanced_not_efficiency(self):
         from unittest import mock
-        from stellarhub.engine import optimizer as O
+        from shaulacleaner.engine import optimizer as O
         docs = {"961cc777-2547-4f9d-8174-7d86181b8a7a": "efficiency", "3af9b8d9-7c97-431d-ad78-34a8bfea439f": "balanced",
                 "00000000-0000-0000-0000-000000000000": "balanced", "ded574b5-45a0-4f42-8737-46345c09c238": "best"}
         for guid, mode in docs.items():
@@ -183,13 +183,13 @@ class PowerModeOverlayTests(unittest.TestCase):
         import os
         import re
         from unittest import mock
-        from stellarhub.engine import optimizer as O
+        from shaulacleaner.engine import optimizer as O
         with mock.patch.object(O, "_plans", return_value=([], False)), mock.patch.object(O, "_start_apps", return_value=[]), \
                 mock.patch.object(O.registry, "get_value", return_value=None), mock.patch.object(O, "_bg_apps", return_value=[]), \
                 mock.patch.object(O, "_admin", return_value=False), mock.patch.object(O, "_plugged", return_value=False):
             self.assertIs(O.perf_read()["plugged"], False)
             self.assertEqual(O.perf_set("ac", "best"), {"needAdmin": True})
-        js = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stellarhub", "ui", "js", "modules", "optimizer.js")
+        js = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "shaulacleaner", "ui", "js", "modules", "optimizer.js")
         with open(js, encoding="utf-8") as fh:
             src = fh.read()
         step = re.search(r"\{ id: 'power', t: t\('Power mode when plugged in: best performance'\).*", src).group(0)

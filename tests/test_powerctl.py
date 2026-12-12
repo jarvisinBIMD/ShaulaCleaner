@@ -1,6 +1,6 @@
 """Shutting down and restarting (3.4.0; issue #35, Discussion #39): engine/powerctl.py and the paths that used to restart
 the PC by themselves. Nothing here touches this PC's power: shutdown.exe, sleep and AbortSystemShutdown are replaced
-(and tests/__init__.py sets STELLARHUB_NO_POWER=1 for the whole run on top of that)."""
+(and tests/__init__.py sets SHAULACLEANER_NO_POWER=1 for the whole run on top of that)."""
 import os
 import re
 import shutil
@@ -10,7 +10,7 @@ import unittest
 from datetime import datetime, timedelta
 from unittest import mock
 
-from stellarhub.engine import powerctl as P
+from shaulacleaner.engine import powerctl as P
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -76,7 +76,7 @@ class Countdown(Base):
             P._step()
         self.assertEqual(self.runs, [])
 
-    def test_a_restart_waits_while_stellarhub_installs(self):
+    def test_a_restart_waits_while_shaulacleaner_installs(self):
         at = P.request("restart", 60)
         P._installs.append("App")
         with mock.patch.object(P.time, "time", return_value=at + 1):
@@ -184,8 +184,8 @@ class HandOver(Base):
         self.assertTrue(P._own)                                     # the guard leaves Windows' countdown alone now
         P._plan = None
         P._loaded = False
-        P.start()                                                   # StellarHub opens again
-        self.assertEqual(len(self.aborts), 1)                       # Windows' countdown stopped: StellarHub's own again
+        P.start()                                                   # ShaulaCleaner opens again
+        self.assertEqual(len(self.aborts), 1)                       # Windows' countdown stopped: ShaulaCleaner's own again
         self.assertEqual(P._plan["at"], p["at"])
         self.assertNotIn("handed", P._plan)
         self.assertFalse(P._own)
@@ -227,12 +227,12 @@ class Guard(Base):
 
 class NeverForReal(unittest.TestCase):
     def test_the_real_calls_do_nothing_in_tests_and_test_copies(self):
-        self.assertEqual(os.environ.get("STELLARHUB_NO_POWER"), "1")
+        self.assertEqual(os.environ.get("SHAULACLEANER_NO_POWER"), "1")
         with mock.patch.object(P.subprocess, "run") as run:
             self.assertTrue(P._shutdown_exe(["/s", "/t", "0"]))
             self.assertFalse(P._abort_api())
         run.assert_not_called()
-        with mock.patch.dict(os.environ, {"STELLARHUB_NO_POWER": ""}), mock.patch.object(P.config, "ISOLATED", True), \
+        with mock.patch.dict(os.environ, {"SHAULACLEANER_NO_POWER": ""}), mock.patch.object(P.config, "ISOLATED", True), \
                 mock.patch.object(P.subprocess, "run") as run:
             P._shutdown_exe(["/r", "/t", "0"])
         run.assert_not_called()
@@ -241,7 +241,7 @@ class NeverForReal(unittest.TestCase):
         """No other engine file starts shutdown.exe (it used to be started with a countdown, which forces programs
         closed, from Driver Updater and two places in Scheduled Tasks)."""
         bad = []
-        for base, _dirs, files in os.walk(os.path.join(ROOT, "stellarhub")):
+        for base, _dirs, files in os.walk(os.path.join(ROOT, "shaulacleaner")):
             for f in files:
                 if f.endswith(".py") and f != "powerctl.py":
                     with open(os.path.join(base, f), encoding="utf-8") as fh:
@@ -253,7 +253,7 @@ class NeverForReal(unittest.TestCase):
 
 class Callers(Base):
     def test_drivers_restart_is_a_countdown(self):
-        from stellarhub.engine import drivers
+        from shaulacleaner.engine import drivers
         with mock.patch.object(drivers.subprocess, "run") as run:
             drivers.restart(60)
             run.assert_not_called()
@@ -262,7 +262,7 @@ class Callers(Base):
         self.assertIsNone(P._count)
 
     def test_routine_power_step_and_when_it_finishes(self):
-        from stellarhub.engine import autopilot as A
+        from shaulacleaner.engine import autopilot as A
         job = mock.Mock(cancelled=False)
         with mock.patch.object(A.subprocess, "run") as run:
             st, msg, _gb, _n = A._act(job, {"k": "power", "p": {"what": "off", "count": 10}}, {"name": "Night"})
@@ -279,7 +279,7 @@ class Callers(Base):
 
 class WingetNoRestart(unittest.TestCase):
     def test_switch_per_installer_family(self):
-        from stellarhub.engine import updater as U
+        from shaulacleaner.engine import updater as U
         self.assertEqual(U.no_restart_args({"itype": "msi", "source": "winget"}), ["--custom", "REBOOT=ReallySuppress"])
         self.assertEqual(U.no_restart_args({"itype": "inno", "source": "winget"}), ["--custom", "/NORESTART"])
         self.assertEqual(U.no_restart_args({"itype": "burn"}), ["--custom", "/norestart"])
@@ -288,14 +288,14 @@ class WingetNoRestart(unittest.TestCase):
             self.assertEqual(U.no_restart_args(it), [], it)
 
     def test_family_only_from_the_same_programs_entry(self):
-        from stellarhub.engine import updater as U
+        from shaulacleaner.engine import updater as U
         self.assertEqual(U.installer_family({"kind": "msi", "name": "7-Zip 24.08 (x64 edition)"}, "7-Zip 24.08 (x64 edition)"), "msi")
         self.assertIsNone(U.installer_family({"kind": "msi", "name": "Notepad"}, "Notepad++ (64-bit x64)"))
         self.assertIsNone(U.installer_family({"kind": "nsis", "name": "App"}, "App"))
         self.assertIsNone(U.installer_family(None, "App"))
 
     def test_upgrade_passes_it_and_retries_without_on_an_old_winget(self):
-        from stellarhub.engine import updater as U
+        from shaulacleaner.engine import updater as U
         calls = []
 
         def stream(cmd, on_text=None, job=None, timeout=None, **kw):

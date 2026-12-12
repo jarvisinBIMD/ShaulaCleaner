@@ -1,4 +1,4 @@
-# StellarHub design review (Impeccable pass, branch `design/impeccable`)
+# ShaulaCleaner design review (Impeccable pass, branch `design/impeccable`)
 
 Degraded: single-context (delegated run; no sub-agents allowed, so the design review and the detector evidence were
 gathered in one context, design review first). Method: Impeccable 4.10 playbooks `critique`, `polish`, `typeset`,
@@ -53,7 +53,7 @@ stays, its details get tightened.
 
 ## Detector (before)
 
-`impeccable detect stellarhub/ui`: 87 findings. 65 bounce/elastic easing, 12 indeterminate progress sweeps
+`impeccable detect shaulacleaner/ui`: 87 findings. 65 bounce/elastic easing, 12 indeterminate progress sweeps
 (deliberate, kept), 3 pulsing dots, 3 zero-offset coral glows, 3 side-tab stripes, 1 repeating-stripes gradient.
 The detector agrees with issues 3 and 4; it cannot see issues 1, 2 and 5.
 
@@ -104,7 +104,7 @@ Thesis: **observatory glass**. The sky stays alive around the work; the work sit
 
 ## Detector (after)
 
-`impeccable detect stellarhub/ui --no-design-system` (same rule set as before): 13 findings, down from 87:
+`impeccable detect shaulacleaner/ui --no-design-system` (same rule set as before): 13 findings, down from 87:
 12 indeterminate progress sweeps (kept on purpose) and 1 repeating gradient that draws the gold contacts of the RAM
 stick illustration in Live Monitor > Memory (an illustration, kept). With the new DESIGN.md the detector also checks
 conformance to the documented scale and reports ~500 advisories (off-scale radii, colours and sizes in module CSS):
@@ -112,7 +112,7 @@ a follow-up token cleanup, not part of this pass.
 
 ## Follow-up pass: tokens, layouts, headers, icons, charts, empty states
 
-Detector, `impeccable detect stellarhub/ui` with DESIGN.md: **510 -> 72** findings (327 radius, 102 colour, 63 font-size
+Detector, `impeccable detect shaulacleaner/ui` with DESIGN.md: **510 -> 72** findings (327 radius, 102 colour, 63 font-size
 and 5 font advisories before). The 13 findings of `--no-design-system` (12 indeterminate sweeps, 1 RAM contact
 gradient) are unchanged. What remains is outside module CSS: the top bar and Home (`home.css`, `bento.css`,
 `model3d.css`), the stand-alone tray and widget pages, the component sheet's corner demo, the hardware illustration

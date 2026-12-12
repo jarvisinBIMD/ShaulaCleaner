@@ -1,4 +1,4 @@
-/* StellarHub · "X-ray" Home view: the laptop seen from above with a transparent shell.
+/* ShaulaCleaner · "X-ray" Home view: the laptop seen from above with a transparent shell.
    Fans that spin at the real rpm, heat pipes that go from cool to warm with the temperature,
    and every part can be pointed at to see its card. */
 'use strict';

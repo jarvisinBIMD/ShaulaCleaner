@@ -7,7 +7,7 @@ import threading
 import unittest
 from unittest import mock
 
-from stellarhub import config, settings
+from shaulacleaner import config, settings
 
 
 class SettingsFile(unittest.TestCase):
@@ -24,7 +24,7 @@ class SettingsFile(unittest.TestCase):
 
     def test_a_file_that_is_not_an_object_reads_as_empty(self):
         """read() is what the start calls first (language, port, administrator mode): `[]` or `null` made it raise
-        AttributeError on .get() and StellarHub did not open at all."""
+        AttributeError on .get() and ShaulaCleaner did not open at all."""
         for text in ("[]", "null", '"text"', "3"):
             self.put(text)
             self.assertEqual(settings.read(), {}, text)
@@ -102,7 +102,7 @@ class SettingsFile(unittest.TestCase):
         """Settings > Import applied every key of the file: one shared with an exe whose hash its author knows had
         that exe's auto-start marked as safe without a word, and it could turn on "open with Windows" and "always as
         administrator" or move the interface's port. Those keys stay as the user has them; the rest is imported."""
-        from stellarhub.api.settings_api import SettingsApi
+        from shaulacleaner.api.settings_api import SettingsApi
         mine = [{"id": "run|Mine", "path": "C:\\Tools\\mine.exe", "sha256": "ab" * 32}]
         self.put(json.dumps({"theme": "dark", "trustedAutostart": mine, "uiPort": 47822, "startWithWindows": False,
                              "alwaysAdmin": False, "widgetPos": {"r": 1900, "y": 40}}))

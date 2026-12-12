@@ -9,10 +9,10 @@ import subprocess
 import unittest
 from unittest import mock
 
-from stellarhub.engine.removal import cleaner
+from shaulacleaner.engine.removal import cleaner
 
 MB = 1024 * 1024
-UI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stellarhub", "ui")
+UI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "shaulacleaner", "ui")
 
 
 def rows(n_clean, n_kept=0):

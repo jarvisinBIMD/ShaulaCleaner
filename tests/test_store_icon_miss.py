@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine.removal import icons
+from shaulacleaner.engine.removal import icons
 
 PNG = b"\x89PNG\r\n\x1a\n" + b"icon" * 10
 

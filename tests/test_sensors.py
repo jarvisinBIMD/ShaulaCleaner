@@ -7,7 +7,7 @@ import struct
 import unittest
 from unittest import mock
 
-from stellarhub.engine import sensors
+from shaulacleaner.engine import sensors
 
 k32 = ctypes.WinDLL("kernel32", use_last_error=True)
 k32.CreateFileMappingW.restype = wt.HANDLE
@@ -22,7 +22,7 @@ class Shared:
     """A named shared memory block holding `data` while the test runs."""
 
     def __init__(self, data):
-        self.name = f"Local\\StellarHubTest_{os.getpid()}_{id(self)}"
+        self.name = f"Local\\ShaulaCleanerTest_{os.getpid()}_{id(self)}"
         self.h = k32.CreateFileMappingW(wt.HANDLE(-1), None, 0x04, 0, len(data), self.name)  # PAGE_READWRITE
         p = k32.MapViewOfFile(self.h, 0x0002, 0, 0, len(data))  # FILE_MAP_WRITE
         ctypes.memmove(p, data, len(data))
@@ -61,7 +61,7 @@ class Sensors(unittest.TestCase):
             self.assertEqual(sensors.hwinfo(), 64)
 
     def test_hwinfo_missing_or_closed(self):
-        with mock.patch.object(sensors, "HWINFO_NAME", "Local\\StellarHubNoSuchBlock"):
+        with mock.patch.object(sensors, "HWINFO_NAME", "Local\\ShaulaCleanerNoSuchBlock"):
             self.assertIsNone(sensors.hwinfo())
         blk = Shared(b"DAED" + bytes(40))  # HWiNFO marks a closed block
         self.addCleanup(blk.close)
@@ -85,7 +85,7 @@ class Sensors(unittest.TestCase):
     def test_cpu_temp_names_its_source(self):
         a = Shared(coretemp_block([57.0]))
         self.addCleanup(a.close)
-        with mock.patch.object(sensors, "HWINFO_NAME", "Local\\StellarHubNoSuchBlock"), \
+        with mock.patch.object(sensors, "HWINFO_NAME", "Local\\ShaulaCleanerNoSuchBlock"), \
                 mock.patch.object(sensors, "CORETEMP_NAMES", (a.name,)):
             self.assertEqual(sensors.cpu_temp(max_age=0), (57, "Core Temp"))
             self.assertEqual(sensors.peek(), (57, "Core Temp"))

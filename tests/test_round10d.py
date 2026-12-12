@@ -46,7 +46,7 @@ def node(test, code):
 
 def dictionary(lang):
     d = {}
-    folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stellarhub", "ui", "i18n", lang)
+    folder = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "shaulacleaner", "ui", "i18n", lang)
     for f in sorted(os.listdir(folder)):
         if f.endswith(".json"):
             with open(os.path.join(folder, f), encoding="utf-8") as fh:
@@ -191,7 +191,7 @@ console.log(JSON.stringify({ settings: state.settings, log }));
         self.assertEqual((same["log"]["reload"], same["log"]["remember"]), (0, []))
 
     def test_the_row_says_what_an_import_leaves_alone(self):
-        from stellarhub import settings
+        from shaulacleaner import settings
         self.assertEqual(set(settings.IMPORT_SKIP) & {"trustedAutostart", "startWithWindows", "alwaysAdmin"},
                          {"trustedAutostart", "startWithWindows", "alwaysAdmin"})
         key = ("From a file you exported before. What you marked as safe and the switches that belong to this PC (open "

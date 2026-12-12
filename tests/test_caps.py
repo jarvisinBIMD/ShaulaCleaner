@@ -1,6 +1,6 @@
 """4.0.0, WP-0: the contracts the macOS / Linux work builds on (multiplataforma/plan.md, section 5).
 
-- stellarhub/platform: OS, get() (lazy, cached, only known interfaces), NotAvailable.
+- shaulacleaner/platform: OS, get() (lazy, cached, only known interfaces), NotAvailable.
 - caps: every dock id has a value on the three systems; Windows has everything (nothing changes there); macOS and
   Linux have exactly the phase 1 modules; every engine module is listed in caps.ENGINE; the engine refuses a hidden
   module before importing it (simulated system) and the API answers it as {"ok": False}; Api.info() sends them.
@@ -18,12 +18,12 @@ import sys
 import unittest
 from unittest import mock
 
-from stellarhub import platform as P
-from stellarhub.platform import base, caps
+from shaulacleaner import platform as P
+from shaulacleaner.platform import base, caps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PLAT = os.path.join(ROOT, "stellarhub", "platform")
-UI_JS = os.path.join(ROOT, "stellarhub", "ui", "js")
+PLAT = os.path.join(ROOT, "shaulacleaner", "platform")
+UI_JS = os.path.join(ROOT, "shaulacleaner", "ui", "js")
 SYSTEMS = ("windows", "macos", "linux")
 
 
@@ -33,7 +33,7 @@ def read(*p):
 
 
 def dock_ids():
-    m = re.search(r"const DOCK = \[([^\]]+)\]", read("stellarhub", "ui", "js", "shell.js"))
+    m = re.search(r"const DOCK = \[([^\]]+)\]", read("shaulacleaner", "ui", "js", "shell.js"))
     return [s for s in re.findall(r"'([^']+)'", m.group(1)) if s != "|"]
 
 
@@ -49,11 +49,11 @@ class Platform(unittest.TestCase):
         with self.assertRaises(ValueError):
             P.get("../engine")
         m = P.get("paths")
-        self.assertEqual(m.__name__, f"stellarhub.platform.{P.OS}.paths")
+        self.assertEqual(m.__name__, f"shaulacleaner.platform.{P.OS}.paths")
         self.assertIs(P.get("paths"), m)
 
     def test_the_package_imports_nothing_heavy(self):
-        src = read("stellarhub", "platform", "__init__.py")
+        src = read("shaulacleaner", "platform", "__init__.py")
         imports = {n.names[0].name for n in ast.parse(src).body if isinstance(n, ast.Import)}
         self.assertEqual(imports, {"importlib", "sys"})
 
@@ -119,7 +119,7 @@ class Capabilities(unittest.TestCase):
         self.assertEqual(c["modules"], caps.table(P.OS)["modules"])
 
     def test_every_engine_module_is_listed(self):
-        eng = os.path.join(ROOT, "stellarhub", "engine")
+        eng = os.path.join(ROOT, "shaulacleaner", "engine")
         on_disk = {f[:-3] for f in os.listdir(eng) if f.endswith(".py") and f != "__init__.py"}
         on_disk |= {d for d in os.listdir(eng) if os.path.isfile(os.path.join(eng, d, "__init__.py"))}
         self.assertEqual(sorted(caps.ENGINE), sorted(on_disk))
@@ -142,7 +142,7 @@ class EngineGate(unittest.TestCase):
     """plan.md, phase 1 criterion 4: engine.resolve('drivers', 'list', 'export') raises NotAvailable on macOS/Linux."""
 
     def setUp(self):
-        from stellarhub import engine
+        from shaulacleaner import engine
         self.engine = engine
         saved = dict(engine._cache)
         self.addCleanup(lambda: (engine._cache.clear(), engine._cache.update(saved)))
@@ -157,7 +157,7 @@ class EngineGate(unittest.TestCase):
         imp.assert_not_called()
 
     def test_the_api_answers_it_as_an_error(self):
-        from stellarhub.api.engine_api import EngineApi
+        from shaulacleaner.api.engine_api import EngineApi
         self.engine._cache.pop("drivers", None)
         with mock.patch.object(caps, "OS", "macos"), mock.patch("builtins.print"):
             r = EngineApi().engine("drivers", "list")
@@ -169,18 +169,18 @@ class EngineGate(unittest.TestCase):
     def test_allowed_module_loads(self):
         self.engine._cache.pop("jobs", None)
         with mock.patch.object(caps, "OS", "linux"):
-            self.assertEqual(self.engine.module("jobs").__name__, "stellarhub.engine.jobs")
+            self.assertEqual(self.engine.module("jobs").__name__, "shaulacleaner.engine.jobs")
 
     @unittest.skipUnless(sys.platform == "win32", "Windows only")
     def test_windows_allows_every_module_as_before(self):
         self.engine._cache.pop("drivers", None)
-        self.assertEqual(self.engine.module("drivers").__name__, "stellarhub.engine.drivers")
+        self.assertEqual(self.engine.module("drivers").__name__, "shaulacleaner.engine.drivers")
 
 
 class Info(unittest.TestCase):
     def test_info_sends_the_platform_and_its_caps(self):
-        from stellarhub import config, elevation, winmgr
-        from stellarhub.api import Api
+        from shaulacleaner import config, elevation, winmgr
+        from shaulacleaner.api import Api
         with mock.patch.object(config, "is_admin", return_value=False), \
                 mock.patch.object(elevation, "uses_admin_task", return_value=False), \
                 mock.patch.object(winmgr, "apps_light", return_value=None):
@@ -254,26 +254,26 @@ class Contract(unittest.TestCase):
             folder = os.path.join(PLAT, d)
             for f in sorted(os.listdir(folder)):
                 if f.endswith(".py") and f != "__init__.py":
-                    name = ".".join(p for p in ("stellarhub.platform", d, f[:-3]) if p)
+                    name = ".".join(p for p in ("shaulacleaner.platform", d, f[:-3]) if p)
                     importlib.import_module(name)
 
     def test_windows_wrappers_hand_over_to_todays_code(self):
         if P.OS != "windows":
             self.skipTest("Windows only")
-        from stellarhub import paths
-        from stellarhub.platform.windows import autostart, hwinfo, paths as wpaths, shell, window
-        with mock.patch.dict(os.environ, {"STELLARHUB_ISOLATED": "", "STELLARHUB_PORTABLE": ""}):
+        from shaulacleaner import paths
+        from shaulacleaner.platform.windows import autostart, hwinfo, paths as wpaths, shell, window
+        with mock.patch.dict(os.environ, {"SHAULACLEANER_ISOLATED": "", "SHAULACLEANER_PORTABLE": ""}):
             if not paths.PORTABLE:
                 self.assertEqual(wpaths.data_dir(), paths.data_dir())
         self.assertTrue(wpaths.machine_dir().endswith(os.path.join("", "ShaulaCleaner")))
         self.assertEqual(window.GUI, "edgechromium")
         self.assertEqual(window.create_kwargs({"frameless": True}), {"frameless": True})
         self.assertEqual(window.start_kwargs()["gui"], "edgechromium")
-        from stellarhub import autostart as real_auto
+        from shaulacleaner import autostart as real_auto
         self.assertEqual(autostart.command(), real_auto.command())
-        self.assertEqual(autostart.program_of('"C:\\A b\\StellarHub.exe" --tray'), "C:\\A b\\StellarHub.exe")
+        self.assertEqual(autostart.program_of('"C:\\A b\\ShaulaCleaner.exe" --tray'), "C:\\A b\\ShaulaCleaner.exe")
         self.assertTrue(hwinfo.sys_drive().endswith(":\\"))
-        from stellarhub import winmgr
+        from shaulacleaner import winmgr
         for light, dark in ((True, False), (False, True), (None, None)):
             with mock.patch.object(winmgr, "apps_light", return_value=light):
                 self.assertIs(shell.system_dark(), dark)
@@ -285,15 +285,15 @@ class InApp(unittest.TestCase):
     def test_one_place_decides(self):
         for f in os.listdir(UI_JS):
             if f.endswith(".js") and f != "core.js":
-                self.assertNotIn("chrome.webview", read("stellarhub", "ui", "js", f), f)
+                self.assertNotIn("chrome.webview", read("shaulacleaner", "ui", "js", f), f)
         for f in self.FILES:
-            self.assertIn("const IN_APP = !!SH.inApp;", read("stellarhub", "ui", "js", f), f)
-        core = read("stellarhub", "ui", "js", "core.js")
+            self.assertIn("const IN_APP = !!SH.inApp;", read("shaulacleaner", "ui", "js", f), f)
+        core = read("shaulacleaner", "ui", "js", "core.js")
         self.assertIn("  inApp: IN_APP,\n", core)
 
     @unittest.skipUnless(shutil.which("node"), "needs Node.js")
     def test_webview2_app_param_or_bridge(self):
-        core = read("stellarhub", "ui", "js", "core.js")
+        core = read("shaulacleaner", "ui", "js", "core.js")
         i = core.index("const IN_APP = (() => {")
         expr = core[i + len("const IN_APP = "):core.index("})();", i) + len("})()")]
         js = ("const cases = [[{chrome: {webview: {}}}, ''], [{}, '?app=1'], [{}, '?lang=es&app=1'], [{pywebview: {api: {}}}, ''],"
@@ -310,7 +310,7 @@ class PosixSuite(unittest.TestCase):
         import tests
         names = ["test_ed25519", "test_ntfs_mft", "test_weekly"]
         # (NOT_YET_PORTABLE is empty since the phase 1 integration: a module is put on it for this test)
-        with mock.patch.dict(os.environ, {"STELLARHUB_TESTS_ALL": ""}), \
+        with mock.patch.dict(os.environ, {"SHAULACLEANER_TESTS_ALL": ""}), \
                 mock.patch.dict(tests.NOT_YET_PORTABLE, {"test_weekly": "WP-B"}):
             suite, skipped = tests.posix_suite(unittest.TestLoader(), names=names)
         self.assertEqual(skipped, 2)

@@ -1,11 +1,11 @@
-# StellarHub 4.0 (phase 3): the macOS and Linux builds, from this repository, with packaging/build_macos.sh and
+# ShaulaCleaner 4.0 (phase 3): the macOS and Linux builds, from this repository, with packaging/build_macos.sh and
 # packaging/build_linux.sh (the same scripts work locally). A workflow of its own so that build.yml, which builds and
 # publishes the Windows release, does not change at all: same triggers, same steps, same installer.
 #
 # Runs on every push to a v4-* branch, on version tags (v1.2.3, next to build.yml's Windows build) and by hand.
-#   build-linux   Ubuntu 22.04 (glibc 2.35, decision D3): StellarHub-X-x86_64.AppImage and stellarhub_X_amd64.deb,
+#   build-linux   Ubuntu 22.04 (glibc 2.35, decision D3): ShaulaCleaner-X-x86_64.AppImage and shaulacleaner_X_amd64.deb,
 #                 each with its .sha256; the AppImage's start is checked under Xvfb (tools/smoke_start.py --exe).
-#   build-macos   macOS on Apple Silicon (decision D4): StellarHub-X-macos-arm64.dmg and StellarHub-X-macos-arm64.zip,
+#   build-macos   macOS on Apple Silicon (decision D4): ShaulaCleaner-X-macos-arm64.dmg and ShaulaCleaner-X-macos-arm64.zip,
 #                 each with its .sha256, signed ad hoc and not notarized until decision D2 (the Developer ID steps in
 #                 build_macos.sh run only when the MACOS_* secrets exist); the .app's start is checked (cocoa).
 #   linux-newer   the built AppImage and .deb on the newest Ubuntu runner, where AppArmor restricts user namespaces:
@@ -83,25 +83,25 @@ jobs:
           QTWEBENGINE_CHROMIUM_FLAGS: --disable-gpu
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
-          AI="$(ls dist/StellarHub-*-x86_64.AppImage)"
+          AI="$(ls dist/ShaulaCleaner-*-x86_64.AppImage)"
           xvfb-run -a -s "-screen 0 1600x1000x24" python tools/smoke_start.py --exe "$AI" --timeout 150 --shot smoke-shot/linux-appimage.png
 
       - name: What the .deb holds
         run: |
-          D="$(ls dist/stellarhub_*_amd64.deb)"
+          D="$(ls dist/shaulacleaner_*_amd64.deb)"
           dpkg-deb --info "$D"
-          dpkg-deb --contents "$D" | grep -v '/opt/stellarhub/_internal/' | head -40
+          dpkg-deb --contents "$D" | grep -v '/opt/shaulacleaner/_internal/' | head -40
           ls -la dist
 
       - name: Keep the AppImage and the .deb
         uses: actions/upload-artifact@v4
         with:
-          name: StellarHub-linux
+          name: ShaulaCleaner-linux
           path: |
-            dist/StellarHub-*-x86_64.AppImage
-            dist/StellarHub-*-x86_64.AppImage.sha256
-            dist/stellarhub_*_amd64.deb
-            dist/stellarhub_*_amd64.deb.sha256
+            dist/ShaulaCleaner-*-x86_64.AppImage
+            dist/ShaulaCleaner-*-x86_64.AppImage.sha256
+            dist/shaulacleaner_*_amd64.deb
+            dist/shaulacleaner_*_amd64.deb.sha256
           if-no-files-found: error
           retention-days: 30
 
@@ -145,23 +145,23 @@ jobs:
 
       - name: The .app starts (cocoa)
         timeout-minutes: 8
-        run: python tools/smoke_start.py --exe build/dist-macos/StellarHub.app/Contents/MacOS/StellarHub --timeout 150 --shot smoke-shot/macos-app.png
+        run: python tools/smoke_start.py --exe build/dist-macos/ShaulaCleaner.app/Contents/MacOS/ShaulaCleaner --timeout 150 --shot smoke-shot/macos-app.png
 
       - name: What was built
         run: |
           ls -la dist
-          codesign -dv --verbose=2 build/dist-macos/StellarHub.app 2>&1 | head -20
-          spctl --assess --type execute -vv build/dist-macos/StellarHub.app || echo "(Gatekeeper rejects it: not notarized, decision D2)"
+          codesign -dv --verbose=2 build/dist-macos/ShaulaCleaner.app 2>&1 | head -20
+          spctl --assess --type execute -vv build/dist-macos/ShaulaCleaner.app || echo "(Gatekeeper rejects it: not notarized, decision D2)"
 
       - name: Keep the .dmg and the .zip
         uses: actions/upload-artifact@v4
         with:
-          name: StellarHub-macos
+          name: ShaulaCleaner-macos
           path: |
-            dist/StellarHub-*-macos-arm64.dmg
-            dist/StellarHub-*-macos-arm64.dmg.sha256
-            dist/StellarHub-*-macos-arm64.zip
-            dist/StellarHub-*-macos-arm64.zip.sha256
+            dist/ShaulaCleaner-*-macos-arm64.dmg
+            dist/ShaulaCleaner-*-macos-arm64.dmg.sha256
+            dist/ShaulaCleaner-*-macos-arm64.zip
+            dist/ShaulaCleaner-*-macos-arm64.zip.sha256
           if-no-files-found: error
           retention-days: 30
 
@@ -185,7 +185,7 @@ jobs:
           python-version: '3.13'
       - uses: actions/download-artifact@v4
         with:
-          name: StellarHub-linux
+          name: ShaulaCleaner-linux
           path: dist
 
       - name: Packages for the window, and the .deb
@@ -193,10 +193,10 @@ jobs:
           python -m pip install -q psutil
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb xauth fuse3 libgl1-mesa-dri libglx-mesa0
-          sudo apt-get install -y -qq "./$(ls dist/stellarhub_*_amd64.deb)"
+          sudo apt-get install -y -qq "./$(ls dist/shaulacleaner_*_amd64.deb)"
           echo "restrict_unprivileged_userns = $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null || echo -)"
-          ls -la /etc/apparmor.d/stellarhub && cat /etc/apparmor.d/stellarhub
-          sudo aa-status 2>/dev/null | grep -i stellarhub || echo "(aa-status does not list it)"
+          ls -la /etc/apparmor.d/shaulacleaner && cat /etc/apparmor.d/shaulacleaner
+          sudo aa-status 2>/dev/null | grep -i shaulacleaner || echo "(aa-status does not list it)"
 
       # no QTWEBENGINE_DISABLE_SANDBOX here: the program decides (platform/linux/window.py)
       - name: The .deb's program starts with Chromium's sandbox on (its AppArmor profile)
@@ -207,7 +207,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           LIBGL_DEBUG: verbose   # (why a GL driver does not load, if one does not)
         run: |
-          xvfb-run -a -s "-screen 0 1600x1000x24" python tools/smoke_start.py --exe /usr/bin/stellarhub --timeout 150 | tee deb-start.log
+          xvfb-run -a -s "-screen 0 1600x1000x24" python tools/smoke_start.py --exe /usr/bin/shaulacleaner --timeout 150 | tee deb-start.log
           grep -q "Chromium sandbox: on" deb-start.log || { echo "The .deb's program did not keep Chromium's sandbox"; exit 1; }
 
       - name: The AppImage starts, its sandbox off only because the system refuses it
@@ -219,15 +219,15 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
           LIBGL_DEBUG: verbose
         run: |
-          AI="$(ls dist/StellarHub-*-x86_64.AppImage)"
+          AI="$(ls dist/ShaulaCleaner-*-x86_64.AppImage)"
           chmod +x "$AI"
           xvfb-run -a -s "-screen 0 1600x1000x24" python tools/smoke_start.py --exe "$AI" --timeout 150 | tee ai-start.log
           grep -E "Chromium sandbox: (on|off)" ai-start.log
 
       - name: The .deb removes cleanly (and its AppArmor profile with it)
         run: |
-          sudo apt-get remove -y -qq stellarhub
-          test ! -e /etc/apparmor.d/stellarhub && test ! -e /opt/stellarhub/StellarHub && echo "removed"
+          sudo apt-get remove -y -qq shaulacleaner
+          test ! -e /etc/apparmor.d/shaulacleaner && test ! -e /opt/shaulacleaner/ShaulaCleaner && echo "removed"
 
   update-linux:
     needs: build-linux
@@ -249,16 +249,16 @@ jobs:
           python -m pip install -q psutil
       - uses: actions/download-artifact@v4
         with:
-          name: StellarHub-linux
+          name: ShaulaCleaner-linux
           path: new
       # the test key exists only in this runner; the older version (never uploaded) trusts it too
       - name: Older version (X-1) with a test key
         run: |
           PUB="$(python tools/update_e2e.py keygen "$RUNNER_TEMP/e2e-seed")"
           python tools/update_e2e.py make-old --pubkey "$PUB"
-          STELLARHUB_SKIP_TESTS=1 bash packaging/build_linux.sh appimage
-          mv dist/StellarHub-*-x86_64.AppImage "$RUNNER_TEMP/old.AppImage"
-          git checkout -- stellarhub
+          SHAULACLEANER_SKIP_TESTS=1 bash packaging/build_linux.sh appimage
+          mv dist/ShaulaCleaner-*-x86_64.AppImage "$RUNNER_TEMP/old.AppImage"
+          git checkout -- shaulacleaner
       - name: X-1 updates itself to X
         timeout-minutes: 25
         env:
@@ -267,7 +267,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: '1'
         run: |
           xvfb-run -a -s "-screen 0 1600x1000x24" python tools/update_e2e.py run --kind appimage \
-            --old "$RUNNER_TEMP/old.AppImage" --new "$(ls new/StellarHub-*-x86_64.AppImage)" --seed "$RUNNER_TEMP/e2e-seed"
+            --old "$RUNNER_TEMP/old.AppImage" --new "$(ls new/ShaulaCleaner-*-x86_64.AppImage)" --seed "$RUNNER_TEMP/e2e-seed"
 
   update-macos:
     needs: build-macos
@@ -281,17 +281,17 @@ jobs:
       - run: python -m pip install -q psutil
       - uses: actions/download-artifact@v4
         with:
-          name: StellarHub-macos
+          name: ShaulaCleaner-macos
           path: new
       - name: Older version (X-1) with a test key
         run: |
           PUB="$(python tools/update_e2e.py keygen "$RUNNER_TEMP/e2e-seed")"
           python tools/update_e2e.py make-old --pubkey "$PUB"
-          STELLARHUB_SKIP_TESTS=1 bash packaging/build_macos.sh app
-          ditto build/dist-macos/StellarHub.app "$RUNNER_TEMP/old/StellarHub.app"
-          git checkout -- stellarhub
+          SHAULACLEANER_SKIP_TESTS=1 bash packaging/build_macos.sh app
+          ditto build/dist-macos/ShaulaCleaner.app "$RUNNER_TEMP/old/ShaulaCleaner.app"
+          git checkout -- shaulacleaner
       - name: X-1 updates itself to X
         timeout-minutes: 25
         run: |
-          python tools/update_e2e.py run --kind macos --old "$RUNNER_TEMP/old/StellarHub.app" \
-            --new "$(ls new/StellarHub-*-macos-arm64.zip)" --seed "$RUNNER_TEMP/e2e-seed"
+          python tools/update_e2e.py run --kind macos --old "$RUNNER_TEMP/old/ShaulaCleaner.app" \
+            --new "$(ls new/ShaulaCleaner-*-macos-arm64.zip)" --seed "$RUNNER_TEMP/e2e-seed"

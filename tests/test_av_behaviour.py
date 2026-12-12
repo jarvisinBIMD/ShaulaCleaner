@@ -1,5 +1,5 @@
 """What antivirus behaviour engines (Kaspersky's System Watcher, issue #7; Defender; Bitdefender) watch, kept out of
-StellarHub's ordinary running: no "-ExecutionPolicy Bypass" or "-WindowStyle Hidden" PowerShell, no netsh.exe or
+ShaulaCleaner's ordinary running: no "-ExecutionPolicy Bypass" or "-WindowStyle Hidden" PowerShell, no netsh.exe or
 nvidia-smi.exe every few seconds (the Wi-Fi and the NVIDIA readings are made inside the process), no reading the memory
 or duplicating the handles of Windows' core processes and security software, and the elevated start's scheduled-task
 checks only when they can find something. Nothing here runs PowerShell, schtasks or a real scan."""
@@ -10,12 +10,12 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub import elevation
-from stellarhub.engine import autopilot, monitor, system, telemetry, wlan
-from stellarhub.engine.removal import cleaner
+from shaulacleaner import elevation
+from shaulacleaner.engine import autopilot, monitor, system, telemetry, wlan
+from shaulacleaner.engine.removal import cleaner
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SRC = os.path.join(ROOT, "stellarhub")
+SRC = os.path.join(ROOT, "shaulacleaner")
 _REAL_NVIDIA_ASLEEP = telemetry.nvidia_asleep
 
 
@@ -140,7 +140,7 @@ class CleanerInUse(unittest.TestCase):
 
     def test_core_and_security_processes_are_never_opened(self):
         """Their handles are never asked for, through the handle table (the normal way) or psutil (the fallback)."""
-        from stellarhub.engine.removal import handles
+        from shaulacleaner.engine.removal import handles
         asked = []
 
         def table(order, deadline=None, on_step=None):
@@ -189,7 +189,7 @@ class ElevatedStart(unittest.TestCase):
         p.start()
         self.addCleanup(p.stop)
 
-    def run_start(self, per_machine=False, argv=("StellarHub.exe",), ok=True):
+    def run_start(self, per_machine=False, argv=("ShaulaCleaner.exe",), ok=True):
         with mock.patch.object(elevation, "uses_admin_task", return_value=per_machine), \
                 mock.patch.object(elevation, "sync_admin_task", return_value=ok) as sync, \
                 mock.patch.object(elevation, "repair_update_task", return_value=True) as repair, \
@@ -212,7 +212,7 @@ class ElevatedStart(unittest.TestCase):
     def test_an_all_users_install_checks_its_task_unless_the_task_opened_it(self):
         self.run_start(per_machine=True)
         self.assertEqual(self.run_start(per_machine=True), (1, 0))
-        self.assertEqual(self.run_start(per_machine=True, argv=("StellarHub.exe", "--from-task")), (0, 0))
+        self.assertEqual(self.run_start(per_machine=True, argv=("ShaulaCleaner.exe", "--from-task")), (0, 0))
 
     def test_a_task_that_is_right_is_not_made_again(self):
         with mock.patch.object(elevation, "uses_admin_task", return_value=True), \
@@ -224,7 +224,7 @@ class ElevatedStart(unittest.TestCase):
         make.assert_not_called()
 
     def test_admin_task_current_reads_one_definition(self):
-        from stellarhub import schtask
+        from shaulacleaner import schtask
         exe, args = elevation.config.launch_cmd("--from-task")
         good = schtask.task_xml(exe, args)
         with mock.patch.object(schtask, "query_xml", return_value=good) as q:
@@ -233,15 +233,15 @@ class ElevatedStart(unittest.TestCase):
         old = good.replace("<Priority>4</Priority>", "<Priority>7</Priority>")
         with mock.patch.object(schtask, "query_xml", return_value=old):
             self.assertFalse(elevation.admin_task_current())
-        with mock.patch.object(schtask, "query_xml", return_value=schtask.task_xml(r"C:\Other\StellarHub.exe")):
+        with mock.patch.object(schtask, "query_xml", return_value=schtask.task_xml(r"C:\Other\ShaulaCleaner.exe")):
             self.assertFalse(elevation.admin_task_current())
         with mock.patch.object(schtask, "query_xml", return_value=""):
             self.assertFalse(elevation.admin_task_current())
 
 
 # ---------------------------------------------------------------- persistence (issue #40)
-# Defender quarantined an installed StellarHub as Behavior:Win32/Persistence.A!ml: a machine-learning verdict on what a
-# new, unsigned program does with Windows' autostart places. What StellarHub does there must be the user's own choice,
+# Defender quarantined an installed ShaulaCleaner as Behavior:Win32/Persistence.A!ml: a machine-learning verdict on what a
+# new, unsigned program does with Windows' autostart places. What ShaulaCleaner does there must be the user's own choice,
 # done once, through Windows' documented interfaces, and never put back on its own.
 
 class FakeScheduler:
@@ -256,7 +256,7 @@ class FakeScheduler:
     def _check(self, what, name):
         self.calls.append((what, name))
         if self.refuse:
-            from stellarhub import schtask
+            from shaulacleaner import schtask
             raise schtask.TaskError(self.refuse, what)
 
     def xml(self, name):
@@ -290,7 +290,7 @@ def _no_process(*a, **k):
 
 class TasksThroughTheTaskSchedulerInterface(unittest.TestCase):
     def setUp(self):
-        from stellarhub import schtask
+        from shaulacleaner import schtask
         self.schtask = schtask
         self.fake = FakeScheduler()
         for p in (mock.patch.object(schtask, "_service", lambda: self.fake),
@@ -300,7 +300,7 @@ class TasksThroughTheTaskSchedulerInterface(unittest.TestCase):
 
     def test_every_operation_goes_through_com_without_starting_schtasks(self):
         s = self.schtask
-        self.assertTrue(s.create(r"ShaulaCleaner\Update", r"C:\Program Files\StellarHub\StellarHub.exe", "--self-update"))
+        self.assertTrue(s.create(r"ShaulaCleaner\Update", r"C:\Program Files\ShaulaCleaner\ShaulaCleaner.exe", "--self-update"))
         self.assertIn("<Command>", s.query_xml(r"ShaulaCleaner\Update"))
         self.assertTrue(s.exists(r"ShaulaCleaner\Update"))
         self.assertTrue(s.run(r"ShaulaCleaner\Update"))
@@ -315,7 +315,7 @@ class TasksThroughTheTaskSchedulerInterface(unittest.TestCase):
 
     def test_a_refusal_is_an_answer_not_a_reason_to_start_schtasks(self):
         self.fake.refuse = 0x80070005   # access denied
-        self.assertFalse(self.schtask.create(r"ShaulaCleaner\Update", r"C:\x\StellarHub.exe"))
+        self.assertFalse(self.schtask.create(r"ShaulaCleaner\Update", r"C:\x\ShaulaCleaner.exe"))
         self.assertEqual(self.schtask.query_xml(r"ShaulaCleaner\Update"), "")
         self.assertFalse(self.schtask.run(r"ShaulaCleaner\Update"))
         self.assertFalse(self.schtask.delete(r"ShaulaCleaner\Update"))
@@ -327,10 +327,10 @@ class TasksThroughTheTaskSchedulerInterface(unittest.TestCase):
         self.assertEqual(run.call_args[0][0][:2], ["schtasks", "/delete"])
 
     def test_the_callers_start_no_process(self):
-        from stellarhub import startup
-        from stellarhub.engine import selfupdate
-        exe = r"C:\Program Files\StellarHub\StellarHub.exe"
-        self.fake.tasks = {elevation.ADMIN_TASK: self.schtask.task_xml(r"C:\Users\x\AppData\Local\Programs\StellarHub\StellarHub.exe", "--from-task"),
+        from shaulacleaner import startup
+        from shaulacleaner.engine import selfupdate
+        exe = r"C:\Program Files\ShaulaCleaner\ShaulaCleaner.exe"
+        self.fake.tasks = {elevation.ADMIN_TASK: self.schtask.task_xml(r"C:\Users\x\AppData\Local\Programs\ShaulaCleaner\ShaulaCleaner.exe", "--from-task"),
                            selfupdate.TASK: self.schtask.task_xml(exe, "--self-update")}
         with mock.patch.object(elevation, "_known_folder", lambda g: r"C:\Program Files"), \
                 mock.patch.object(elevation, "_registered_for_all_users", return_value=False):
@@ -345,8 +345,8 @@ class TasksThroughTheTaskSchedulerInterface(unittest.TestCase):
         self.assertTrue(all(c[0] in ("xml", "delete") for c in self.fake.calls))
 
     def test_no_schtasks_exe_outside_the_fallback(self):
-        """Only schtask.py starts schtasks.exe (as the fallback) for StellarHub's own tasks; the Auto-starts and
-        Startup pages that manage other programs' tasks at the user's request are not about StellarHub's own."""
+        """Only schtask.py starts schtasks.exe (as the fallback) for ShaulaCleaner's own tasks; the Auto-starts and
+        Startup pages that manage other programs' tasks at the user's request are not about ShaulaCleaner's own."""
         own = {"elevation.py", "startup.py", "autostart.py", "app.py", "instance.py", "selfupdate.py", "profiles.py",
                "settings_api.py", "main_window.py"}
         for path, text in _sources():
@@ -355,11 +355,11 @@ class TasksThroughTheTaskSchedulerInterface(unittest.TestCase):
 
     def test_the_tasks_say_what_they_are(self):
         from xml.dom import minidom
-        x = self.schtask.task_xml(r"C:\Program Files\StellarHub\StellarHub.exe", "--from-task",
-                                  "Opens StellarHub as administrator." + self.schtask.ON_DEMAND)
+        x = self.schtask.task_xml(r"C:\Program Files\ShaulaCleaner\ShaulaCleaner.exe", "--from-task",
+                                  "Opens ShaulaCleaner as administrator." + self.schtask.ON_DEMAND)
         dom = minidom.parseString(x.split("?>", 1)[1])
         text = lambda tag: dom.getElementsByTagName(tag)[0].firstChild.nodeValue  # noqa: E731
-        self.assertEqual(text("Author"), "StellarHub")
+        self.assertEqual(text("Author"), "ShaulaCleaner")
         self.assertIn("github.com/jarvisinBIMD/ShaulaCleaner", text("Source"))
         self.assertIn("never runs on its own", text("Description"))
         self.assertEqual(dom.getElementsByTagName("Triggers")[0].childNodes.length, 0)   # no trigger: on demand only
@@ -377,10 +377,10 @@ class TasksThroughTheTaskSchedulerInterface(unittest.TestCase):
 
 class TheRealInterfaceOnlyReads(unittest.TestCase):
     """The COM layer against this PC's real Task Scheduler, changing nothing: a task that is not there reads as none,
-    and the XML StellarHub registers is checked with TASK_VALIDATE_ONLY (Windows registers nothing)."""
+    and the XML ShaulaCleaner registers is checked with TASK_VALIDATE_ONLY (Windows registers nothing)."""
 
     def setUp(self):
-        from stellarhub import schtask
+        from shaulacleaner import schtask
         self.schtask = schtask
         try:
             self.s = schtask.Scheduler()
@@ -390,13 +390,13 @@ class TheRealInterfaceOnlyReads(unittest.TestCase):
 
     def test_reads_and_validates(self):
         import uuid
-        name = rf"StellarHubTestNoSuchFolder{uuid.uuid4().hex[:8]}\task"
+        name = rf"ShaulaCleanerTestNoSuchFolder{uuid.uuid4().hex[:8]}\task"
         self.assertEqual(self.s.xml(name), "")
         self.assertFalse(self.s.delete(name))   # its folder is not there: nothing to delete
         self.assertFalse(self.s.run(name))
         xml = self.schtask.task_xml(os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "cmd.exe"),
                                     "/c exit 0", "validation only" + self.schtask.ON_DEMAND)
-        leaf = f"StellarHubTestValidate{uuid.uuid4().hex[:8]}"
+        leaf = f"ShaulaCleanerTestValidate{uuid.uuid4().hex[:8]}"
         try:
             self.assertTrue(self.s.register(leaf, xml, self.schtask.TASK_VALIDATE_ONLY))
         except self.schtask.TaskError as e:
@@ -411,7 +411,7 @@ class TheRealInterfaceOnlyReads(unittest.TestCase):
 
 class AdminTaskIsNeverPutBack(unittest.TestCase):
     def setUp(self):
-        from stellarhub import schtask
+        from shaulacleaner import schtask
         self.schtask = schtask
         d = tempfile.mkdtemp(prefix="sh-admin-checks-")
         self.addCleanup(lambda: __import__("shutil").rmtree(d, ignore_errors=True))
@@ -426,13 +426,13 @@ class AdminTaskIsNeverPutBack(unittest.TestCase):
         with mock.patch.object(self.schtask, "query_xml", return_value=""), \
                 mock.patch.object(elevation, "ensure_admin_task") as make:
             self.assertTrue(elevation.sync_admin_task())
-            with mock.patch.object(elevation.sys, "argv", ["StellarHub.exe"]):
+            with mock.patch.object(elevation.sys, "argv", ["ShaulaCleaner.exe"]):
                 elevation.admin_maintenance()
         make.assert_not_called()
 
     def test_a_task_of_another_copy_or_made_the_old_way_is_brought_up_to_date(self):
         exe, args = elevation.config.launch_cmd("--from-task")
-        for xml in (self.schtask.task_xml(r"C:\Other\StellarHub.exe", "--from-task"),
+        for xml in (self.schtask.task_xml(r"C:\Other\ShaulaCleaner.exe", "--from-task"),
                     self.schtask.task_xml(exe, args).replace("<Priority>4</Priority>", "<Priority>7</Priority>")):
             with mock.patch.object(self.schtask, "query_xml", return_value=xml), \
                     mock.patch.object(elevation, "ensure_admin_task") as make:
@@ -442,7 +442,7 @@ class AdminTaskIsNeverPutBack(unittest.TestCase):
     def test_turned_on_in_this_session_it_is_made(self):
         with mock.patch.object(self.schtask, "query_xml", return_value=""), \
                 mock.patch.object(elevation, "ensure_admin_task") as make, \
-                mock.patch.object(elevation.sys, "argv", ["StellarHub.exe", "--no-elevate", elevation.WANT_TASK_ARG]):
+                mock.patch.object(elevation.sys, "argv", ["ShaulaCleaner.exe", "--no-elevate", elevation.WANT_TASK_ARG]):
             elevation.admin_maintenance()
         make.assert_called_once()
 
@@ -453,18 +453,18 @@ class AdminTaskIsNeverPutBack(unittest.TestCase):
         create.assert_not_called()
 
     def test_the_switch_carries_the_wish_to_the_elevated_copy(self):
-        from stellarhub.api.main_window import MainWindowApi
+        from shaulacleaner.api.main_window import MainWindowApi
         seen = []
         api = MainWindowApi.__new__(MainWindowApi)
         for all_users, want in ((True, True), (False, False)):
             seen.clear()
             with mock.patch.object(elevation, "uses_admin_task", return_value=all_users), \
                     mock.patch.object(elevation, "relaunch_elevated", side_effect=lambda extra=(): (seen.append(extra), True)[1]), \
-                    mock.patch("stellarhub.api.main_window.config.is_admin", return_value=False), \
-                    mock.patch("stellarhub.api.main_window.config.ISOLATED", False), \
-                    mock.patch("stellarhub.engine.jobs.running", return_value=[]), \
-                    mock.patch("stellarhub.splash.show"), mock.patch("stellarhub.splash.status"), \
-                    mock.patch("stellarhub.splash.hand_over"), mock.patch("threading.Timer"):
+                    mock.patch("shaulacleaner.api.main_window.config.is_admin", return_value=False), \
+                    mock.patch("shaulacleaner.api.main_window.config.ISOLATED", False), \
+                    mock.patch("shaulacleaner.engine.jobs.running", return_value=[]), \
+                    mock.patch("shaulacleaner.splash.show"), mock.patch("shaulacleaner.splash.status"), \
+                    mock.patch("shaulacleaner.splash.hand_over"), mock.patch("threading.Timer"):
                 self.assertTrue(api.relaunch_admin(None, True))
                 self.assertIs(elevation.WANT_TASK_ARG in seen[0], want)
                 self.assertTrue(api.relaunch_admin(None))
@@ -475,7 +475,7 @@ class RunEntry(unittest.TestCase):
     """The "open with Windows" Run value, against an in-memory registry value."""
 
     def setUp(self):
-        from stellarhub import autostart
+        from shaulacleaner import autostart
         self.a = autostart
         self.value = {"v": None}
         self.writes = []
@@ -511,7 +511,7 @@ class RunEntry(unittest.TestCase):
         self.assertEqual(self.writes, [])
 
     def test_a_moved_copy_is_pointed_here(self):
-        self.value["v"] = r'"C:\Gone\StellarHub\StellarHub.exe" --tray'
+        self.value["v"] = r'"C:\Gone\ShaulaCleaner\ShaulaCleaner.exe" --tray'
         self.assertEqual(self.a.sync(), "repointed")
         self.assertEqual(self.writes, [("set", self.a.command())])
 
@@ -528,16 +528,16 @@ class RunEntry(unittest.TestCase):
             self.assertIsNone(self.a.sync())
 
     def test_program_of(self):
-        self.assertEqual(self.a.program_of(r'"C:\A B\StellarHub.exe" --tray'), r"C:\A B\StellarHub.exe")
-        self.assertEqual(self.a.program_of(r"C:\A\StellarHub.exe --tray"), r"C:\A\StellarHub.exe")
+        self.assertEqual(self.a.program_of(r'"C:\A B\ShaulaCleaner.exe" --tray'), r"C:\A B\ShaulaCleaner.exe")
+        self.assertEqual(self.a.program_of(r"C:\A\ShaulaCleaner.exe --tray"), r"C:\A\ShaulaCleaner.exe")
 
 
 class UpdateLeavesNoWatcher(unittest.TestCase):
-    """A per-user update starts no PowerShell that waits to open StellarHub again: Setup reopens it. Only an elevated
+    """A per-user update starts no PowerShell that waits to open ShaulaCleaner again: Setup reopens it. Only an elevated
     update (whose Setup can't open it as the user) leaves the reopener."""
 
     def test_the_reopener_only_for_an_elevated_update(self):
-        from stellarhub.engine import selfupdate as su
+        from shaulacleaner.engine import selfupdate as su
         tmp = tempfile.mkdtemp()
         self.addCleanup(__import__("shutil").rmtree, tmp, True)
         for st, want in (({"st": "ready", "reopener": False}, 0), ({"st": "ready", "reopener": True}, 1)):
@@ -548,7 +548,7 @@ class UpdateLeavesNoWatcher(unittest.TestCase):
             self.assertEqual(spawn.call_count, want, st)
 
     def test_the_updater_says_whether_setup_reopens(self):
-        from stellarhub.engine import selfupdate as su
+        from shaulacleaner.engine import selfupdate as su
         import inspect
         src = inspect.getsource(su.run_updater)
         self.assertIn('_write_state(st="ready", ver=ver, reopener=_admin())', src)
@@ -559,7 +559,7 @@ class InstallerChoices(unittest.TestCase):
     def test_a_reinstall_with_the_options_checked_puts_them_in_place(self):
         """The app no longer makes a missing Run entry or administrator task at a start, so the wizard passes a
         checked option even when the settings already have it (never in an update, which keeps them as they are)."""
-        with open(os.path.join(ROOT, "packaging", "StellarHub.iss"), encoding="utf-8-sig") as fh:
+        with open(os.path.join(ROOT, "packaging", "ShaulaCleaner.iss"), encoding="utf-8-sig") as fh:
             iss = fh.read()
         self.assertIn("(StartupBox.Checked <> WasStartup) or (StartupBox.Checked and not IsSelfUpdate)", iss)
         self.assertIn("(AdminBox.Checked <> WasAdmin) or (AdminBox.Checked and not IsSelfUpdate)", iss)

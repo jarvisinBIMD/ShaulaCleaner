@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub.engine import hangar
+from shaulacleaner.engine import hangar
 
 
 class IconNames(unittest.TestCase):

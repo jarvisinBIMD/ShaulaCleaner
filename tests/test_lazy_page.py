@@ -9,11 +9,11 @@ import types
 import unittest
 from unittest import mock
 
-os.environ.setdefault("STELLARHUB_NO_DIALOGS", "1")
-os.environ.setdefault("STELLARHUB_NO_SPLASH", "1")
+os.environ.setdefault("SHAULACLEANER_NO_DIALOGS", "1")
+os.environ.setdefault("SHAULACLEANER_NO_SPLASH", "1")
 
-from stellarhub import lazypage, startup  # noqa: E402
-from stellarhub.api import Api  # noqa: E402
+from shaulacleaner import lazypage, startup  # noqa: E402
+from shaulacleaner.api import Api  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -177,10 +177,10 @@ def fake_splash(splash):
     """The start screen stood in for, in sys.modules and as the package's attribute: `from .. import splash` reads the
     attribute first once another test has imported the real module."""
     import contextlib
-    import stellarhub
+    import shaulacleaner
     stack = contextlib.ExitStack()
-    stack.enter_context(mock.patch.dict(sys.modules, {"stellarhub.splash": splash}))
-    stack.enter_context(mock.patch.object(stellarhub, "splash", splash, create=True))
+    stack.enter_context(mock.patch.dict(sys.modules, {"shaulacleaner.splash": splash}))
+    stack.enter_context(mock.patch.object(shaulacleaner, "splash", splash, create=True))
     return stack
 
 
@@ -190,7 +190,7 @@ class PageLater(unittest.TestCase):
         a._window = Win()
         a._visible = False
         a._page = page
-        for p in (mock.patch.object(a, "_tele_refresh"), mock.patch("stellarhub.lazypage.load", return_value=True),
+        for p in (mock.patch.object(a, "_tele_refresh"), mock.patch("shaulacleaner.lazypage.load", return_value=True),
                   mock.patch.object(threading, "Timer")):
             p.start()
             self.addCleanup(p.stop)
@@ -213,7 +213,7 @@ class PageLater(unittest.TestCase):
         a._js("sample", lossy=True)
         a._js("C")
         self.assertEqual(a._senders, {})
-        with mock.patch("stellarhub.api._warm_later"):
+        with mock.patch("shaulacleaner.api._warm_later"):
             r = a.ui_ready()
         self.assertFalse(r, "loaded in the background: still hidden")
         self.assertTrue(wait_for(lambda: a._window.ran == ["B", "C"]), a._window.ran)
@@ -224,7 +224,7 @@ class PageLater(unittest.TestCase):
     def test_opening_the_window_shows_the_start_screen_and_reveals_when_the_page_is_ready(self):
         a = self.api()
         splash = types.SimpleNamespace(show=mock.Mock(), close=mock.Mock())
-        with fake_splash(splash), mock.patch("stellarhub.winmgr.work_area"):
+        with fake_splash(splash), mock.patch("shaulacleaner.winmgr.work_area"):
             self.assertTrue(a.show_main())
             self.assertTrue(a._visible)
             self.assertEqual(a._page, "loading")
@@ -234,7 +234,7 @@ class PageLater(unittest.TestCase):
             a.show_main()                     # a second click meanwhile changes nothing
             splash.show.assert_called_once()
             a._js("SH.go('settings')")        # the tray's Settings: kept for the booted page
-            with mock.patch("stellarhub.api._warm_later"):
+            with mock.patch("shaulacleaner.api._warm_later"):
                 r = a.ui_ready()
         self.assertEqual(r, "late", "on screen, but no start sound")
         self.assertTrue(a._window.shown)
@@ -244,7 +244,7 @@ class PageLater(unittest.TestCase):
     def test_a_page_that_never_says_it_is_ready_still_shows_the_window(self):
         a = self.api()
         splash = types.SimpleNamespace(show=mock.Mock(), close=mock.Mock())
-        with fake_splash(splash), mock.patch("stellarhub.winmgr.work_area"):
+        with fake_splash(splash), mock.patch("shaulacleaner.winmgr.work_area"):
             a.show_main()
             a._reveal()                        # the 45 s timer
             self.assertTrue(a._window.shown)
@@ -257,11 +257,11 @@ class PageLater(unittest.TestCase):
         a = self.api()
         a._load_page()                         # the quiet moment came first
         splash = types.SimpleNamespace(show=mock.Mock(), close=mock.Mock())
-        with fake_splash(splash), mock.patch("stellarhub.winmgr.work_area"):
+        with fake_splash(splash), mock.patch("shaulacleaner.winmgr.work_area"):
             a.show_main()
             splash.show.assert_called_once()
             self.assertFalse(a._window.shown)
-            with mock.patch("stellarhub.api._warm_later"):
+            with mock.patch("shaulacleaner.api._warm_later"):
                 self.assertEqual(a.ui_ready(), "late")
             self.assertTrue(a._window.shown)
 
@@ -276,7 +276,7 @@ class PageLater(unittest.TestCase):
     def test_a_normal_start_is_untouched(self):
         a = self.api(page=None)
         a._visible = True
-        with mock.patch("stellarhub.api._warm_later"):
+        with mock.patch("shaulacleaner.api._warm_later"):
             self.assertIs(a.ui_ready(), True)
         a._js("X")
         self.assertTrue(wait_for(lambda: a._window.ran == ["X"]))
@@ -296,7 +296,7 @@ class DeferDecision(unittest.TestCase):
         """lazypage.install imports pywebview's WebView2 module (.NET): measured on the start path it put the tray icon
         4 s later, so it goes where the window needs that module anyway; the decision itself comes first (nothing is
         queued for a page that is not coming), and a hold that could not be put in loads the page as before."""
-        src = open(os.path.join(ROOT, "stellarhub", "app.py"), encoding="utf-8").read()
+        src = open(os.path.join(ROOT, "shaulacleaner", "app.py"), encoding="utf-8").read()
         decided = src.index('api._page = "deferred"')
         tray = src.index('_phase("tray started")')
         install = src.index("if defer and not lazypage.install():")
@@ -322,7 +322,7 @@ class BackgroundLoad(unittest.TestCase):
         def cpu(prev):
             return next(seq, busy[-1]), object()
         with mock.patch.object(startup, "_cpu_busy", side_effect=cpu), \
-                mock.patch("stellarhub.engine.autopilot.fullscreen_state", return_value=full):
+                mock.patch("shaulacleaner.engine.autopilot.fullscreen_state", return_value=full):
             t = startup.page_later(a, first=0.0, every=0.02, quiet=35.0, **kw)
             t.join(3)
         return a, t
@@ -339,7 +339,7 @@ class BackgroundLoad(unittest.TestCase):
     def test_never_while_something_is_full_screen(self):
         a = types.SimpleNamespace(_page="deferred", _load_page=mock.Mock())
         with mock.patch.object(startup, "_cpu_busy", return_value=(5.0, None)), \
-                mock.patch("stellarhub.engine.autopilot.fullscreen_state", return_value=3):
+                mock.patch("shaulacleaner.engine.autopilot.fullscreen_state", return_value=3):
             t = startup.page_later(a, first=0.0, every=0.02, last=0.0)
             time.sleep(0.3)
             a._page = "loading"          # (the user opened it: the thread ends)
@@ -357,12 +357,12 @@ class BackgroundLoad(unittest.TestCase):
 
 class Telemetry(unittest.TestCase):
     def test_started_at_once_for_a_page_that_loads_later_and_never_twice(self):
-        from stellarhub.api import engine_api
+        from shaulacleaner.api import engine_api
         sampler = mock.Mock()
         api = types.SimpleNamespace(_sampler=None, _tele_refresh=mock.Mock(), _pending_rate=None, _tele_push=None,
                                     settings_get=lambda: {"teleRate": 1000})
         win = types.SimpleNamespace(events=types.SimpleNamespace(loaded=FakeEvent()))
-        with mock.patch("stellarhub.engine.telemetry.Sampler", return_value=sampler), mock.patch.object(engine_api, "watch_devices"):
+        with mock.patch("shaulacleaner.engine.telemetry.Sampler", return_value=sampler), mock.patch.object(engine_api, "watch_devices"):
             engine_api.attach_telemetry(api, win, now=True)
             self.assertTrue(wait_for(lambda: sampler.start.called))
             win.events.loaded.fns[0]()       # the page loads later: WebView2 is told it is hidden, no second start

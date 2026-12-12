@@ -1,4 +1,4 @@
-/* StellarHub · "Exploded" Home view: the laptop in isometric, split into floating layers.
+/* ShaulaCleaner · "Exploded" Home view: the laptop in isometric, split into floating layers.
    Entrance: it arrives closed and comes apart with a spring. Hovering a layer moves the ones above aside so it can be seen. */
 'use strict';
 (() => {

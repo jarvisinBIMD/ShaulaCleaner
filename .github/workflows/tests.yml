@@ -1,4 +1,4 @@
-# StellarHub 4.0 (macOS and Linux support): the test suite on macOS and Linux. Windows is tested by build.yml, which
+# ShaulaCleaner 4.0 (macOS and Linux support): the test suite on macOS and Linux. Windows is tested by build.yml, which
 # runs the whole suite before it builds (packaging/build.ps1): this workflow does not touch it and never gates a
 # release. On macOS/Linux, tests/__init__.py runs the portable test modules and lists the Windows-only ones as skipped
 # (WINDOWS_ONLY, NOT_YET_PORTABLE); a second step runs those too, only to show which ones already pass there, and a
@@ -51,27 +51,27 @@ jobs:
         run: |
           python - <<'PY'
           import importlib, json
-          import stellarhub
-          from stellarhub import platform as P
-          from stellarhub.platform import base, caps
-          print("StellarHub", stellarhub.VERSION, "on", P.OS)
+          import shaulacleaner
+          from shaulacleaner import platform as P
+          from shaulacleaner.platform import base, caps
+          print("ShaulaCleaner", shaulacleaner.VERSION, "on", P.OS)
           for name in P.INTERFACES:
               m = P.get(name)
               missing = [k.split(".")[0] for k in base.signatures(name) if not hasattr(m, k.split(".")[0])]
               assert not missing, (name, missing)
-          for name in ("stellarhub.engine", "stellarhub.engine.jobs", "stellarhub.settings", "stellarhub.ed25519",
-                       "stellarhub.jssender", "stellarhub.i18n"):
+          for name in ("shaulacleaner.engine", "shaulacleaner.engine.jobs", "shaulacleaner.settings", "shaulacleaner.ed25519",
+                       "shaulacleaner.jssender", "shaulacleaner.i18n"):
               importlib.import_module(name)
           print(json.dumps(caps.current(), indent=1))
           PY
 
-      - name: Every stellarhub module that imports here (informational)
+      - name: Every shaulacleaner module that imports here (informational)
         continue-on-error: true
         run: |
           python - <<'PY'
-          import importlib, pkgutil, stellarhub
+          import importlib, pkgutil, shaulacleaner
           bad = []
-          for m in pkgutil.walk_packages(stellarhub.__path__, "stellarhub."):
+          for m in pkgutil.walk_packages(shaulacleaner.__path__, "shaulacleaner."):
               if ".vendor" in m.name:
                   continue
               try:
@@ -100,19 +100,19 @@ jobs:
           sudo apt-get install -y -qq packagekit flatpak dpkg-dev
           sudo mkdir -p /etc/polkit-1/rules.d
           echo 'polkit.addRule(function (a, s) { if (s.user == "runner" && a.id.indexOf("org.freedesktop.packagekit.") == 0) return polkit.Result.YES; });' \
-            | sudo tee /etc/polkit-1/rules.d/49-stellarhub-ci.rules
+            | sudo tee /etc/polkit-1/rules.d/49-shaulacleaner-ci.rules
           sudo systemctl restart polkit || true
-          W=$RUNNER_TEMP/shpkg; R=/srv/stellarhub-ci
+          W=$RUNNER_TEMP/shpkg; R=/srv/shaulacleaner-ci
           for v in 1.0 2.0; do
-            d=$W/build-$v; mkdir -p $d/DEBIAN $d/usr/share/doc/stellarhub-ci-test
-            printf 'Package: stellarhub-ci-test\nVersion: %s\nArchitecture: all\nMaintainer: CI <ci@example.invalid>\nDescription: StellarHub CI test package\n' $v > $d/DEBIAN/control
-            echo $v > $d/usr/share/doc/stellarhub-ci-test/VERSION
-            dpkg-deb --build --root-owner-group $d $W/stellarhub-ci-test_${v}_all.deb
+            d=$W/build-$v; mkdir -p $d/DEBIAN $d/usr/share/doc/shaulacleaner-ci-test
+            printf 'Package: shaulacleaner-ci-test\nVersion: %s\nArchitecture: all\nMaintainer: CI <ci@example.invalid>\nDescription: ShaulaCleaner CI test package\n' $v > $d/DEBIAN/control
+            echo $v > $d/usr/share/doc/shaulacleaner-ci-test/VERSION
+            dpkg-deb --build --root-owner-group $d $W/shaulacleaner-ci-test_${v}_all.deb
           done
-          sudo dpkg -i $W/stellarhub-ci-test_1.0_all.deb
-          sudo mkdir -p $R && sudo cp $W/stellarhub-ci-test_2.0_all.deb $R/
+          sudo dpkg -i $W/shaulacleaner-ci-test_1.0_all.deb
+          sudo mkdir -p $R && sudo cp $W/shaulacleaner-ci-test_2.0_all.deb $R/
           (cd $R && dpkg-scanpackages --multiversion . /dev/null | sudo tee Packages > /dev/null)
-          echo "deb [trusted=yes] file:$R ./" | sudo tee /etc/apt/sources.list.d/stellarhub-ci.list
+          echo "deb [trusted=yes] file:$R ./" | sudo tee /etc/apt/sources.list.d/shaulacleaner-ci.list
           sudo apt-get update -qq
           # PackageKit 1.3.4+ (Ubuntu 26.04): pkgcli; before: pkcon
           if command -v pkgcli; then
@@ -146,18 +146,18 @@ jobs:
             mkdir -p $W/src-$v; printf '#!/bin/sh\necho %s\n' $v > $W/src-$v/shci-test; chmod +x $W/src-$v/shci-test
             tar -czf $W/shci-test-$v.tar.gz -C $W/src-$v shci-test
           done
-          brew tap-new stellarhub/ci
+          brew tap-new shaulacleaner/ci
           brew developer off || true
           # Homebrew loads formulae of a third-party tap only once it is trusted (as a person does: brew trust <tap>)
-          brew trust stellarhub/ci || echo "brew trust: $?"
-          TAP="$(brew --repository)/Library/Taps/stellarhub/homebrew-ci"; T="$TAP/Formula"
+          brew trust shaulacleaner/ci || echo "brew trust: $?"
+          TAP="$(brew --repository)/Library/Taps/shaulacleaner/homebrew-ci"; T="$TAP/Formula"
           commit() { git -C "$TAP" add -A && git -C "$TAP" -c user.name=ci -c user.email=ci@example.invalid commit -qm "$1"; }
           formula() {
             sum=$(shasum -a 256 $W/shci-test-$1.tar.gz | cut -d' ' -f1)
-            printf 'class ShciTest < Formula\n  desc "StellarHub CI test formula"\n  homepage "https://example.invalid"\n  url "file://%s/shci-test-%s.tar.gz"\n  version "%s"\n  sha256 "%s"\n\n  def install\n    bin.install "shci-test"\n  end\nend\n' "$W" "$1" "$1" "$sum" > "$T/shci-test.rb"
+            printf 'class ShciTest < Formula\n  desc "ShaulaCleaner CI test formula"\n  homepage "https://example.invalid"\n  url "file://%s/shci-test-%s.tar.gz"\n  version "%s"\n  sha256 "%s"\n\n  def install\n    bin.install "shci-test"\n  end\nend\n' "$W" "$1" "$1" "$sum" > "$T/shci-test.rb"
           }
           formula 1.0; commit "shci-test 1.0"
-          brew install --formula stellarhub/ci/shci-test
+          brew install --formula shaulacleaner/ci/shci-test
           formula 2.0; commit "shci-test 2.0"
           echo "--- brew outdated --json=v2 --greedy-auto-updates (raw)"
           brew outdated --json=v2 --greedy-auto-updates | head -c 3000; echo
@@ -169,9 +169,9 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 15
         env:
-          STELLARHUB_PKG_LIVE: '1'
-          STELLARHUB_PKG_PACKAGEKIT: ${{ runner.os == 'Linux' && '1' || '' }}
-          STELLARHUB_PKG_TEST: ${{ runner.os == 'Linux' && '{"where":"system","name":"stellarhub-ci-test","to":"2.0"}' || '{"where":"apps","name":"shci-test","to":"2.0"}' }}
+          SHAULACLEANER_PKG_LIVE: '1'
+          SHAULACLEANER_PKG_PACKAGEKIT: ${{ runner.os == 'Linux' && '1' || '' }}
+          SHAULACLEANER_PKG_TEST: ${{ runner.os == 'Linux' && '{"where":"system","name":"shaulacleaner-ci-test","to":"2.0"}' || '{"where":"apps","name":"shci-test","to":"2.0"}' }}
         run: python -m unittest -v tests.test_packages_live < /dev/null
 
       # App Hangar (4.3.0, tests/test_hangar_live.py) with the real tools: Linux adds Flathub for the user (the runner's
@@ -181,7 +181,7 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 20
         env:
-          STELLARHUB_PKG_LIVE: '1'
+          SHAULACLEANER_PKG_LIVE: '1'
         run: python -m unittest -v tests.test_hangar_live < /dev/null
 
       # Super Optimizer's Cleanup and Startup (4.3.0, tests/test_optimizer_posix_live.py) for real: an old entry in the
@@ -192,7 +192,7 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 10
         env:
-          STELLARHUB_OPT_LIVE: '1'
+          SHAULACLEANER_OPT_LIVE: '1'
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
             sudo loginctl enable-linger "$USER" || true
@@ -201,7 +201,7 @@ jobs:
           fi
           python -m unittest -v tests.test_optimizer_posix_live < /dev/null
 
-      # The app itself starts with its window (tools/smoke_start.py, STELLARHUB_SMOKE): the page reaches ui_ready, SH.inApp,
+      # The app itself starts with its window (tools/smoke_start.py, SHAULACLEANER_SMOKE): the page reaches ui_ready, SH.inApp,
       # the dock is exactly home, monitor, updater, hangar, storage, optimizer, benchmark, tester, the six engine calls of the start answer ok from
       # the page, telemetry has numeric cpu/ram/ramTotal, and the app quits by itself. Linux: Qt (PySide6/QtWebEngine)
       # under Xvfb, with the libraries Qt's xcb plugin and Chromium need; Chromium's sandbox (it wants user namespaces,
@@ -247,7 +247,7 @@ jobs:
         continue-on-error: true
         timeout-minutes: 15
         env:
-          STELLARHUB_TESTS_ALL: '1'
+          SHAULACLEANER_TESTS_ALL: '1'
         run: python -m unittest discover -s tests -t . < /dev/null
 
       # The interface as this system shows it: the page in a browser (sample mode) with this system's capabilities

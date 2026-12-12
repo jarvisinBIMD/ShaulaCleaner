@@ -11,11 +11,11 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub.engine import drivers as D
-from stellarhub.engine.jobs import Job
+from shaulacleaner.engine import drivers as D
+from shaulacleaner.engine.jobs import Job
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-JS = os.path.join(ROOT, "stellarhub", "ui", "js", "modules", "drivers.js")
+JS = os.path.join(ROOT, "shaulacleaner", "ui", "js", "modules", "drivers.js")
 
 
 def _src():

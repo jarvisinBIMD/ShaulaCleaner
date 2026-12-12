@@ -8,7 +8,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import system, telemetry
+from shaulacleaner.engine import system, telemetry
 from tests import windows_only
 
 

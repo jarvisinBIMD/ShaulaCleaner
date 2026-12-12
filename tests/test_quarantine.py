@@ -11,8 +11,8 @@ import uuid
 import winreg
 from unittest import mock
 
-from stellarhub.engine.removal import paths, quarantine, registry
-from stellarhub.engine.removal.registry import RegRef
+from shaulacleaner.engine.removal import paths, quarantine, registry
+from shaulacleaner.engine.removal.registry import RegRef
 
 TEST_KEY = r"Software\MiniRevoTest"   # only ever used with reg.exe mocked (RegImportOutput)
 RUN = r"Software\Microsoft\Windows\CurrentVersion\Run"
@@ -20,7 +20,7 @@ _DATA = {}
 
 
 def setUpModule():
-    # the quarantine of these tests is a temp folder, whatever STELLARHUB_DATA says (or when run on its own)
+    # the quarantine of these tests is a temp folder, whatever SHAULACLEANER_DATA says (or when run on its own)
     _DATA["dir"] = tempfile.mkdtemp(prefix="mrq_data_")
     _DATA["patch"] = mock.patch.object(paths, "DATA_DIR", _DATA["dir"])
     _DATA["patch"].start()
@@ -411,7 +411,7 @@ class WaitingForRestart(unittest.TestCase):
         self.assertIn(self.sids[0], kept)
 
     def test_deleting_it_alone_keeps_it_too(self):
-        from stellarhub.engine import remover
+        from shaulacleaner.engine import remover
         with mock.patch.object(remover.settings, "log"):
             self.assertFalse(remover.quarantine_delete(self.sids[0]))
             self.assertTrue(remover.quarantine_delete(self.sids[1]))
@@ -420,7 +420,7 @@ class WaitingForRestart(unittest.TestCase):
         self.assertNotIn(self.sids[1], ids)
 
     def test_empty_keeps_it_and_says_so(self):
-        from stellarhub.engine import remover
+        from shaulacleaner.engine import remover
         real = quarantine.sessions
         with mock.patch.object(remover.settings, "log"), \
                 mock.patch.object(remover.quarantine, "sessions",
@@ -489,7 +489,7 @@ class PackagedRestore(unittest.TestCase):
 
 class BatchUninstall(unittest.TestCase):
     def test_one_unknown_program_does_not_stop_the_batch(self):
-        from stellarhub.engine import remover
+        from shaulacleaner.engine import remover
 
         class Job:
             cancelled = False
@@ -765,7 +765,7 @@ class ForcedStoreApp(unittest.TestCase):
     """Forced mode skips a broken official uninstaller. A Store app has none: Windows removes its package. Forced used to
     skip that too, so the app stayed installed while its data folder was offered (preselected) as a leftover."""
     def run_forced(self, source):
-        from stellarhub.engine import remover
+        from shaulacleaner.engine import remover
 
         class Job:
             cancelled = False

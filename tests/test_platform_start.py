@@ -1,4 +1,4 @@
-"""4.0.0, phase 1 (WP-A): the start, the window and the system on macOS and Linux (stellarhub/platform/{macos,linux,
+"""4.0.0, phase 1 (WP-A): the start, the window and the system on macOS and Linux (shaulacleaner/platform/{macos,linux,
 posix}). What can be checked anywhere runs anywhere: the parsers, the paths, the autostart files (in a temp folder),
 the polling device watcher, the addresses with ?app=1, the tray menu. A missing tool (shutil.which says None) never
 raises: the function answers None, "en", False or nothing. The lock (fcntl.flock) runs where fcntl exists.
@@ -11,9 +11,9 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub.platform.linux import autostart as lx_auto, paths as lx_paths, shell as lx_shell, window as lx_window
-from stellarhub.platform.macos import autostart as mac_auto, paths as mac_paths, shell as mac_shell, window as mac_window
-from stellarhub.platform.posix import shell as px
+from shaulacleaner.platform.linux import autostart as lx_auto, paths as lx_paths, shell as lx_shell, window as lx_window
+from shaulacleaner.platform.macos import autostart as mac_auto, paths as mac_paths, shell as mac_shell, window as mac_window
+from shaulacleaner.platform.posix import shell as px
 
 try:
     import fcntl  # noqa: F401
@@ -36,11 +36,11 @@ class MissingTools(unittest.TestCase):
             self.assertIsNone(mac_shell.system_dark())
             self.assertEqual(lx_shell.language(), "en")
             self.assertEqual(mac_shell.language(), "en")
-            self.assertFalse(lx_shell.confirm("StellarHub", "Quit anyway?"))
-            self.assertFalse(mac_shell.confirm("StellarHub", "Quit anyway?"))
+            self.assertFalse(lx_shell.confirm("ShaulaCleaner", "Quit anyway?"))
+            self.assertFalse(mac_shell.confirm("ShaulaCleaner", "Quit anyway?"))
             with mock.patch.object(px, "stderr_alert") as err:
-                lx_shell.alert("StellarHub", "boom")
-                mac_shell.alert("StellarHub", "boom")
+                lx_shell.alert("ShaulaCleaner", "boom")
+                mac_shell.alert("ShaulaCleaner", "boom")
             self.assertEqual(err.call_count, 2)   # said on stderr instead
 
     def test_opening_without_a_program_is_an_oserror(self):
@@ -56,22 +56,22 @@ class MissingTools(unittest.TestCase):
 
 class Boxes(unittest.TestCase):
     def test_macos_confirm_is_yes_only_for_the_yes_button(self):
-        from stellarhub import i18n
+        from shaulacleaner import i18n
         with mock.patch.object(i18n, "tc", side_effect=lambda ctx, t: {"Yes": "Sí", "No": "No"}[t]):
             for printed, want in (("Sí\n", True), ("No\n", False), (None, False)):
                 with mock.patch.object(px, "output", return_value=printed) as run:
-                    self.assertIs(mac_shell.confirm("StellarHub", "¿Salir?"), want)
+                    self.assertIs(mac_shell.confirm("ShaulaCleaner", "¿Salir?"), want)
                 argv, kw = run.call_args[0][0], run.call_args[1]
-                self.assertEqual(argv, ["osascript", "-", "StellarHub", "¿Salir?", "Sí", "No"])   # texts as argv
+                self.assertEqual(argv, ["osascript", "-", "ShaulaCleaner", "¿Salir?", "Sí", "No"])   # texts as argv
                 self.assertIn("display dialog", kw["stdin_text"])                             # the script on stdin
 
     def test_linux_confirm_uses_zenity_or_kdialog(self):
         with mock.patch.object(px, "which", side_effect=lambda n: "/usr/bin/kdialog" if n == "kdialog" else None), \
                 mock.patch.object(px, "run_ok", return_value=(True, 0)) as run:
-            self.assertTrue(lx_shell.confirm("StellarHub", "Quit?"))
-        self.assertEqual(run.call_args[0][0], ["kdialog", "--title", "StellarHub", "--yesno", "Quit?"])
+            self.assertTrue(lx_shell.confirm("ShaulaCleaner", "Quit?"))
+        self.assertEqual(run.call_args[0][0], ["kdialog", "--title", "ShaulaCleaner", "--yesno", "Quit?"])
         with mock.patch.object(px, "which", return_value="/usr/bin/zenity"), mock.patch.object(px, "run_ok", return_value=(True, 1)):
-            self.assertFalse(lx_shell.confirm("StellarHub", "Quit?"))
+            self.assertFalse(lx_shell.confirm("ShaulaCleaner", "Quit?"))
 
 
 class Language(unittest.TestCase):
@@ -80,7 +80,7 @@ class Language(unittest.TestCase):
         self.assertEqual(px.language_from("pt_BR:en", "de_DE.UTF-8"), "pt")
         self.assertEqual(px.language_from("de_DE:fr", None), "fr")          # LANGUAGE lists several
         self.assertEqual(px.language_from("C", "C.UTF-8", "ja_JP.UTF-8"), "ja")   # "C" says nothing
-        self.assertEqual(px.language_from("de_DE.UTF-8", "es_ES.UTF-8"), "en")    # set, but not one StellarHub has
+        self.assertEqual(px.language_from("de_DE.UTF-8", "es_ES.UTF-8"), "en")    # set, but not one ShaulaCleaner has
         self.assertEqual(px.language_from("zh-Hans", None), "zh")
         self.assertEqual(px.language_from("uk_UA@euro"), "uk")
         self.assertEqual(px.language_from(None, "", None), "en")
@@ -143,9 +143,9 @@ class Paths(unittest.TestCase):
 
 
 class Autostart(unittest.TestCase):
-    CMDS = ('"/usr/bin/python3" "/home/u/My Apps/StellarHub/run.py" --tray',
-            '"/opt/Stellar$Hub `x`/StellarHub" --tray',
-            '"/home/u/100% \\back\\slash/StellarHub" --tray')
+    CMDS = ('"/usr/bin/python3" "/home/u/My Apps/ShaulaCleaner/run.py" --tray',
+            '"/opt/Shaula$Cleaner `x`/ShaulaCleaner" --tray',
+            '"/home/u/100% \\back\\slash/ShaulaCleaner" --tray')
 
     def setUp(self):
         self.d = tempfile.mkdtemp()
@@ -158,7 +158,7 @@ class Autostart(unittest.TestCase):
         self.assertIn("\\\\$", lx_auto.exec_of(self.CMDS[1]))
 
     def test_desktop_entry_write_read_remove(self):
-        path = os.path.join(self.d, "autostart", "stellarhub.desktop")
+        path = os.path.join(self.d, "autostart", "shaulacleaner.desktop")
         cmd = self.CMDS[0]
         with mock.patch.object(lx_auto, "desktop_path", return_value=path), mock.patch.object(lx_auto, "command", return_value=cmd):
             self.assertIsNone(lx_auto.current())
@@ -187,7 +187,7 @@ class Autostart(unittest.TestCase):
             self.assertEqual(mac_auto.current(), cmd)
             with open(path, "rb") as fh:
                 d = plistlib.load(fh)
-            self.assertEqual(d["ProgramArguments"], ["/usr/bin/python3", "/home/u/My Apps/StellarHub/run.py", "--tray"])
+            self.assertEqual(d["ProgramArguments"], ["/usr/bin/python3", "/home/u/My Apps/ShaulaCleaner/run.py", "--tray"])
             self.assertIs(d["RunAtLoad"], True)
             self.assertEqual(d["Label"], mac_auto.LABEL)
             d["Disabled"] = True
@@ -207,7 +207,7 @@ class Autostart(unittest.TestCase):
             self.assertIsNone(lx_auto.current())
 
     def test_the_shared_rules_use_the_layer(self):
-        from stellarhub import autostart
+        from shaulacleaner import autostart
         layer = mock.Mock(**{"current.return_value": "x"})
         with mock.patch.object(autostart, "_layer", return_value=layer):
             self.assertEqual(autostart.current(), "x")
@@ -218,7 +218,7 @@ class Autostart(unittest.TestCase):
 @unittest.skipIf(fcntl is None, "fcntl (macOS, Linux)")
 class Lock(unittest.TestCase):
     def test_one_holder_and_exists(self):
-        from stellarhub.platform.posix import instance as lk
+        from shaulacleaner.platform.posix import instance as lk
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d, True)
         with mock.patch.object(lk, "_lock_dir", return_value=d), mock.patch.dict(lk._held, {}, clear=True):
@@ -233,12 +233,12 @@ class Lock(unittest.TestCase):
                 os.close(f if isinstance(f, int) else f.fileno())
 
     def test_session_id_is_the_user(self):
-        from stellarhub.platform.posix import instance as lk
+        from shaulacleaner.platform.posix import instance as lk
         self.assertEqual(lk.session_id(), os.getuid())
 
 
 class Window(unittest.TestCase):
-    BASE = dict(title="StellarHub", url="x", js_api=None, width=1200, height=800, min_size=(900, 600), frameless=True,
+    BASE = dict(title="ShaulaCleaner", url="x", js_api=None, width=1200, height=800, min_size=(900, 600), frameless=True,
                 easy_drag=False, shadow=True, background_color="#000000", text_select=False, hidden=False,
                 x=-32000, y=-32000)
 
@@ -248,7 +248,7 @@ class Window(unittest.TestCase):
             self.assertFalse(kw["frameless"], mod.__name__)
             self.assertIsNone(kw["x"])
             self.assertNotIn("easy_drag", kw)
-            self.assertEqual(kw["title"], "StellarHub")
+            self.assertEqual(kw["title"], "ShaulaCleaner")
 
     def test_start_arguments(self):
         self.assertEqual(mac_window.start_kwargs()["gui"], "cocoa")
@@ -262,14 +262,14 @@ class Window(unittest.TestCase):
 
 class DeviceWatch(unittest.TestCase):
     def test_what_a_change_means(self):
-        from stellarhub import devwatch
+        from shaulacleaner import devwatch
         a = (frozenset({"/", "/boot"}), frozenset({"1-1", "usb1"}))
         self.assertEqual(devwatch.changes(a, a), ())
         self.assertEqual(devwatch.changes(a, (a[0] | {"/media/u/USB"}, a[1] | {"1-2"})), ("devices", "volume"))
         self.assertEqual(devwatch.changes(a, (a[0], a[1] - {"1-1"})), ("devices",))
 
     def test_a_snapshot_never_raises(self):
-        from stellarhub import devwatch
+        from shaulacleaner import devwatch
         with mock.patch.object(devwatch, "USB_DIR", os.path.join(tempfile.gettempdir(), "no such folder here")):
             vols, usb = devwatch.snapshot()
         self.assertEqual(usb, frozenset())
@@ -278,7 +278,7 @@ class DeviceWatch(unittest.TestCase):
 
 class Addresses(unittest.TestCase):
     def test_app_1_outside_webview2(self):
-        from stellarhub import startup
+        from shaulacleaner import startup
         with mock.patch.object(startup, "windows_desktop", return_value=False):
             self.assertIn("?app=1", startup.page_url(s={"language": "es"}))
             self.assertTrue(startup.window_url("widget.html").endswith("widget.html?app=1"))
@@ -287,7 +287,7 @@ class Addresses(unittest.TestCase):
             self.assertTrue(startup.window_url("tray.html").endswith("tray.html"))
 
     def test_windows_only_steps_do_nothing_elsewhere(self):
-        from stellarhub import startup
+        from shaulacleaner import startup
         api = mock.Mock()
         with mock.patch.object(startup, "windows_desktop", return_value=False):
             self.assertTrue(startup.webview2_present())
@@ -299,13 +299,13 @@ class Addresses(unittest.TestCase):
 
 class TrayMenu(unittest.TestCase):
     def test_the_menu_without_windows_only_modules(self):
-        from stellarhub import tray
-        from stellarhub.platform import caps
+        from shaulacleaner import tray
+        from shaulacleaner.platform import caps
         api = mock.Mock(_widget=None)
         with mock.patch.object(caps, "has", side_effect=lambda k: k in ("widget", "monitor")):
             items = tray.basic_menu(api)
         texts = [i[0] for i in items if i]
-        self.assertEqual(texts, ["Open StellarHub", "Always-on-top widget", "Live Monitor", "Settings", "Quit StellarHub"])
+        self.assertEqual(texts, ["Open ShaulaCleaner", "Always-on-top widget", "Live Monitor", "Settings", "Quit ShaulaCleaner"])
         widget = next(i for i in items if i and i[0] == "Always-on-top widget")
         self.assertFalse(widget[2]())
         next(i for i in items if i and i[0] == "Live Monitor")[1]()
@@ -314,15 +314,15 @@ class TrayMenu(unittest.TestCase):
 
     def test_without_a_tray_closing_quits(self):
         """No tray on this desktop (GNOME without AppIndicator): the app knows, and the X quits (api._tray None)."""
-        from stellarhub.platform.linux import tray as lx_tray
+        from shaulacleaner.platform.linux import tray as lx_tray
         with mock.patch.object(lx_tray, "_wait_for_app", return_value=None), mock.patch.object(lx_window, "GUI", "gtk"):
             self.assertFalse(lx_tray.Tray(mock.Mock()).start())
 
 
 class Scheduler(unittest.TestCase):
     def test_features_tick_without_the_autopilot(self):
-        from stellarhub import app
-        from stellarhub.platform import caps
+        from shaulacleaner import app
+        from shaulacleaner.platform import caps
         with mock.patch.object(caps, "has", return_value=False):
             sched, prof = app._scheduler(), app._profiles()
         self.assertIsInstance(sched, app._Ticker)

@@ -13,7 +13,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine.removal import cleaner
+from shaulacleaner.engine.removal import cleaner
 
 DAY = 86400
 

@@ -9,10 +9,10 @@ import time
 import unittest
 from unittest import mock
 
-os.environ["STELLARHUB_NO_DIALOGS"] = "1"
-os.environ["STELLARHUB_NO_SPLASH"] = "1"
+os.environ["SHAULACLEANER_NO_DIALOGS"] = "1"
+os.environ["SHAULACLEANER_NO_SPLASH"] = "1"
 
-from stellarhub import instance, log, paths  # noqa: E402
+from shaulacleaner import instance, log, paths  # noqa: E402
 from tests import windows_only  # noqa: E402
 
 
@@ -49,7 +49,7 @@ class LogOnce(unittest.TestCase):
 
     def test_rotate_keeps_one_old_copy(self):
         d = tempfile.mkdtemp()
-        p = os.path.join(d, "stellarhub.log")
+        p = os.path.join(d, "shaulacleaner.log")
         with open(p, "wb") as fh:
             fh.write(b"x" * 3000)
         log.rotate_log(p, limit=2000)
@@ -63,7 +63,7 @@ class LogOnce(unittest.TestCase):
 
 class Dialogs(unittest.TestCase):
     def test_tests_never_get_a_modal_box(self):
-        from stellarhub import platform
+        from shaulacleaner import platform
         self.assertFalse(paths.dialogs_allowed())
         with mock.patch.object(platform.get("shell"), "alert") as box:
             log.fatal("test message")
@@ -72,13 +72,13 @@ class Dialogs(unittest.TestCase):
     @windows_only
     def test_the_box_is_windows_message_box(self):
         """On Windows the last-resort box is the MessageBox it always was (error icon, topmost)."""
-        from stellarhub import platform
+        from shaulacleaner import platform
         with mock.patch.object(log.ctypes.windll.user32, "MessageBoxW") as box, \
                 mock.patch.object(paths, "dialogs_allowed", return_value=True):
             log.fatal("test message")
         box.assert_called_once()
-        self.assertEqual(box.call_args[0][1:], ("test message", "StellarHub", 0x10 | 0x00040000))
-        self.assertEqual(platform.get("shell").alert.__module__, "stellarhub.platform.windows.shell")
+        self.assertEqual(box.call_args[0][1:], ("test message", "ShaulaCleaner", 0x10 | 0x00040000))
+        self.assertEqual(platform.get("shell").alert.__module__, "shaulacleaner.platform.windows.shell")
 
 
 class SingleInstance(unittest.TestCase):
@@ -147,7 +147,7 @@ class SingleInstance(unittest.TestCase):
         self.assertEqual(FakeApi.shown, 1)
 
     def test_a_quitting_copy_does_not_answer_show(self):
-        """Quit, then open StellarHub again within a second: the copy that is closing must not answer "ok" (the new
+        """Quit, then open ShaulaCleaner again within a second: the copy that is closing must not answer "ok" (the new
         one would exit thinking it was shown, and nothing would open); it says nothing and the new one waits."""
         class Quitting:
             _quitting = True
@@ -172,7 +172,7 @@ class SingleInstance(unittest.TestCase):
         self.assertEqual(instance._age(mock.Mock(create_time=mock.Mock(side_effect=OSError))), 60.0)
 
     def test_another_users_copy_is_never_taken_for_this_sessions(self):
-        """Only this session's StellarHub can hold this session's lock: another user's (fast user switching, Remote
+        """Only this session's ShaulaCleaner can hold this session's lock: another user's (fast user switching, Remote
         Desktop) must not be waited for, nor ended as stuck. A process whose session Windows won't say is kept."""
         import types
         run_py = os.path.join(instance.config.base_dir(), "run.py")
@@ -233,7 +233,7 @@ class EarlyExit(unittest.TestCase):
     pythonnet's shutdown (0xE0434352, a Windows Error Reporting crash at every second double click)."""
 
     def test_handed_over_copies_end_at_once(self):
-        from stellarhub import app
+        from shaulacleaner import app
         for step in ("acquire", "start_background_work", "webview2_present"):
             with mock.patch.object(app.startup, "run_command", return_value=False),                     mock.patch.object(app.startup, "prepare"), mock.patch.object(app.startup, "start_prefetch"),                     mock.patch.object(app.startup, "show_splash"), mock.patch.object(app.startup, "no_webview2"),                     mock.patch.object(app.startup, "acquire", return_value=step != "acquire"),                     mock.patch.object(app.startup, "start_background_work", return_value=step != "start_background_work"),                     mock.patch.object(app.startup, "webview2_present", return_value=False),                     mock.patch.object(app, "_leave", side_effect=SystemExit) as leave:
                 with self.assertRaises(SystemExit):
@@ -242,7 +242,7 @@ class EarlyExit(unittest.TestCase):
 
     @windows_only
     def test_leave_terminates_instead_of_shutting_net_down(self):
-        from stellarhub import app
+        from shaulacleaner import app
         k32 = mock.Mock(**{"GetCurrentProcess.return_value": 12345})
         with mock.patch.object(app.ctypes, "windll", mock.Mock(kernel32=k32)),                 mock.patch.object(app.os, "_exit") as exit_:
             app._leave()
@@ -252,7 +252,7 @@ class EarlyExit(unittest.TestCase):
 
     def test_leave_elsewhere_is_os_exit(self):
         """macOS, Linux: no .NET to shut down; os._exit ends the process as directly."""
-        from stellarhub import app
+        from shaulacleaner import app
         k32 = mock.Mock()
         with mock.patch.object(app, "WINDOWS", False), mock.patch.object(app.ctypes, "windll", mock.Mock(kernel32=k32), create=True), \
                 mock.patch.object(app.os, "_exit") as exit_:
@@ -266,8 +266,8 @@ class TestProfile(unittest.TestCase):
         """WebView2's helpers that outlive its browser process still held a file or two when the folder was removed
         (6 runs in 14 left a skeleton of folders in %TEMP%): the removal is tried again until the folder is gone."""
         import shutil
-        from stellarhub import app
-        web = os.path.join(tempfile.mkdtemp(), "stellarhub_isolated_424242")
+        from shaulacleaner import app
+        web = os.path.join(tempfile.mkdtemp(), "shaulacleaner_isolated_424242")
         os.makedirs(os.path.join(web, "EBWebView", "Default"))
         real, calls = shutil.rmtree, []
 
@@ -284,7 +284,7 @@ class TestProfile(unittest.TestCase):
 
     def test_never_anything_but_that_folder(self):
         import shutil
-        from stellarhub import app
+        from shaulacleaner import app
         with mock.patch.object(app, "WEB_DIR", os.path.join(tempfile.gettempdir(), "webview")), \
                 mock.patch.object(shutil, "rmtree") as rm, mock.patch("psutil.wait_procs"):
             app._drop_test_profile(wait=0, retry_for=0)
@@ -306,7 +306,7 @@ class SourceLauncher(unittest.TestCase):
 
 class Jobs(unittest.TestCase):
     def test_finished_jobs_need_no_timer_thread(self):
-        from stellarhub.engine import jobs
+        from shaulacleaner.engine import jobs
         with mock.patch.object(jobs.threading, "Timer", side_effect=AssertionError("a Timer per job")):
             jid = jobs.start("t", lambda job: None)
             for _ in range(50):
@@ -321,8 +321,8 @@ class StagedUpdateAtStart(unittest.TestCase):  # (macOS, Linux too since phase 3
     def test_settings_unreadable_for_a_moment_is_not_a_failed_update(self):
         """A settings file locked for a moment (antivirus, backup) said "The update could not be installed" at start,
         although nothing was tried. Now the start just goes on; the staged update waits for the next start."""
-        from stellarhub import config, settings, startup
-        from stellarhub.engine import selfupdate
+        from shaulacleaner import config, settings, startup
+        from shaulacleaner.engine import selfupdate
         with mock.patch.object(config, "FROZEN", True), mock.patch.object(config, "ISOLATED", False), \
                 mock.patch.object(selfupdate, "staged", return_value="9.9.9"), \
                 mock.patch.object(settings, "load_strict", side_effect=OSError(32, "in use")), \
@@ -332,8 +332,8 @@ class StagedUpdateAtStart(unittest.TestCase):  # (macOS, Linux too since phase 3
         apply.assert_not_called()
 
     def test_a_skipped_version_is_not_installed_even_if_it_was_already_downloaded(self):
-        from stellarhub import config, settings, startup
-        from stellarhub.engine import selfupdate
+        from shaulacleaner import config, settings, startup
+        from shaulacleaner.engine import selfupdate
         for prefs, installs in (({"skipVersion": "9.9.9"}, False), ({"skipVersion": "9.9.8"}, True), ({}, True),
                                 ({"autoUpdateFeatures": False}, False)):
             with mock.patch.object(config, "FROZEN", True), mock.patch.object(config, "ISOLATED", False), \
@@ -346,12 +346,12 @@ class StagedUpdateAtStart(unittest.TestCase):  # (macOS, Linux too since phase 3
 
 @windows_only  # (Windows' SessionEnding, and the Autopilot)
 class SessionEndCalledOff(unittest.TestCase):
-    """Windows signing out, restarting or shutting down marks StellarHub as quitting (every close goes through, the
+    """Windows signing out, restarting or shutting down marks ShaulaCleaner as quitting (every close goes through, the
     Autopilot stops). When that was called off (another program held it up, the user chose Cancel) it stayed so for
     good: Alt+F4 quit instead of hiding in the tray, with no "still running" question, and no routine ran again."""
 
     def _api(self):
-        from stellarhub.api.main_window import MainWindowApi
+        from shaulacleaner.api.main_window import MainWindowApi
 
         class A(MainWindowApi):
             def __init__(self):
@@ -359,8 +359,8 @@ class SessionEndCalledOff(unittest.TestCase):
         return A()
 
     def test_a_cancelled_session_end_is_undone(self):
-        from stellarhub import startup
-        from stellarhub.engine import autopilot
+        from shaulacleaner import startup
+        from shaulacleaner.engine import autopilot
         api = self._api()
         with mock.patch.object(autopilot, "stop") as stop, mock.patch.object(autopilot, "start") as start, \
                 mock.patch.object(startup, "_autopilot_alive", side_effect=[True, False]):
@@ -376,8 +376,8 @@ class SessionEndCalledOff(unittest.TestCase):
         start.assert_called_once()
 
     def test_a_real_quit_or_a_second_session_end_is_left_alone(self):
-        from stellarhub import startup
-        from stellarhub.engine import autopilot
+        from shaulacleaner import startup
+        from shaulacleaner.engine import autopilot
         api = self._api()
         with mock.patch.object(autopilot, "stop"), mock.patch.object(autopilot, "start") as start, \
                 mock.patch.object(startup, "_autopilot_alive", return_value=False):

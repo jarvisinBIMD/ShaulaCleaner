@@ -9,7 +9,7 @@ import re
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 LANGS = ["es", "pt", "it", "fr", "zh", "ja", "ru", "uk", "vi"]
 STR = r"""('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\$]|\\.|\$(?!\{))*`)"""
 ESC = {"n": "\n", "'": "'", '"': '"', "`": "`", "\\": "\\", "t": "\t"}
@@ -74,7 +74,7 @@ def py_uses():
     (shown through SH.tc('autopilot', …))."""
     import ast
     out = []
-    for f in glob.glob(os.path.join(ROOT, "stellarhub", "**", "*.py"), recursive=True):
+    for f in glob.glob(os.path.join(ROOT, "shaulacleaner", "**", "*.py"), recursive=True):
         with open(f, encoding="utf-8") as fh:
             tree = ast.parse(fh.read())
         for n in ast.walk(tree):
@@ -173,8 +173,8 @@ class Keys(unittest.TestCase):
 
     def test_every_language_has_flag_and_engine_code(self):
         """Every language in i18n.js has an SVG flag in shell.js (the language picker draws one for each) and the
-        same code, in the same order, in stellarhub/i18n.py."""
-        from stellarhub import i18n as py_i18n
+        same code, in the same order, in shaulacleaner/i18n.py."""
+        from shaulacleaner import i18n as py_i18n
         with open(os.path.join(UI, "js", "i18n.js"), encoding="utf-8") as fh:
             js_codes = re.findall(r"\['([a-z]{2})'", re.search(r"const LANGS = \[(.*?)\];", fh.read(), re.S).group(1))
         with open(os.path.join(UI, "js", "shell.js"), encoding="utf-8") as fh:

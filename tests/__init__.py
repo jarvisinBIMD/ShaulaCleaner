@@ -10,19 +10,19 @@ import unittest
 # folder for this run, removed when the run ends: tests that forget their own cleanup no longer leave folders behind
 # in %TEMP% (hundreds had piled up). TEMP itself is unchanged, so the tests that use it (an 8.3 short path on CI) still
 # see what they expect; only Python's tempfile default moves into the run folder, which sits inside it.
-_RUN = tempfile.mkdtemp(prefix="stellarhub_tests_")
+_RUN = tempfile.mkdtemp(prefix="shaulacleaner_tests_")
 tempfile.tempdir = _RUN
 atexit.register(shutil.rmtree, _RUN, True)
 
-# The tests never write to C:\ProgramData\StellarHub: they use their own data folder.
-os.environ.setdefault("STELLARHUB_DATA", os.path.join(_RUN, "stellarhub_testdata"))
+# The tests never write to C:\ProgramData\ShaulaCleaner: they use their own data folder.
+os.environ.setdefault("SHAULACLEANER_DATA", os.path.join(_RUN, "shaulacleaner_testdata"))
 
-# Nor to the user's own settings, logs and caches: %APPDATA%\StellarHub (paths.data_dir) and %LOCALAPPDATA%\StellarHub
+# Nor to the user's own settings, logs and caches: %APPDATA%\ShaulaCleaner (paths.data_dir) and %LOCALAPPDATA%\ShaulaCleaner
 # (paths.local_dir) are read from these variables, so for the test run they point inside the run folder. A test that
 # saves settings without mocking can no longer touch the real settings.json. The real values stay available for the
 # few tests that need to know them.
-os.environ["STELLARHUB_TEST_REAL_APPDATA"] = os.environ.get("APPDATA", "")
-os.environ["STELLARHUB_TEST_REAL_LOCALAPPDATA"] = os.environ.get("LOCALAPPDATA", "")
+os.environ["SHAULACLEANER_TEST_REAL_APPDATA"] = os.environ.get("APPDATA", "")
+os.environ["SHAULACLEANER_TEST_REAL_LOCALAPPDATA"] = os.environ.get("LOCALAPPDATA", "")
 for _v in ("APPDATA", "LOCALAPPDATA"):
     os.environ[_v] = os.path.join(_RUN, _v.lower())
     os.makedirs(os.environ[_v], exist_ok=True)
@@ -30,7 +30,7 @@ for _v in ("APPDATA", "LOCALAPPDATA"):
 # The same on macOS and Linux (4.0.0): there the data folders come from the XDG_* variables (Linux) and the home
 # folder (macOS: ~/Library/...), so for the run those point inside the run folder too. The real home stays known.
 if sys.platform != "win32":
-    os.environ["STELLARHUB_TEST_REAL_HOME"] = os.environ.get("HOME", "")
+    os.environ["SHAULACLEANER_TEST_REAL_HOME"] = os.environ.get("HOME", "")
     for _v in ("XDG_CONFIG_HOME", "XDG_DATA_HOME", "XDG_CACHE_HOME", "XDG_STATE_HOME", "XDG_RUNTIME_DIR"):
         os.environ[_v] = os.path.join(_RUN, _v.lower())
         os.makedirs(os.environ[_v], mode=0o700, exist_ok=True)
@@ -39,26 +39,26 @@ if sys.platform != "win32":
         os.makedirs(os.environ["HOME"], exist_ok=True)
 
 # Engine messages are compared in English: pin the language whatever Windows uses.
-os.environ.setdefault("STELLARHUB_LANG", "en")
+os.environ.setdefault("SHAULACLEANER_LANG", "en")
 
-# Nor the Task Scheduler: StellarHub reads, makes, runs and deletes its tasks through the Task Scheduler's COM interface
-# (stellarhub/schtask.py), and a test that only mocks subprocess.run would reach the real one. For the run, that
+# Nor the Task Scheduler: ShaulaCleaner reads, makes, runs and deletes its tasks through the Task Scheduler's COM interface
+# (shaulacleaner/schtask.py), and a test that only mocks subprocess.run would reach the real one. For the run, that
 # interface is "not available", so every task operation takes the schtasks.exe fallback that the tests mock; the tests
 # of the COM layer itself hand in a fake service (tests/test_av_behaviour.py), and its one real check only reads.
-from stellarhub import schtask as _schtask  # noqa: E402
+from shaulacleaner import schtask as _schtask  # noqa: E402
 
 _schtask._service = lambda: None
 
 # Nor the PC's power (3.4.0, engine/powerctl.py): no test shuts down, restarts or sleeps this PC, nor stops a shutdown
 # someone else scheduled on it (the install guard's AbortSystemShutdown): with this variable every one of those calls is
 # only written to the log. The tests of powerctl replace the calls themselves and check what would have run.
-os.environ["STELLARHUB_NO_POWER"] = "1"
+os.environ["SHAULACLEANER_NO_POWER"] = "1"
 
 # ---------------------------------------------------------------------------------------------------------------------
 # macOS and Linux (4.0.0): which test modules run there. Windows runs every module, exactly as before (load_tests below
 # is only defined off Windows). On macOS/Linux, `python -m unittest discover -s tests -t .` runs the portable modules;
 # each module listed here shows up as ONE skipped test with its reason, and the count is printed. Set
-# STELLARHUB_TESTS_ALL=1 to run them anyway (CI does, in a step that may fail, to see which ones already pass).
+# SHAULACLEANER_TESTS_ALL=1 to run them anyway (CI does, in a step that may fail, to see which ones already pass).
 # For a single test inside a portable module, use @windows_only (below) instead of listing the whole module.
 
 def windows_only(obj):
@@ -115,7 +115,7 @@ def posix_suite(loader, pattern=None, names=None):
     here = os.path.dirname(os.path.abspath(__file__))
     if names is None:
         names = sorted(f[:-3] for f in os.listdir(here) if f.endswith(".py") and fnmatch.fnmatch(f, pattern))
-    run_all = os.environ.get("STELLARHUB_TESTS_ALL") == "1"
+    run_all = os.environ.get("SHAULACLEANER_TESTS_ALL") == "1"
     suite, skipped = unittest.TestSuite(), 0
     for name in names:
         why = ("Windows only" if name in WINDOWS_ONLY else
@@ -156,6 +156,6 @@ if sys.platform != "win32":
     def load_tests(loader, standard_tests, pattern):
         suite, skipped = posix_suite(loader, pattern)
         print(f"[tests] {sys.platform}: {skipped} test modules skipped (Windows only); "
-              "STELLARHUB_TESTS_ALL=1 runs them too", file=sys.stderr)
+              "SHAULACLEANER_TESTS_ALL=1 runs them too", file=sys.stderr)
         standard_tests.addTests(suite)
         return standard_tests

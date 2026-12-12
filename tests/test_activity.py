@@ -1,5 +1,5 @@
 """Following long work from anywhere (2.0.0): the SH.activity registry in core.js (run in Node with a small stand-in for
-the page), the taskbar progress helper (stellarhub/taskbar.py) and the tray notification click."""
+the page), the taskbar progress helper (shaulacleaner/taskbar.py) and the tray notification click."""
 import json
 import os
 import re
@@ -10,14 +10,14 @@ import time
 import unittest
 from unittest import mock
 
-os.environ["STELLARHUB_NO_DIALOGS"] = "1"
-os.environ["STELLARHUB_NO_SPLASH"] = "1"
+os.environ["SHAULACLEANER_NO_DIALOGS"] = "1"
+os.environ["SHAULACLEANER_NO_SPLASH"] = "1"
 
-from stellarhub import taskbar  # noqa: E402
+from shaulacleaner import taskbar  # noqa: E402
 from tests import windows_only  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 
 # A stand-in for the page: just enough of window/document for core.js to load, an API whose calls are recorded, and a
 # SH.toast that records what it shows. Each scenario is an async function body that ends by printing JSON.
@@ -442,14 +442,14 @@ class TaskbarHelper(unittest.TestCase):
 
 class ApiMethods(unittest.TestCase):
     def make(self):
-        from stellarhub.api import Api
+        from shaulacleaner.api import Api
         a = Api()
         a._window = mock.Mock()
         return a
 
     def test_taskbar_progress_never_raises(self):
         a = self.make()
-        with mock.patch("stellarhub.taskbar.TaskbarProgress", side_effect=RuntimeError("no")), mock.patch("builtins.print"):
+        with mock.patch("shaulacleaner.taskbar.TaskbarProgress", side_effect=RuntimeError("no")), mock.patch("builtins.print"):
             self.assertFalse(a.taskbar_progress("normal", 0.5))
 
     def test_hidden_window_has_no_handle(self):
@@ -468,7 +468,7 @@ class ApiMethods(unittest.TestCase):
         a.show_main = mock.Mock()
         self.assertTrue(a.notify_activity("Storage Checker finished.", "storage", "map"))
         text, title = a._tray.notify.call_args[0]
-        self.assertEqual((text, title), ("Storage Checker finished.", "StellarHub"))
+        self.assertEqual((text, title), ("Storage Checker finished.", "ShaulaCleaner"))
         a._tray.notify.call_args[1]["on_click"]()
         a.show_main.assert_called_once()
         self.assertEqual(sent, ['window.SH && SH.activity && SH.activity.open("storage", {tab: "map"})'])
@@ -478,7 +478,7 @@ class ApiMethods(unittest.TestCase):
         sent = []
         a._js = lambda code, *x, **k: sent.append(code)
         a._sampler = None
-        with mock.patch("stellarhub.winmgr.wv_visible"):
+        with mock.patch("shaulacleaner.winmgr.wv_visible"):
             a._visible, a._minimized = True, False
             a._tele_refresh()
             a._tele_refresh()                      # no change: nothing more
@@ -515,7 +515,7 @@ class ApiMethods(unittest.TestCase):
                 slow.wait(5)
             return {}
         a.settings_get = settings_get
-        with mock.patch("stellarhub.winmgr.wv_visible", side_effect=lambda w, on, trim=False: calls.append(("page", on) if w is a._window else ("other", on))):
+        with mock.patch("shaulacleaner.winmgr.wv_visible", side_effect=lambda w, on, trim=False: calls.append(("page", on) if w is a._window else ("other", on))):
             a._visible, a._minimized = True, True                       # minimized
             t1 = threading.Thread(target=a._tele_refresh)
             t1.start()
@@ -537,7 +537,7 @@ class ApiMethods(unittest.TestCase):
         a = self.make()
         a._js = lambda *x, **k: None
         a._sampler = None
-        with mock.patch("stellarhub.winmgr.wv_visible") as vis:
+        with mock.patch("shaulacleaner.winmgr.wv_visible") as vis:
             for visible, minimized in ((True, False), (True, True), (False, False)):
                 a._visible, a._minimized = visible, minimized
                 a._tele_refresh()
@@ -545,12 +545,12 @@ class ApiMethods(unittest.TestCase):
         self.assertEqual([(c[0][1], c[1].get("trim", False)) for c in main], [(True, False), (False, False), (False, True)])
 
     def test_the_tray_says_why_administrator_mode_waits(self):
-        from stellarhub.tray import Tray
+        from shaulacleaner.tray import Tray
         api = mock.Mock()
         t = Tray(api)
         t.icon = mock.Mock()
         api.relaunch_admin.return_value = "busy"
-        with mock.patch("stellarhub.i18n.tr", side_effect=lambda text, **kw: text):
+        with mock.patch("shaulacleaner.i18n.tr", side_effect=lambda text, **kw: text):
             t.to_admin()
         self.assertIn("still running", t.icon.notify.call_args[0][0])
         t.icon.notify.reset_mock()
@@ -573,7 +573,7 @@ class ApiMethods(unittest.TestCase):
 
 class TrayClick(unittest.TestCase):
     def test_a_click_on_the_balloon_runs_the_last_notifications_action(self):
-        from stellarhub import tray
+        from shaulacleaner import tray
 
         class Base:
             _icon_handle = 1
@@ -593,7 +593,7 @@ class TrayClick(unittest.TestCase):
         self.assertEqual(icon.seen, [0x0202])
 
     def test_notify_keeps_the_click_action(self):
-        from stellarhub import tray
+        from shaulacleaner import tray
         t = tray.Tray(mock.Mock())
         t.icon = mock.Mock()
         fn = lambda: None  # noqa: E731

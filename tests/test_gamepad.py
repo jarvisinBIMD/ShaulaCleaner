@@ -5,7 +5,7 @@ import re
 import unittest
 from pathlib import Path
 
-UI = Path(__file__).resolve().parent.parent / "stellarhub" / "ui"
+UI = Path(__file__).resolve().parent.parent / "shaulacleaner" / "ui"
 LANGS = ["es", "pt", "it", "fr", "zh", "ja", "ru", "uk"]
 
 

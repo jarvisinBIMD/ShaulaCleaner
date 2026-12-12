@@ -3,14 +3,14 @@
 SYS_DIRS only knows Windows. On macOS / Linux end_process refuses, reading every process again (the page's button is
 never trusted): PID 0 and 1, the kernel and its threads, launchd, kernel_task, WindowServer, loginwindow, init, systemd
 and its services, kthreadd, the display server and the desktop's shell (Xorg, Xwayland, gnome-shell, kwin_*,
-plasmashell, mutter), the session managers (gdm, sddm, lightdm), dbus-daemon, polkitd, StellarHub itself and what it
+plasmashell, mutter), the session managers (gdm, sddm, lightdm), dbus-daemon, polkitd, ShaulaCleaner itself and what it
 started, every process of another user (uid) and every program under /System, /usr/libexec, /sbin, /usr/sbin and
 /lib/systemd. processes() marks those programs "sys", so the row shows no End task button.
 The system is simulated (psutil's processes, this user's uid), so this runs on every system, Windows included."""
 import unittest
 from unittest import mock
 
-from stellarhub.engine import monitor as M
+from shaulacleaner.engine import monitor as M
 
 ME = 1000
 MINE = (ME, ME, ME)
@@ -53,8 +53,8 @@ class KeepTable(unittest.TestCase):
                     "/usr/bin/kwin_wayland", "/usr/bin/kwin_x11", "/usr/bin/plasmashell", "/usr/bin/mutter",
                     "/usr/bin/gdm", "/usr/bin/gdm3", "/usr/lib/gdm-session-worker", "/usr/bin/sddm", "/usr/lib/sddm-helper",
                     "/usr/bin/lightdm", "/usr/bin/dbus-daemon", "/usr/bin/dbus-broker", "/usr/lib/polkit-1/polkitd",
-                    "/usr/bin/gnome-session-binary", "/opt/stellarhub/StellarHub",
-                    "/Applications/StellarHub.app/Contents/MacOS/StellarHub"):
+                    "/usr/bin/gnome-session-binary", "/opt/shaulacleaner/ShaulaCleaner",
+                    "/Applications/ShaulaCleaner.app/Contents/MacOS/ShaulaCleaner"):
             self.assertTrue(self.keep(exe), exe)       # even this user's own copy of the name
 
     def test_the_system_folders(self):
@@ -78,7 +78,7 @@ class KeepTable(unittest.TestCase):
             self.assertFalse(self.keep(exe), exe)
         self.assertFalse(self.keep("/usr/bin/firefox", uids=(ME, ME, 0)))           # the saved uid alone does not count
 
-    def test_stellarhub_itself(self):
+    def test_shaulacleaner_itself(self):
         self.assertTrue(M._posix_keep(M.OWN, ("python3",), "/usr/bin/python3", MINE, 500))
         tree = M._own_tree({M.OWN: 1, 9001: M.OWN, 9002: 9001, 9003: 1})
         self.assertEqual(tree, {M.OWN, 9001, 9002})
@@ -118,7 +118,7 @@ class EndProcess(unittest.TestCase):
         self.assertEqual(r, {"killed": 2, "denied": 1})
         self.assertEqual([p.terminated for p in (mine1, mine2, roots, other)], [True, True, False, False])
 
-    def test_never_stellarhub_nor_what_it_started(self):
+    def test_never_shaulacleaner_nor_what_it_started(self):
         me = FakeProc(M.OWN, "python3", "/usr/bin/python3", MINE, 1)
         view = FakeProc(9001, "QtWebEngineProcess", "/usr/lib/qt6/libexec/QtWebEngineProcess2", MINE, M.OWN)
         helper = FakeProc(9002, "QtWebEngineProcess", "/opt/qt/QtWebEngineProcess", MINE, 9001)
@@ -155,7 +155,7 @@ class ProcessesMarksThem(unittest.TestCase):
             303: ("python3", "/usr/bin/python3", ROOT, 1),
             304: ("cupsd", "/usr/sbin/cupsd", ROOT, 1),
             305: ("sshd", "/usr/bin/sshd", ROOT, 1),
-            M.OWN: ("stellarhub-dev", "/home/u/venv/bin/stellarhub-dev", MINE, 300),
+            M.OWN: ("shaulacleaner-dev", "/home/u/venv/bin/shaulacleaner-dev", MINE, 300),
             9001: ("QtWebEngineProcess", "/home/u/venv/qt/QtWebEngineProcess", MINE, M.OWN),
         }
         inst = [(v[0], pid) for pid, v in self.procs.items()]
@@ -189,8 +189,8 @@ class ProcessesMarksThem(unittest.TestCase):
         self.assertTrue(g["gnome-shell"]["sys"])
         self.assertTrue(g["cupsd"]["sys"])
         self.assertTrue(g["sshd"]["sys"])                     # root's: not this user's to end
-        self.assertTrue(g["qtwebengineprocess"]["sys"])       # StellarHub's own web view
-        self.assertTrue(g["stellarhub-dev"]["sys"] and g["stellarhub-dev"].get("own"))
+        self.assertTrue(g["qtwebengineprocess"]["sys"])       # ShaulaCleaner's own web view
+        self.assertTrue(g["shaulacleaner-dev"]["sys"] and g["shaulacleaner-dev"].get("own"))
         self.assertFalse(g["firefox"]["sys"])
         self.assertFalse(g["python3"]["sys"])                 # this user's python3 can be ended (root's is refused)
 

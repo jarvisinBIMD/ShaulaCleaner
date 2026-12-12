@@ -1,4 +1,4 @@
-"""Release signing for StellarHub (run on the owner's PC only).
+"""Release signing for ShaulaCleaner (run on the owner's PC only).
 
   python tools/release_sign.py keygen [--export [FILE]]   create the release key (once)
   python tools/release_sign.py pubkey                      print the public key (hex) for selfupdate.py TRUSTED_KEYS
@@ -7,9 +7,9 @@
   python tools/release_sign.py verify FILE SIG --version X check a download (anyone can run this)
   python tools/release_sign.py restore BACKUP_FILE         put the key back on a new PC from the --export backup
 
-The secret key lives in %USERPROFILE%\\.stellarhub-release\\release.key, encrypted with Windows DPAPI (only this
+The secret key lives in %USERPROFILE%\\.shaulacleaner-release\\release.key, encrypted with Windows DPAPI (only this
 Windows user on this PC can read it). It must never be inside the repository. `verify` needs no key: it checks
-against the keys the app trusts (stellarhub/engine/selfupdate.py TRUSTED_KEYS) or one given with --pubkey.
+against the keys the app trusts (shaulacleaner/engine/selfupdate.py TRUSTED_KEYS) or one given with --pubkey.
 What is signed is selfupdate.manifest(): file name, version and SHA-256 of the file.
 """
 import argparse
@@ -22,8 +22,8 @@ from ctypes import wintypes
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from stellarhub import ed25519  # noqa: E402
-from stellarhub.engine import selfupdate  # noqa: E402
+from shaulacleaner import ed25519  # noqa: E402
+from shaulacleaner.engine import selfupdate  # noqa: E402
 
 
 # ---------------------------------------------------------------- DPAPI (Windows)
@@ -38,7 +38,7 @@ def _dpapi(fn, data, what):
     src, out = _Blob(len(data), ctypes.cast(buf, ctypes.POINTER(ctypes.c_char))), _Blob()
     api = ctypes.windll.crypt32
     if fn == "protect":
-        ok = api.CryptProtectData(ctypes.byref(src), "StellarHub release key", None, None, None, 0, ctypes.byref(out))
+        ok = api.CryptProtectData(ctypes.byref(src), "ShaulaCleaner release key", None, None, None, 0, ctypes.byref(out))
     else:
         ok = api.CryptUnprotectData(ctypes.byref(src), None, None, None, None, 0, ctypes.byref(out))
     if not ok:
@@ -64,7 +64,7 @@ def _inside(path, root):
 
 
 def key_dir():
-    d = os.environ.get("STELLARHUB_RELEASE_KEY_DIR") or os.path.join(os.path.expanduser("~"), ".stellarhub-release")
+    d = os.environ.get("SHAULACLEANER_RELEASE_KEY_DIR") or os.path.join(os.path.expanduser("~"), ".shaulacleaner-release")
     d = os.path.abspath(d)
     if _inside(d, ROOT):
         raise SystemExit(f"The key folder must never be inside the repository ({d}).")
@@ -116,17 +116,17 @@ def cmd_keygen(a):
     print("It is encrypted with Windows DPAPI: only this Windows user, on this PC, can use it.")
     if backup:
         with open(backup, "x", encoding="utf-8") as fh:
-            fh.write("StellarHub release key. UNPROTECTED backup: anyone with this can publish updates as you.\n"
+            fh.write("ShaulaCleaner release key. UNPROTECTED backup: anyone with this can publish updates as you.\n"
                      f"seed: {seed.hex()}\npublic: {pub}\n")
         print(f"\nUNPROTECTED backup written: {backup}")
         print("Move it OFFLINE now (a USB drive in a drawer, or a password manager) and delete this copy.")
         print("If you lose the key (PC reinstalled, disk died) and have no backup, you can never sign another update")
-        print("that existing copies accept: everyone would have to download StellarHub by hand once more.")
+        print("that existing copies accept: everyone would have to download ShaulaCleaner by hand once more.")
         print("Never put it in the repository, in a cloud-synced folder, or send it to anyone.")
     else:
         print("\nNo backup was written. If this PC is lost or reinstalled, the key is lost with it and updates could")
         print("no longer be signed. To keep a backup, run keygen again with --export on a PC with no key yet.")
-    print(f"\nPublic key (paste into TRUSTED_KEYS in stellarhub/engine/selfupdate.py):\n{pub}")
+    print(f"\nPublic key (paste into TRUSTED_KEYS in shaulacleaner/engine/selfupdate.py):\n{pub}")
 
 
 def cmd_pubkey(a):
@@ -149,8 +149,8 @@ def cmd_restore(a):
 
 def release_name_ok(name, version):
     """True for the name of a release file of `version`, one of the six an app takes (selfupdate.RELEASE_FILES):
-    StellarHub-Setup-X.exe, StellarHub-Portable-X.zip, StellarHub-X-macos-arm64.zip / .dmg,
-    StellarHub-X-x86_64.AppImage, stellarhub_X_amd64.deb. A signature is bound to the file name: a file signed under
+    ShaulaCleaner-Setup-X.exe, ShaulaCleaner-Portable-X.zip, ShaulaCleaner-X-macos-arm64.zip / .dmg,
+    ShaulaCleaner-X-x86_64.AppImage, shaulacleaner_X_amd64.deb. A signature is bound to the file name: a file signed under
     any other name (a typo, a renamed download) would be refused by every copy."""
     want = selfupdate.parse_version(version)
     for rx in selfupdate.RELEASE_FILES:
@@ -163,9 +163,9 @@ def release_name_ok(name, version):
 def cmd_sign(a):
     bad = [os.path.basename(f) for f in a.files if not release_name_ok(os.path.basename(f), a.version)]
     if bad and not a.any_name:
-        raise SystemExit("Not a release file of version %s: %s\nThe app takes only StellarHub-Setup-X.exe, "
-                         "StellarHub-Portable-X.zip, StellarHub-X-macos-arm64.zip/.dmg, StellarHub-X-x86_64.AppImage and "
-                         "stellarhub_X_amd64.deb (use --any-name to sign it anyway)." % (a.version, ", ".join(bad)))
+        raise SystemExit("Not a release file of version %s: %s\nThe app takes only ShaulaCleaner-Setup-X.exe, "
+                         "ShaulaCleaner-Portable-X.zip, ShaulaCleaner-X-macos-arm64.zip/.dmg, ShaulaCleaner-X-x86_64.AppImage and "
+                         "shaulacleaner_X_amd64.deb (use --any-name to sign it anyway)." % (a.version, ", ".join(bad)))
     seed = load_seed()
     pub = ed25519.public_key(seed)
     if selfupdate.TRUSTED_KEYS and pub.hex() not in selfupdate.TRUSTED_KEYS:
@@ -190,14 +190,14 @@ def cmd_verify(a):
         sig = fh.read()
     name = os.path.basename(a.file)
     if selfupdate.signature_ok(name, a.version, sha256_file(a.file), sig, keys):
-        print(f"OK: {name} is version {a.version}, signed by StellarHub's author.")
+        print(f"OK: {name} is version {a.version}, signed by ShaulaCleaner's author.")
         return 0
     print(f"NOT VALID: {name} does not match its signature for version {a.version} (or the signer is unknown). Do not run it.")
     return 1
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description="StellarHub release signing")
+    ap = argparse.ArgumentParser(description="ShaulaCleaner release signing")
     sub = ap.add_subparsers(dest="cmd", required=True)
     k = sub.add_parser("keygen", help="create the release key (once)")
     k.add_argument("--export", nargs="?", const="", default=None, metavar="FILE",

@@ -4,8 +4,8 @@ import shutil
 import tempfile
 import unittest
 
-from stellarhub.engine.removal import scanner
-from stellarhub.engine.removal.scanner import Identity, strip_version
+from shaulacleaner.engine.removal import scanner
+from shaulacleaner.engine.removal.scanner import Identity, strip_version
 
 
 class Names(unittest.TestCase):

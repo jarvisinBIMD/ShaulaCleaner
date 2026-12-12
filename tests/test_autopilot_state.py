@@ -1,5 +1,5 @@
 """Autopilot's state file (last run, retry tomorrow) is shared by the scheduler's check and the runs: neither may erase
-what the other saved. Routines started from an elevated StellarHub stay within the user's own reach. Everything lives
+what the other saved. Routines started from an elevated ShaulaCleaner stay within the user's own reach. Everything lives
 in a temp folder; nothing runs for real."""
 import json
 import os
@@ -11,7 +11,7 @@ import types
 import unittest
 from unittest import mock
 
-from stellarhub.engine import autopilot
+from shaulacleaner.engine import autopilot
 
 
 class TickKeepsWhatARunSaved(unittest.TestCase):
@@ -76,7 +76,7 @@ class OneOddRoutine(unittest.TestCase):
 
 
 class ElevatedRoutines(unittest.TestCase):
-    """Routines live in a file any program running as the user can edit: from an elevated StellarHub they must not
+    """Routines live in a file any program running as the user can edit: from an elevated ShaulaCleaner they must not
     reach beyond the user's own programs, nor run "as you" with administrator rights."""
 
     class Job:

@@ -11,7 +11,7 @@ import types
 import unittest
 from unittest import mock
 
-from stellarhub.engine import autopilot, ntfs, storage
+from shaulacleaner.engine import autopilot, ntfs, storage
 from tests import windows_only
 
 
@@ -437,7 +437,7 @@ class OldDownloads(unittest.TestCase):
         kf = {"Profile": self.base, "Documents": os.path.join(self.base, "Documents"),
               "Desktop": os.path.join(self.base, "Desktop"), "Downloads": self.dl,
               "OneDrive": os.path.join(self.base, "OneDrive")}
-        p = mock.patch("stellarhub.engine.removal.paths.known_folders", return_value=kf)
+        p = mock.patch("shaulacleaner.engine.removal.paths.known_folders", return_value=kf)
         p.start()
         self.addCleanup(p.stop)
 

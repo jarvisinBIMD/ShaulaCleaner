@@ -6,7 +6,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import adl, sensors, system, telemetry
+from shaulacleaner.engine import adl, sensors, system, telemetry
 
 RX = "AMD Radeon RX 7800 XT"
 IGPU = "AMD Radeon(TM) Graphics"
@@ -182,8 +182,8 @@ class CpuTemperatureFromTheApu(unittest.TestCase):
     def test_a_ryzen_with_its_graphics_driver_gets_a_temperature(self):
         a, _ = session()
         sensors._amd["adl"] = a
-        with mock.patch.object(sensors, "HWINFO_NAME", "Local\\StellarHubNoSuchBlock"), \
-                mock.patch.object(sensors, "CORETEMP_NAMES", ("Local\\StellarHubNoSuchBlock2",)), \
+        with mock.patch.object(sensors, "HWINFO_NAME", "Local\\ShaulaCleanerNoSuchBlock"), \
+                mock.patch.object(sensors, "CORETEMP_NAMES", ("Local\\ShaulaCleanerNoSuchBlock2",)), \
                 mock.patch.object(sensors, "wmi_monitor", return_value=None), \
                 mock.patch.object(telemetry, "_adapters", return_value=[("k1", RX), ("k2", IGPU)]), \
                 mock.patch.object(telemetry, "_display_power_states", return_value={RX: 1, IGPU: 1}):
@@ -193,8 +193,8 @@ class CpuTemperatureFromTheApu(unittest.TestCase):
         a, lib = session()
         sensors._amd["adl"] = a
         for states, want in (({RX: 4, IGPU: 1}, (None, None)), ({RX: 1, IGPU: 1}, (68, "AMD Software"))):
-            with mock.patch.object(sensors, "HWINFO_NAME", "Local\\StellarHubNoSuchBlock"), \
-                    mock.patch.object(sensors, "CORETEMP_NAMES", ("Local\\StellarHubNoSuchBlock2",)), \
+            with mock.patch.object(sensors, "HWINFO_NAME", "Local\\ShaulaCleanerNoSuchBlock"), \
+                    mock.patch.object(sensors, "CORETEMP_NAMES", ("Local\\ShaulaCleanerNoSuchBlock2",)), \
                     mock.patch.object(sensors, "wmi_monitor", return_value=None), \
                     mock.patch.object(telemetry, "_adapters", return_value=[("k1", RX), ("k2", IGPU)]), \
                     mock.patch.object(telemetry, "_display_power_states", return_value=states):
@@ -203,8 +203,8 @@ class CpuTemperatureFromTheApu(unittest.TestCase):
                 self.assertIsNone(a.ctx)  # never created: listing the adapters could wake the card
 
     def test_without_amd_graphics_nothing_is_loaded(self):
-        with mock.patch.object(sensors, "HWINFO_NAME", "Local\\StellarHubNoSuchBlock"), \
-                mock.patch.object(sensors, "CORETEMP_NAMES", ("Local\\StellarHubNoSuchBlock2",)), \
+        with mock.patch.object(sensors, "HWINFO_NAME", "Local\\ShaulaCleanerNoSuchBlock"), \
+                mock.patch.object(sensors, "CORETEMP_NAMES", ("Local\\ShaulaCleanerNoSuchBlock2",)), \
                 mock.patch.object(sensors, "wmi_monitor", return_value=None), \
                 mock.patch.object(telemetry, "_adapters", return_value=[("k1", "NVIDIA GeForce RTX 5070 Laptop GPU"), ("k2", "Intel(R) UHD Graphics")]), \
                 mock.patch.object(adl, "_load", side_effect=AssertionError("ADL must not be loaded")):

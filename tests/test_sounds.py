@@ -9,13 +9,13 @@ import tempfile
 import unittest
 from unittest import mock
 
-os.environ["STELLARHUB_NO_DIALOGS"] = "1"
-os.environ["STELLARHUB_NO_SPLASH"] = "1"
+os.environ["SHAULACLEANER_NO_DIALOGS"] = "1"
+os.environ["SHAULACLEANER_NO_SPLASH"] = "1"
 
-from stellarhub import config, settings, startup  # noqa: E402
+from shaulacleaner import config, settings, startup  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 SOUNDS = os.path.join(UI, "sounds")
 
 
@@ -248,9 +248,9 @@ class SoundFiles(unittest.TestCase):
         self.assertNotIn("A soft sound when long tasks finish.", read("js", "shell.js"))
 
     def test_the_build_ships_the_sounds_and_the_cache_notices_them(self):
-        with open(os.path.join(ROOT, "packaging", "StellarHub.spec"), encoding="utf-8") as fh:
+        with open(os.path.join(ROOT, "packaging", "ShaulaCleaner.spec"), encoding="utf-8") as fh:
             spec = fh.read()
-        self.assertIn('(os.path.join(ROOT, "stellarhub", "ui"), os.path.join("stellarhub", "ui"))', spec)
+        self.assertIn('(os.path.join(ROOT, "shaulacleaner", "ui"), os.path.join("shaulacleaner", "ui"))', spec)
         ui = tempfile.mkdtemp()
         web = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, ui, True)
@@ -261,7 +261,7 @@ class SoundFiles(unittest.TestCase):
             fh.write(b"OggS one")
         stamp = os.path.join(web, "ui.version")
         with mock.patch.object(config, "UI_DIR", ui), mock.patch.object(config, "WEB_DIR", web), \
-                mock.patch.object(config, "FROZEN", False), mock.patch("stellarhub.i18n.build_bundles"):
+                mock.patch.object(config, "FROZEN", False), mock.patch("shaulacleaner.i18n.build_bundles"):
             startup.refresh_ui_cache()
             with open(stamp, encoding="utf-8") as fh:
                 first = fh.read()
@@ -307,7 +307,7 @@ class BrowserArgs(unittest.TestCase):
             self.assertIn(self.AUTOPLAY, os.environ[startup.BROWSER_ARGS_ENV])
 
     def test_app_sets_them_before_webview_start(self):
-        with open(os.path.join(ROOT, "stellarhub", "app.py"), encoding="utf-8") as fh:
+        with open(os.path.join(ROOT, "shaulacleaner", "app.py"), encoding="utf-8") as fh:
             src = fh.read()
         self.assertLess(src.index("startup.set_browser_args()"), src.index("webview.start("))
 
@@ -633,7 +633,7 @@ class Wiring(unittest.TestCase):
         out = self.run_js(r"""
           const pal = { id: 'palIn', value: 'ab' }, other = { id: 'daQ', value: 'x' };
           const key = (k, x = {}) => fire('keydown', { key: k, target: pal, keyCode: 65, ...x });
-          for (const k of 'stellarhub') { key(k); await tick(36); }
+          for (const k of 'shaulacle0') { key(k); await tick(36); }
           const typed = played.filter(e => e === 'key_type').length;
           played.length = 0;
           key('Shift', { shiftKey: true }); await tick(36); key('Control', { ctrlKey: true }); await tick(36);
@@ -841,7 +841,7 @@ class Wiring(unittest.TestCase):
           LOADERS = []; await tick(300);
           SH.state.settings.soundTasks = false; LOADERS = [loader()]; await tick(900); r.tasksOff = SH.sound.looping;
           SH.state.settings.soundTasks = true; LOADERS = []; await tick(300);
-          /* a profile with Calm StellarHub: the sonar stops and does not start again until it ends */
+          /* a profile with Calm ShaulaCleaner: the sonar stops and does not start again until it ends */
           LOADERS = [loader()]; await tick(900); r.calmBefore = SH.sound.looping;
           SH.emit('profile', { active: 'gaming', calm: true }); await tick(30); r.calmStops = SH.sound.looping;
           await tick(900); r.calmStays = SH.sound.looping;

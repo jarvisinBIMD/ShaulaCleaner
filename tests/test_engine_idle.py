@@ -10,8 +10,8 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub import winmgr
-from stellarhub.engine import autopilot, telemetry
+from shaulacleaner import winmgr
+from shaulacleaner.engine import autopilot, telemetry
 
 
 class AutopilotWorkerSleeps(unittest.TestCase):
@@ -101,8 +101,8 @@ class FreezeDetectorRests(unittest.TestCase):
         self.assertEqual(winmgr._watch_pause(2.0, lambda: True, 10.0), 10.0)
         self.assertEqual(winmgr._watch_pause(2.0, lambda: 1 / 0, 10.0), 2.0)  # never stops watching
 
-    def test_on_screen_is_any_window_of_stellarhub(self):
-        from stellarhub.api import Api
+    def test_on_screen_is_any_window_of_shaulacleaner(self):
+        from shaulacleaner.api import Api
         a = Api()
         self.assertTrue(a._on_screen())
         a._visible = False
@@ -172,7 +172,7 @@ class SamplerSleepsWhileHidden(unittest.TestCase):
             time.sleep(0.02)
         self.assertTrue(s.sample.called, "set_active(True) did not wake the sampler")
         s.set_active(False)
-        with mock.patch.dict("sys.modules", {"stellarhub.engine.sensors": mock.Mock()}):
+        with mock.patch.dict("sys.modules", {"shaulacleaner.engine.sensors": mock.Mock()}):
             s.stop()
         for t in loops:
             t.join(3)
@@ -183,7 +183,7 @@ class RememberedHashesAreLetGo(unittest.TestCase):
     HASHES_KEEP after the last search they are let go instead of staying for as long as the app runs."""
 
     def setUp(self):
-        from stellarhub.engine import storage
+        from shaulacleaner.engine import storage
         self.st = storage
         storage._HASHES.clear()
         self.addCleanup(storage._HASHES.clear)

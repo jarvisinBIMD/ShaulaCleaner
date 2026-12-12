@@ -17,10 +17,10 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub import platform
-from stellarhub.engine import storage
-from stellarhub.platform.linux import fs as linux_fs
-from stellarhub.platform.posix import fs as posix_fs
+from shaulacleaner import platform
+from shaulacleaner.engine import storage
+from shaulacleaner.platform.linux import fs as linux_fs
+from shaulacleaner.platform.posix import fs as posix_fs
 
 
 class _Job:
@@ -207,7 +207,7 @@ class OnThisSystem(unittest.TestCase):
         self.assertEqual((s.files, s.bytes, s.root.size), (n, b, b))
 
     def test_engine_calls(self):
-        from stellarhub.engine import benchmark, monitor, pcfit, system, telemetry
+        from shaulacleaner.engine import benchmark, monitor, pcfit, system, telemetry
         info = system.pc_info_fresh()
         self.assertTrue(info["components"])
         self.assertIsInstance(system.displays(), list)
@@ -252,7 +252,7 @@ class NoDeleteForGoodOffered(unittest.TestCase):
 
     def test_the_interface_does_not_offer_it(self):
         here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        with open(os.path.join(here, "stellarhub", "ui", "js", "modules", "storage.js"), encoding="utf-8") as fh:
+        with open(os.path.join(here, "shaulacleaner", "ui", "js", "modules", "storage.js"), encoding="utf-8") as fh:
             src = fh.read()
         self.assertEqual(src.count("r.noBin && !r.noPermanent"), 2)   # Largest files' question, Duplicates' toast
         self.assertNotIn("if (r && r.noBin) {", src)

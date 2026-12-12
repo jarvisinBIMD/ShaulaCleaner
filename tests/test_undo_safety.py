@@ -10,13 +10,13 @@ import unittest
 import winreg
 from unittest import mock
 
-from stellarhub.engine import backups as B
-from stellarhub.engine import debloat as D
-from stellarhub.engine import monitor as M
-from stellarhub.engine import optimizer as O
-from stellarhub.engine import privacy as P
-from stellarhub.engine.removal import registry
-from stellarhub.engine.removal.registry import RegRef, V32, V64
+from shaulacleaner.engine import backups as B
+from shaulacleaner.engine import debloat as D
+from shaulacleaner.engine import monitor as M
+from shaulacleaner.engine import optimizer as O
+from shaulacleaner.engine import privacy as P
+from shaulacleaner.engine.removal import registry
+from shaulacleaner.engine.removal.registry import RegRef, V32, V64
 
 
 class Job:
@@ -85,7 +85,7 @@ class WindowsOwnedEntries(unittest.TestCase):
     def test_scan_never_offers_the_touch_keyboard_or_a_protected_key(self):
         base = r"SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths"
         apps = {"TabTip.exe": r"C:\Program Files\Common Files\microsoft shared\ink\TabTip.exe",
-                "locked.exe": r"C:\StellarHubTestNowhere\locked.exe", "gone.exe": r"C:\StellarHubTestNowhere\gone.exe"}
+                "locked.exe": r"C:\ShaulaCleanerTestNowhere\locked.exe", "gone.exe": r"C:\ShaulaCleanerTestNowhere\gone.exe"}
 
         def subkeys(root, path, view=0):
             return list(apps) if path == base and view == V32 else []
@@ -130,7 +130,7 @@ class FalsePositives(unittest.TestCase):
         self.assertFalse(O._definitely_missing(r"\\server\share\x.exe"))
         self.assertFalse(O._definitely_missing(r"relative\x.exe"))
         with mock.patch.object(O, "_drive_ready", return_value=True):
-            self.assertTrue(O._definitely_missing(r"C:\StellarHubTestNowhere\x.exe"))
+            self.assertTrue(O._definitely_missing(r"C:\ShaulaCleanerTestNowhere\x.exe"))
 
     def test_access_denied_is_not_missing(self):
         with mock.patch.object(O, "_drive_ready", return_value=True), mock.patch("os.stat", side_effect=PermissionError):

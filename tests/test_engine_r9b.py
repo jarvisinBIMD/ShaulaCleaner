@@ -3,7 +3,7 @@ is a stand-in."""
 import unittest
 from unittest import mock
 
-from stellarhub.engine import drivers
+from shaulacleaner.engine import drivers
 from tests import windows_only
 
 
@@ -76,17 +76,17 @@ class DriverInventoryTests(unittest.TestCase):
 @windows_only   # AMD's display driver library (engine/adl.py): Windows only
 class AdlTests(unittest.TestCase):
     def test_overdrive_temperatures_in_millidegrees_or_degrees(self):
-        from stellarhub.engine import adl
+        from shaulacleaner.engine import adl
         self.assertEqual([adl._milli_c(v) for v in (66000, 66, 54000000, 54000, -1, 0, None)], [66, 66, None, 54, None, None, None])
 
     def test_an_apu_without_an_edge_sensor_reports_its_graphics_core(self):
-        from stellarhub.engine import adl
+        from shaulacleaner.engine import adl
         self.assertEqual(adl.pick({adl.PMLOG["gfxTemp"]: 52, adl.PMLOG["cpuTemp"]: 70}, 8)["temp"], 52)
         self.assertEqual(adl.pick({adl.PMLOG["temp"]: 61, adl.PMLOG["gfxTemp"]: 52}, 8)["temp"], 61)
 
     def test_a_failure_after_the_context_is_made_does_not_leave_it_open(self):
         from tests.test_amd_sensors import FakeAdl
-        from stellarhub.engine import adl
+        from shaulacleaner.engine import adl
         lib = FakeAdl([(0, "AMD Radeon RX 7800 XT", 3, 0x1002, 1)])
         lib.ADL2_Adapter_NumberOfAdapters_Get = mock.Mock(side_effect=OSError("access violation"))
         a = adl.Adl(lib=lib)
@@ -96,7 +96,7 @@ class AdlTests(unittest.TestCase):
         self.assertEqual(lib.destroyed, 1)
 
     def test_the_library_is_loaded_from_system32_only(self):
-        from stellarhub.engine import adl
+        from shaulacleaner.engine import adl
         with mock.patch.object(adl.ctypes, "CDLL", side_effect=OSError("missing")) as cdll:
             with self.assertRaises(OSError):
                 adl._load()
@@ -113,12 +113,12 @@ class NvmeAnswerTests(unittest.TestCase):
         return head + data
 
     def test_reads_where_the_descriptor_says(self):
-        from stellarhub.engine import monitor
+        from shaulacleaner.engine import monitor
         log = bytes(range(256)) * 2
         self.assertEqual(monitor._nvme_payload(self.answer(log), 512), log)
 
     def test_a_short_or_odd_answer_is_not_read_as_zeros(self):
-        from stellarhub.engine import monitor
+        from shaulacleaner.engine import monitor
         log = bytes(512)
         self.assertIsNone(monitor._nvme_payload(self.answer(log, version=0), 512))     # not a descriptor
         self.assertIsNone(monitor._nvme_payload(self.answer(log, off=8), 512))         # data offset inside the header
@@ -145,7 +145,7 @@ class MonitorHealthTests(unittest.TestCase):
             _Dev("ROOT\\E\\5", None, cls="System", desc="??")]   # its status could not be read: not counted as OK
 
     def test_devices_as_the_script_gave_them(self):
-        from stellarhub.engine import monitor
+        from shaulacleaner.engine import monitor
         with mock.patch.object(drivers, "present_devices", lambda: iter(self.DEVS)):
             errs, classes = monitor._health_devices()
         self.assertEqual(errs, [{"name": "Unknown USB Device (Device Descriptor Request Failed)", "code": 43, "cls": "USB", "id": "USB\\B\\2"},
@@ -154,14 +154,14 @@ class MonitorHealthTests(unittest.TestCase):
                          [("", 1, 1), ("Display", 1, 0), ("System", 1, 1), ("USB", 2, 1)])
 
     def test_only_the_events_are_asked_to_powershell(self):
-        from stellarhub.engine import monitor
+        from shaulacleaner.engine import monitor
         ev = [{"src": "disk", "id": 7, "level": 2, "t": "2026-11-28T10:00:00+01:00", "msg": "bad block"}] * 2
         scripts = []
 
         def fake_ps(script, timeout=90, as_list=False):
             scripts.append(script)
             return ev
-        from stellarhub.engine import wevt
+        from shaulacleaner.engine import wevt
         with mock.patch.object(drivers, "present_devices", lambda: iter(self.DEVS)), \
                 mock.patch.object(wevt, "events", side_effect=OSError("event log can't be read")), \
                 mock.patch.object(monitor, "ps_json", fake_ps):
@@ -172,7 +172,7 @@ class MonitorHealthTests(unittest.TestCase):
         self.assertIsInstance(r["fastStartup"], bool)
 
     def test_no_powershell_when_the_event_log_can_be_read(self):
-        from stellarhub.engine import monitor, wevt
+        from shaulacleaner.engine import monitor, wevt
         rows = [{"src": "disk", "id": 7, "level": 2, "filetime": 134406399900747788, "msg": "bad block\r\nmore"}] * 2
         with mock.patch.object(drivers, "present_devices", lambda: iter(self.DEVS)), \
                 mock.patch.object(wevt, "events", return_value=rows), \
@@ -181,7 +181,7 @@ class MonitorHealthTests(unittest.TestCase):
         self.assertEqual([(e["id"], e["count"], e["msg"]) for e in r["events"]], [(7, 2, "bad block")])
 
     def test_the_whole_script_when_setupapi_fails(self):
-        from stellarhub.engine import monitor
+        from shaulacleaner.engine import monitor
         whole = {"errors": [], "classes": [{"cls": "USB", "n": 3, "bad": 0}], "events": [], "boot": None, "fastStartup": False}
 
         def boom():
@@ -193,7 +193,7 @@ class MonitorHealthTests(unittest.TestCase):
 
 class ConsoleDecodeTests(unittest.TestCase):
     def test_utf16_lines_read_one_by_one_stay_aligned(self):
-        from stellarhub.engine import ps
+        from shaulacleaner.engine import ps
         text = "\r\r\nDebe ser administrador con una sesión\r\r\nutilidad sfc.\r\r\nПроверка 100%\r\n"
         raw = text.encode("utf-16-le")
         lines, start = [], 0
@@ -218,7 +218,7 @@ class DiskBenchInFlightTests(unittest.TestCase):
         import os
         import shutil
         import tempfile
-        from stellarhub.engine import benchmark as B
+        from shaulacleaner.engine import benchmark as B
         d = tempfile.mkdtemp(prefix="shb_r9b_")
         self.addCleanup(shutil.rmtree, d, True)
         real = B.k32.GetQueuedCompletionStatusEx
@@ -253,7 +253,7 @@ class DiskBenchInFlightTests(unittest.TestCase):
 class HwinfoHeaderTests(unittest.TestCase):
     def test_a_header_that_points_gigabytes_away_is_not_read(self):
         import struct
-        from stellarhub.engine import sensors
+        from shaulacleaner.engine import sensors
         head = b"SiWH" + struct.pack("<IIq", 2, 0, 0) + struct.pack("<IIIIII", 44, 0, 0, 0xF0000000, 316, 3)
         asked = []
 
@@ -288,7 +288,7 @@ class BusyWaitFlagTests(unittest.TestCase):
             pass
 
     def test_program_updater(self):
-        from stellarhub.engine import updater as u
+        from shaulacleaner.engine import updater as u
         job, at_run = self.Job(), []
         codes = iter([0x8A150102, 0x8A150102, 0])
 
@@ -306,7 +306,7 @@ class BusyWaitFlagTests(unittest.TestCase):
         self.assertFalse(r["items"][0]["wait"])
 
     def test_program_updater_out_of_tries_ends_not_waiting(self):
-        from stellarhub.engine import updater as u
+        from shaulacleaner.engine import updater as u
         job = self.Job()
         with mock.patch.object(u, "_exe", return_value="winget.exe"), \
                 mock.patch.object(u, "_stream", return_value=(0x8A150102, "")), mock.patch.object(u, "_BUSY_WAIT", 0):
@@ -315,7 +315,7 @@ class BusyWaitFlagTests(unittest.TestCase):
         self.assertFalse(r["items"][0].get("wait"))
 
     def test_app_hangar(self):
-        from stellarhub.engine import hangar as h, updater as u
+        from shaulacleaner.engine import hangar as h, updater as u
         job, at_run = self.Job(), []
         codes = iter([0x8A150102, 0])
 
@@ -341,7 +341,7 @@ class AutopilotRestartTests(unittest.TestCase):
 
     def setUp(self):
         import threading
-        from stellarhub.engine import autopilot as A
+        from shaulacleaner.engine import autopilot as A
         self.A = A
         self.saved = (A._thread, A._worker_thread, A._stop, list(A._queue))
         self.ticks, self.runs, self.release = [], [], threading.Event()
@@ -434,7 +434,7 @@ class AutopilotQuarantineStepTests(unittest.TestCase):
             pass
 
     def step(self, sessions, waiting):
-        from stellarhub.engine import autopilot as A
+        from shaulacleaner.engine import autopilot as A
         old = "2020-01-01T00:00:00"
         deleted = []
 
@@ -468,7 +468,7 @@ class AutopilotQuarantineStepTests(unittest.TestCase):
 
 class DgpuPowerStateTests(unittest.TestCase):
     def test_the_state_of_a_card_named_differently_by_device_manager(self):
-        from stellarhub.engine import telemetry as t
+        from shaulacleaner.engine import telemetry as t
         states = {"Intel(R) UHD Graphics": 1, "NVIDIA GeForce RTX 5070 Laptop GPU": 4}
         self.assertEqual(t._power_state_of("NVIDIA GeForce RTX 5070 Laptop GPU", states), 4)
         self.assertEqual(t._power_state_of("NVIDIA GeForce RTX 5070 Laptop", states), 4)     # another spelling: same maker
@@ -494,7 +494,7 @@ RU_LOG = "\r\n".join([
 
 class RussianMsiLogTests(unittest.TestCase):
     def test_a_russian_log_names_the_step_the_process_and_the_errors(self):
-        from stellarhub.engine import wingetfail as w
+        from shaulacleaner.engine import wingetfail as w
         r = w.parse_msi_log(RU_LOG)
         self.assertEqual(r["held"], [{"name": "FoxitPDFEditor", "pid": 5400}])
         self.assertEqual(r["action"], "InstallPDFPrinterWin8")
@@ -503,21 +503,21 @@ class RussianMsiLogTests(unittest.TestCase):
         self.assertTrue(r["failed"])
 
     def test_the_held_word_before_the_number_may_be_long(self):
-        from stellarhub.engine import wingetfail as w
+        from shaulacleaner.engine import wingetfail as w
         for word in ("Id", "id.", "Kennung", "Идентификатор", "Ид."):
             line = f"Info 1603. The file C:\\A\\b.exe is being held in use by the following process: Name: Bee, {word}: 77, Window Title: 'x'."
             self.assertEqual(w.parse_msi_log(line)["held"], [{"name": "Bee", "pid": 77}], word)
 
     @windows_only   # Windows' ANSI code page
     def test_an_ansi_log_is_read_with_windows_code_page(self):
-        from stellarhub.engine import wingetfail as w
+        from shaulacleaner.engine import wingetfail as w
         raw = RU_LOG.encode("cp1251")
         with mock.patch.object(w, "_ansi", return_value="cp1251"):
             self.assertEqual(w.decode(raw), RU_LOG)
         self.assertEqual(w.decode("Café".encode("cp1252")), "Café".encode("cp1252").decode(w._ansi(), "replace"))
 
     def test_utf8_cut_in_the_middle_of_a_character(self):
-        from stellarhub.engine import wingetfail as w
+        from shaulacleaner.engine import wingetfail as w
         raw = ("Продукт: Ёлка -- Ошибка установки.\r\n" * 3).encode("utf-8")
         tail = w.decode(raw[1:], cut=True)                        # a tail that starts inside "П"
         self.assertTrue(tail.startswith("родукт: Ёлка"), tail[:20])
@@ -529,7 +529,7 @@ class RussianMsiLogTests(unittest.TestCase):
         import os
         import shutil
         import tempfile
-        from stellarhub.engine import wingetfail as w
+        from shaulacleaner.engine import wingetfail as w
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d, True)
         p = os.path.join(d, "big.log")

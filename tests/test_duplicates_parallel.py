@@ -10,7 +10,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import storage
+from shaulacleaner.engine import storage
 from tests import windows_only
 
 # macOS keeps the temp folder under /var (/private/var), a system tree the duplicate search leaves out there

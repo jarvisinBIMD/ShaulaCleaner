@@ -6,14 +6,14 @@ import sys
 import unittest
 from unittest import mock
 
-from stellarhub import elevation, splash, startup
-from stellarhub.engine import selfupdate
+from shaulacleaner import elevation, splash, startup
+from shaulacleaner.engine import selfupdate
 
 
 class Title(unittest.TestCase):
     def test_round_trip(self):
         t = splash.handoff_title(1795360225.5022, 0.1748, (600, -20), 1.25, "Opening as administrator…")
-        self.assertTrue(t.startswith("StellarHub"))  # still a StellarHub window for anything that looks by title
+        self.assertTrue(t.startswith("ShaulaCleaner"))  # still a ShaulaCleaner window for anything that looks by title
         info = splash.parse_handoff(t)
         self.assertAlmostEqual(info["e"], 1795360225.5022, places=3)
         self.assertAlmostEqual(info["l"], 0.1748, places=3)
@@ -33,9 +33,9 @@ class Title(unittest.TestCase):
         self.assertEqual(info["status"], "a | b")
 
     def test_anything_else_is_not_a_handoff(self):
-        for t in ("StellarHub", "", None, "StellarHub handoff v1 e=x l=1 x=0 y=0 s=1|",
-                  "StellarHub handoff v1 l=1 x=0 y=0 s=1|", "StellarHub handoff v1 e=1e9 l=1 x=0 y=0 s=99|",
-                  "StellarHub handoff v2 e=1e9 l=1 x=0 y=0 s=1|"):
+        for t in ("ShaulaCleaner", "", None, "ShaulaCleaner handoff v1 e=x l=1 x=0 y=0 s=1|",
+                  "ShaulaCleaner handoff v1 l=1 x=0 y=0 s=1|", "ShaulaCleaner handoff v1 e=1e9 l=1 x=0 y=0 s=99|",
+                  "ShaulaCleaner handoff v2 e=1e9 l=1 x=0 y=0 s=1|"):
             self.assertIsNone(splash.parse_handoff(t), t)
 
 
@@ -44,27 +44,27 @@ class OneCardAtATime(unittest.TestCase):
         return mock.patch.object(splash, "_cards", return_value=[(100 + i, t, v) for i, (t, v) in enumerate(titles)])
 
     def test_a_starting_copy_is_not_a_handing_one(self):
-        with self.cards(("StellarHub", True)):
+        with self.cards(("ShaulaCleaner", True)):
             self.assertTrue(splash.other_starting())
             self.assertTrue(splash.other_showing())
         with self.cards((splash.handoff_title(1e9, None, (0, 0), 1.0, ""), True)):
             self.assertFalse(splash.other_starting())
             self.assertTrue(splash.other_showing())
-        with self.cards(("StellarHub", False)):  # hidden (handed over): not on screen
+        with self.cards(("ShaulaCleaner", False)):  # hidden (handed over): not on screen
             self.assertFalse(splash.other_starting())
             self.assertFalse(splash.other_showing())
 
     def test_only_a_visible_handing_card_of_another_process_is_taken_over(self):
         title = splash.handoff_title(1e9, None, (0, 0), 1.0, "")
-        with self.cards(("StellarHub", True), (title, False)):
+        with self.cards(("ShaulaCleaner", True), (title, False)):
             self.assertIsNone(splash._handing_card())
-        with self.cards(("StellarHub", True), (title, True)), \
+        with self.cards(("ShaulaCleaner", True), (title, True)), \
                 mock.patch.object(splash.u32, "GetWindowThreadProcessId", side_effect=lambda h, p: setattr(p._obj, "value", 1)):
             h, info = splash._handing_card()
             self.assertEqual(h, 101)
 
     def test_a_second_copy_waits_without_its_own_start_screen(self):
-        launch = startup.Launch(["StellarHub.exe"])
+        launch = startup.Launch(["ShaulaCleaner.exe"])
         launch.splash = True
         with mock.patch.object(splash, "other_starting", return_value=True), \
                 mock.patch.object(splash, "show") as show:
@@ -81,7 +81,7 @@ class OneCardAtATime(unittest.TestCase):
         show.assert_called_once()
 
     def test_a_copy_alone_shows_its_start_screen_at_once(self):
-        launch = startup.Launch(["StellarHub.exe"])
+        launch = startup.Launch(["ShaulaCleaner.exe"])
         launch.splash = True
         with mock.patch.object(splash, "other_starting", return_value=False), \
                 mock.patch.object(splash, "show") as show, mock.patch.object(splash, "status"):
@@ -122,7 +122,7 @@ class Relaunches(unittest.TestCase):
                 mock.patch.object(elevation, "_copy_started_since", return_value=True), \
                 mock.patch.object(elevation, "elevated_copy_started",
                                   side_effect=lambda seconds=8: (waits.append(seconds), seconds > 8)[1]), \
-                mock.patch("stellarhub.schtask.end") as end, \
+                mock.patch("shaulacleaner.schtask.end") as end, \
                 mock.patch.object(elevation.ctypes.windll.shell32, "ShellExecuteW") as uac:
             self.assertTrue(elevation.elevate_on_start())
         self.assertEqual(waits, [8, 52])
@@ -146,14 +146,14 @@ class Relaunches(unittest.TestCase):
         self.assertEqual(sp.handed.call_count, 3)
 
     def test_administrator_from_the_window_hands_over_before_asking_windows(self):
-        from stellarhub.api import Api
+        from shaulacleaner.api import Api
         api = Api()
         order = []
         with mock.patch.object(splash, "show"), mock.patch.object(splash, "status"), \
                 mock.patch.object(splash, "hand_over", side_effect=lambda on=True: order.append(("hand_over", on))), \
                 mock.patch.object(splash, "close", side_effect=lambda: order.append(("close",))), \
                 mock.patch.object(elevation, "relaunch_elevated", side_effect=lambda *a: (order.append(("uac",)), False)[1]), \
-                mock.patch("stellarhub.api.main_window.config.is_admin", return_value=False):
+                mock.patch("shaulacleaner.api.main_window.config.is_admin", return_value=False):
             self.assertFalse(api.relaunch_admin())
         self.assertEqual(order, [("hand_over", True), ("uac",), ("hand_over", False), ("close",)])
 
@@ -244,7 +244,7 @@ class CardCache(unittest.TestCase):
 
     def test_a_card_whose_logo_failed_is_not_kept(self):
         import os
-        with mock.patch("stellarhub.tray.make_icon_image", side_effect=RuntimeError("no")), mock.patch("builtins.print"):
+        with mock.patch("shaulacleaner.tray.make_icon_image", side_effect=RuntimeError("no")), mock.patch("builtins.print"):
             card = splash._Card(self.SCALE)
             card._ring_maps()
         self.assertFalse(os.path.exists(self.file))

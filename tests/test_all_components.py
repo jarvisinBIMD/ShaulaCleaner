@@ -3,7 +3,7 @@ drives showed one of each). The engine's answers are mocked: nothing touches the
 import unittest
 from unittest import mock
 
-from stellarhub.engine import system as S
+from shaulacleaner.engine import system as S
 from tests import windows_only
 
 

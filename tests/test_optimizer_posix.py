@@ -19,10 +19,10 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import optimizer_posix as E
-from stellarhub.platform.linux import startitems as LS
-from stellarhub.platform.macos import startitems as MS
-from stellarhub.platform.posix import clean as P
+from shaulacleaner.engine import optimizer_posix as E
+from shaulacleaner.platform.linux import startitems as LS
+from shaulacleaner.platform.macos import startitems as MS
+from shaulacleaner.platform.posix import clean as P
 
 OLD = time.time() - 40 * 86400
 
@@ -285,7 +285,7 @@ class Engine(Tree):
     def test_exports_and_jobs_exist(self):
         for n in E.EXPORTS | E.JOBS:
             self.assertTrue(callable(getattr(E, n)), n)
-        from stellarhub import engine
+        from shaulacleaner import engine
         self.assertEqual(engine.POSIX_ENGINE["optimizer"], "optimizer_posix")
 
 

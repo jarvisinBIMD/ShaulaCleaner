@@ -6,7 +6,7 @@ import os
 import re
 import unittest
 
-UI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stellarhub", "ui", "js")
+UI = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "shaulacleaner", "ui", "js")
 
 
 def read(name):

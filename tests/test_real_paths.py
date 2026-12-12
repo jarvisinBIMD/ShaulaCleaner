@@ -14,8 +14,8 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import storage
-from stellarhub.engine.removal import paths, safety
+from shaulacleaner.engine import storage
+from shaulacleaner.engine.removal import paths, safety
 
 
 def junction(target, link):

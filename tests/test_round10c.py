@@ -249,7 +249,7 @@ class QuarantineStepTests(unittest.TestCase):
             pass
 
     def step(self, sessions, locked):
-        from stellarhub.engine import autopilot as A
+        from shaulacleaner.engine import autopilot as A
         deleted = []
 
         def call(mod, fn, *args):
@@ -297,7 +297,7 @@ class TemperatureTriggerTests(unittest.TestCase):
             return [("\\_TZ.TZ00", k) for k in self.k]
 
     def read(self, zones, monitor=(None, None)):
-        from stellarhub.engine import autopilot as A, sensors, telemetry
+        from shaulacleaner.engine import autopilot as A, sensors, telemetry
         with mock.patch.dict(A._tz, {"tried": False, "pdh": None}), \
                 mock.patch.object(telemetry, "_Pdh", lambda paths: self.Q(zones)), \
                 mock.patch.object(sensors, "cpu_temp", lambda *a, **k: monitor), \

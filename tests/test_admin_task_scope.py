@@ -1,7 +1,7 @@
-"""Always open as administrator: only an all-users install keeps the scheduled task that opens StellarHub elevated
+"""Always open as administrator: only an all-users install keeps the scheduled task that opens ShaulaCleaner elevated
 without the Windows prompt. A per-user install (%LOCALAPPDATA%\\Programs), a portable or a source copy lives in a folder
 the user's own programs can write to, so a task would run whatever exe is there elevated: those ask Windows at each
-start, and an elevated StellarHub removes a task an earlier version left for them. Nothing here creates, runs or deletes
+start, and an elevated ShaulaCleaner removes a task an earlier version left for them. Nothing here creates, runs or deletes
 a real task: schtasks and the registry are replaced by mocks."""
 import os
 import re
@@ -9,8 +9,8 @@ import subprocess
 import unittest
 from unittest import mock
 
-from stellarhub import config, elevation
-from stellarhub.api import Api
+from shaulacleaner import config, elevation
+from shaulacleaner.api import Api
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PF = r"C:\Program Files"
@@ -34,44 +34,44 @@ class Scope(unittest.TestCase):
             self.addCleanup(p.stop)
 
     def test_program_files_uses_the_task(self):
-        self.frozen(PF + r"\StellarHub\StellarHub.exe")
+        self.frozen(PF + r"\ShaulaCleaner\ShaulaCleaner.exe")
         self.assertTrue(elevation.uses_admin_task())
 
     def test_a_per_user_install_does_not(self):
-        self.frozen(LOCAL + r"\StellarHub\StellarHub.exe")
+        self.frozen(LOCAL + r"\ShaulaCleaner\ShaulaCleaner.exe")
         self.assertFalse(elevation.uses_admin_task())
 
     def test_a_custom_folder_registered_for_all_users_does(self):
-        self.frozen(r"D:\Apps\StellarHub\StellarHub.exe", registered=r"D:\Apps\StellarHub")
+        self.frozen(r"D:\Apps\ShaulaCleaner\ShaulaCleaner.exe", registered=r"D:\Apps\ShaulaCleaner")
         self.assertTrue(elevation.uses_admin_task())
         self.assertFalse(elevation.per_machine_folder(r"D:\Apps\Other"))
 
     def test_the_portable_and_the_source_copies_do_not(self):
-        self.frozen(PF + r"\StellarHub\StellarHub.exe", portable=True)
+        self.frozen(PF + r"\ShaulaCleaner\ShaulaCleaner.exe", portable=True)
         self.assertFalse(elevation.uses_admin_task())
         with mock.patch.object(config, "PORTABLE", False), mock.patch.object(config, "FROZEN", False):
             self.assertFalse(elevation.uses_admin_task())
 
     def test_the_program_files_variable_cannot_be_spoofed(self):
         """%ProgramFiles% can be changed by the user; Windows' known folder is what counts."""
-        self.frozen(LOCAL + r"\StellarHub\StellarHub.exe")
+        self.frozen(LOCAL + r"\ShaulaCleaner\ShaulaCleaner.exe")
         with mock.patch.dict(os.environ, {"ProgramFiles": LOCAL, "ProgramW6432": LOCAL}):
             self.assertFalse(elevation.uses_admin_task())
 
     def test_a_per_user_install_never_creates_the_task(self):
-        self.frozen(LOCAL + r"\StellarHub\StellarHub.exe")
-        with mock.patch("stellarhub.schtask.create") as create:
+        self.frozen(LOCAL + r"\ShaulaCleaner\ShaulaCleaner.exe")
+        with mock.patch("shaulacleaner.schtask.create") as create:
             self.assertFalse(elevation.ensure_admin_task())
         create.assert_not_called()
 
     def test_an_all_users_install_still_creates_it(self):
-        self.frozen(PF + r"\StellarHub\StellarHub.exe")
-        with mock.patch("stellarhub.schtask.create", return_value=True) as create, mock.patch("subprocess.run"):
+        self.frozen(PF + r"\ShaulaCleaner\ShaulaCleaner.exe")
+        with mock.patch("shaulacleaner.schtask.create", return_value=True) as create, mock.patch("subprocess.run"):
             self.assertTrue(elevation.ensure_admin_task())
         create.assert_called_once()
 
     def test_a_per_user_start_asks_windows_and_never_runs_an_old_task(self):
-        self.frozen(LOCAL + r"\StellarHub\StellarHub.exe")
+        self.frozen(LOCAL + r"\ShaulaCleaner\ShaulaCleaner.exe")
         with mock.patch.object(elevation, "wants_elevation", return_value=True), \
                 mock.patch.object(elevation, "_hand_over_splash", return_value=None), \
                 mock.patch.object(elevation, "task_opens_this_copy", return_value=True), \
@@ -87,7 +87,7 @@ class Scope(unittest.TestCase):
     def test_a_task_scheduler_that_does_not_answer_falls_back_to_the_windows_prompt(self):
         """schtasks /run waited 15 s and then raised TimeoutExpired, which nothing caught: the start ended with a
         traceback and no window. Now it is a failed run and Windows is asked the usual way."""
-        self.frozen(PF + r"\StellarHub\StellarHub.exe")
+        self.frozen(PF + r"\ShaulaCleaner\ShaulaCleaner.exe")
 
         def run(cmd, **kw):
             if "/run" in cmd:
@@ -131,24 +131,24 @@ class StaleTask(unittest.TestCase):
         return deleted
 
     def test_a_task_for_a_per_user_install_is_removed(self):
-        self.assertEqual(self.run_with({elevation.ADMIN_TASK: (LOCAL + r"\StellarHub\StellarHub.exe", "--from-task")}),
+        self.assertEqual(self.run_with({elevation.ADMIN_TASK: (LOCAL + r"\ShaulaCleaner\ShaulaCleaner.exe", "--from-task")}),
                          [elevation.ADMIN_TASK])
 
     def test_a_task_for_a_source_copy_is_removed(self):
         """python + run.py in the user's documents: the python may be in Program Files, the script is not."""
         self.assertEqual(self.run_with({elevation.ADMIN_TASK: (PF + r"\Python313\pythonw.exe",
-                                                               r'"C:\Users\someone\Documents\StellarHub\run.py" --from-task')}),
+                                                               r'"C:\Users\someone\Documents\ShaulaCleaner\run.py" --from-task')}),
                          [elevation.ADMIN_TASK])
 
     def test_an_old_named_task_is_removed_too(self):
         old = elevation.LEGACY_ADMIN_TASKS[0]
-        self.assertEqual(self.run_with({old: (r"D:\Portable\StellarHub\StellarHub.exe", "--from-task")}), [old])
+        self.assertEqual(self.run_with({old: (r"D:\Portable\ShaulaCleaner\ShaulaCleaner.exe", "--from-task")}), [old])
 
     def test_the_all_users_install_keeps_its_task(self):
-        self.assertEqual(self.run_with({elevation.ADMIN_TASK: (PF + r"\StellarHub\StellarHub.exe", "--from-task")}), [])
+        self.assertEqual(self.run_with({elevation.ADMIN_TASK: (PF + r"\ShaulaCleaner\ShaulaCleaner.exe", "--from-task")}), [])
 
     def test_the_xml_escapes_are_undone_before_judging(self):
-        self.assertEqual(self.run_with({elevation.ADMIN_TASK: ("&quot;" + PF + r"\Tom &amp; Jerry\StellarHub.exe&quot;", "")}), [])
+        self.assertEqual(self.run_with({elevation.ADMIN_TASK: ("&quot;" + PF + r"\Tom &amp; Jerry\ShaulaCleaner.exe&quot;", "")}), [])
 
     def test_no_task_nothing_to_do(self):
         self.assertEqual(self.run_with({}), [])
@@ -182,9 +182,9 @@ class StaleTask(unittest.TestCase):
         api = Api()
         with mock.patch.object(Api, "settings_set", return_value=True), \
                 mock.patch.object(elevation, "uses_admin_task", return_value=False), \
-                mock.patch("stellarhub.api.settings_api.config.PORTABLE", False), \
-                mock.patch("stellarhub.api.settings_api.config.ISOLATED", False), \
-                mock.patch("stellarhub.api.settings_api.config.is_admin", return_value=True), \
+                mock.patch("shaulacleaner.api.settings_api.config.PORTABLE", False), \
+                mock.patch("shaulacleaner.api.settings_api.config.ISOLATED", False), \
+                mock.patch("shaulacleaner.api.settings_api.config.is_admin", return_value=True), \
                 mock.patch.object(elevation, "ensure_admin_task") as make, \
                 mock.patch.object(elevation, "delete_admin_task") as drop, \
                 mock.patch.object(elevation, "remove_unsafe_admin_task") as rm:
@@ -203,7 +203,7 @@ class Installer(unittest.TestCase):
     """The elevated installer of an all-users install never runs a program from the user's %TEMP%."""
 
     def setUp(self):
-        with open(os.path.join(ROOT, "packaging", "StellarHub.iss"), encoding="utf-8-sig") as fh:
+        with open(os.path.join(ROOT, "packaging", "ShaulaCleaner.iss"), encoding="utf-8-sig") as fh:
             self.iss = fh.read()
 
     def test_the_webview2_bootstrapper_runs_from_the_install_folder_when_elevated(self):
@@ -231,7 +231,7 @@ class Installer(unittest.TestCase):
         self.assertIn("Microsoft.PowerShell.Security\\Get-AuthenticodeSignature", trusted)
 
     def test_every_program_the_elevated_installer_runs_is_in_a_protected_place(self):
-        """Exec / [Run] / [UninstallRun] start {app}\\StellarHub.exe, a {sys} program or the copy above; {tmp} only
+        """Exec / [Run] / [UninstallRun] start {app}\\ShaulaCleaner.exe, a {sys} program or the copy above; {tmp} only
         through WebView2Setup (and only when not elevated)."""
         for m in re.finditer(r"\bExec\(([^,]+),", self.iss):
             self.assertRegex(m.group(1).strip(), r"^(Exe|ExpandConstant\('\{sys\}\\)")

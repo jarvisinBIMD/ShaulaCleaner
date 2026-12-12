@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.api.main_window import MainWindowApi
+from shaulacleaner.api.main_window import MainWindowApi
 from tests import windows_only
 
 
@@ -18,8 +18,8 @@ class _Win(MainWindowApi):
 
 class OneBox(unittest.TestCase):
     def _run(self, answer, n=3):
-        from stellarhub import paths
-        from stellarhub.engine import jobs
+        from shaulacleaner import paths
+        from shaulacleaner.engine import jobs
         w = _Win()
         calls = []
 
@@ -54,8 +54,8 @@ class OneBox(unittest.TestCase):
         """After Yes the jobs get 1.5 s to stop. A winget install takes longer, and the request that waited behind
         the box (the X pressed again) got the lock before the first one had started quitting: it saw the job still
         running and put the same box up again. The Yes is now remembered under the lock."""
-        from stellarhub import paths
-        from stellarhub.engine import jobs
+        from shaulacleaner import paths
+        from shaulacleaner.engine import jobs
         w = _Win()
         calls, out = [], []
 
@@ -84,7 +84,7 @@ class OneBox(unittest.TestCase):
         w.widget_close = mock.Mock()
         w._window = mock.Mock()
         # (the Autopilot exists on Windows only: elsewhere quit() finds no module to stop)
-        stopper = mock.patch("stellarhub.engine.autopilot.stop") if sys.platform == "win32" else mock.MagicMock()
+        stopper = mock.patch("shaulacleaner.engine.autopilot.stop") if sys.platform == "win32" else mock.MagicMock()
         with mock.patch.object(w, "_confirm_quit", return_value=True), stopper as stop:
             self.assertTrue(w.quit())
             self.assertTrue(w.quit())
@@ -99,17 +99,17 @@ class OneBox(unittest.TestCase):
         for answer, want in ((6, True), (7, False)):
             with mock.patch("ctypes.windll.user32.MessageBoxW", return_value=answer) as box:
                 self.assertIs(w._ask_yes_no("Visual Studio is still running. Quit anyway?"), want)
-            self.assertEqual(box.call_args[0][1:], ("Visual Studio is still running. Quit anyway?", "StellarHub",
+            self.assertEqual(box.call_args[0][1:], ("Visual Studio is still running. Quit anyway?", "ShaulaCleaner",
                                                     0x04 | 0x20 | 0x00040000))
 
     def test_elsewhere_the_window_asks(self):
         """macOS, Linux: the window's own confirmation dialog (no osascript / zenity needed)."""
-        from stellarhub import startup
+        from shaulacleaner import startup
         w = _Win()
         w._window = mock.Mock(**{"create_confirmation_dialog.return_value": True})
         with mock.patch.object(startup, "windows_desktop", return_value=False):
             self.assertTrue(w._ask_yes_no("x"))
-        w._window.create_confirmation_dialog.assert_called_once_with("StellarHub", "x")
+        w._window.create_confirmation_dialog.assert_called_once_with("ShaulaCleaner", "x")
 
 
 if __name__ == "__main__":

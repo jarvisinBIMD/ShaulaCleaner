@@ -1,4 +1,4 @@
-"""4.0.0 (plan 2.6): Linux's sensors from hwmon / sysfs (stellarhub/platform/linux/sensors.py) on fake /sys trees of
+"""4.0.0 (plan 2.6): Linux's sensors from hwmon / sysfs (shaulacleaner/platform/linux/sensors.py) on fake /sys trees of
 real machines (tests/fixtures/platform/linux/hwmon_machines.json): the CPU temperature, fan and power, the graphics
 cards (amdgpu, i915, a sleeping or idle dedicated card left alone), the drives' temperature, and telemetry's sample
 with them, in the same keys and units as on Windows. Pure file reading: runs on every system. On a real Linux (CI) it
@@ -11,7 +11,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub.platform.linux import sensors as lsn
+from shaulacleaner.platform.linux import sensors as lsn
 
 FIX = os.path.join(os.path.dirname(__file__), "fixtures", "platform", "linux", "hwmon_machines.json")
 with open(FIX, encoding="utf-8") as _fh:
@@ -151,7 +151,7 @@ class CloudVm(Machine):
 
     def test_telemetry_sample_on_linux(self):
         """telemetry's sample with Linux's sensors: the Windows keys, None where there is no reading."""
-        from stellarhub.engine import telemetry
+        from shaulacleaner.engine import telemetry
         s = telemetry.Sampler(lambda _v: None)
         s._sensors, s._native = lsn, False
         v = s.sample()
@@ -165,7 +165,7 @@ class AmdTelemetry(Machine):
     MACHINE = "amd_desktop"
 
     def test_telemetry_sample_has_the_temperatures(self):
-        from stellarhub.engine import telemetry
+        from shaulacleaner.engine import telemetry
         s = telemetry.Sampler(lambda _v: None)
         s._sensors, s._native = lsn, False
         v = s.sample()
@@ -180,7 +180,7 @@ class LiveMonitorDisks(Machine):
 
     def test_disks_carry_their_temperature(self):
         """Live Monitor > Disks on macOS / Linux: each drive with the temperature it reports (no SMART otherwise)."""
-        from stellarhub.engine import monitor
+        from shaulacleaner.engine import monitor
         hw = mock.Mock()
         hw.disks.return_value = [{"id": "nvme0n1", "name": "WD_BLACK SN850X", "media": "SSD", "bus": "NVMe", "size": 2e12,
                                   "health": "Unknown"},
@@ -197,7 +197,7 @@ class LiveMonitorDisks(Machine):
 
 class Caps(unittest.TestCase):
     def test_cpu_temperature_capability(self):
-        from stellarhub.platform import caps
+        from shaulacleaner.platform import caps
         self.assertEqual([caps.table(o)["features"]["sensors.cpuTemp"] for o in ("windows", "linux", "macos")],
                          [True, True, False])
 

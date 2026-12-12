@@ -1,5 +1,5 @@
 """Screenshots of the interface as another system would show it (4.0.0): the page in a browser (sample mode, nothing
-reaches the PC), with the capabilities table of --os (stellarhub/platform/caps.py) handed in before core.js runs
+reaches the PC), with the capabilities table of --os (shaulacleaner/platform/caps.py) handed in before core.js runs
 (window.SH_TEST_CAPS). For CI on macOS (WebKit, the engine of WKWebView) and Linux (Chromium, the engine of
 QtWebEngine), and for a check on Windows (Edge).
 
@@ -20,9 +20,9 @@ import threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from stellarhub.platform import caps  # noqa: E402
+from shaulacleaner.platform import caps  # noqa: E402
 
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 LANGS = ["en", "es", "pt", "it", "fr", "zh", "ja", "ru", "uk"]
 
 
@@ -117,7 +117,7 @@ def main():
                     if got["scrollX"]:
                         why.append(f"wider than the window: {got['wide']}")
                     if a.os != "windows" and got["winctl"]:
-                        why.append("StellarHub's own window buttons on a system frame")
+                        why.append("ShaulaCleaner's own window buttons on a system frame")
                     if why:
                         bad.append(f"{name}: " + "; ".join(why))
                     page.keyboard.press("Escape")

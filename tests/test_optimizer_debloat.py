@@ -7,8 +7,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub.engine import debloat as D
-from stellarhub.engine import optimizer as O
+from shaulacleaner.engine import debloat as D
+from shaulacleaner.engine import optimizer as O
 
 
 def feed_all(raw, step=7, oem="cp850"):
@@ -325,7 +325,7 @@ class Translations(unittest.TestCase):
     """Every catalog and tweak text the engine shows is translated in every language."""
 
     def test_debloat_texts_are_translated(self):
-        base = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stellarhub", "ui", "i18n")
+        base = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "shaulacleaner", "ui", "i18n")
         keys = {c["n"] for c in D.CATALOG} | {c["d"] for c in D.CATALOG} | {t["t"] for t in D.TWEAKS} | \
             {t["d"] for t in D.TWEAKS} | {n for _, n in D.GROUPS}
         for lang in ("es", "pt", "it", "fr", "zh", "ja", "ru", "uk"):

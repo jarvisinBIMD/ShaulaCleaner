@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine.removal import cleaner, monitor, settings, shortcuts, startup, uninstaller
+from shaulacleaner.engine.removal import cleaner, monitor, settings, shortcuts, startup, uninstaller
 
 
 class JobObject(unittest.TestCase):
@@ -174,7 +174,7 @@ class Speed(unittest.TestCase):
     """Speed shortcuts that must give exactly the same result as the slow path."""
 
     def test_folder_size_skips_junctions(self):
-        from stellarhub.engine.removal import paths
+        from shaulacleaner.engine.removal import paths
         d = tempfile.mkdtemp(prefix="mrs_")
         outside = tempfile.mkdtemp(prefix="mrs_out_")
         try:
@@ -191,7 +191,7 @@ class Speed(unittest.TestCase):
             shutil.rmtree(outside, ignore_errors=True)
 
     def test_scanner_entries_match_isdir(self):
-        from stellarhub.engine.removal import scanner
+        from shaulacleaner.engine.removal import scanner
         d = tempfile.mkdtemp(prefix="mre_")
         gone = tempfile.mkdtemp(prefix="mre_gone_")
         try:
@@ -207,7 +207,7 @@ class Speed(unittest.TestCase):
             shutil.rmtree(d, ignore_errors=True)
 
     def test_name_tokens_cache_returns_a_copy(self):
-        from stellarhub.engine.removal import scanner
+        from shaulacleaner.engine.removal import scanner
         p = {"name": "Xfer Records Serum 2", "publisher": "Xfer Records"}
         t1 = scanner.name_tokens(p)
         t1.clear()
@@ -216,7 +216,7 @@ class Speed(unittest.TestCase):
     def test_schtasks_reader(self):
         """On a loaded PC schtasks can be slow (it was given 60 s) or the Task Scheduler can refuse a query for a moment
         (the app then reads the tasks through PowerShell): it gets 3 tries of up to 3 minutes before it counts as broken."""
-        from stellarhub.engine.removal import system
+        from shaulacleaner.engine.removal import system
         out = None
         for _ in range(3):
             out = system._tasks_schtasks(timeout=180)
@@ -230,7 +230,7 @@ class Speed(unittest.TestCase):
 
     def test_index_builds_each_section_once(self):
         import threading
-        from stellarhub.engine.removal import index
+        from shaulacleaner.engine.removal import index
         calls = []
 
         def slow():

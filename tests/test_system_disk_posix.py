@@ -13,8 +13,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub.platform.linux import hwinfo as lhw
-from stellarhub.platform.macos import hwinfo as mhw
+from shaulacleaner.platform.linux import hwinfo as lhw
+from shaulacleaner.platform.macos import hwinfo as mhw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -125,7 +125,7 @@ class MacSystemDisk(unittest.TestCase):
 @unittest.skipUnless(shutil.which("node"), "needs Node.js")
 class PagePutsItFirst(unittest.TestCase):
     def order(self, os_name, d):
-        with open(os.path.join(ROOT, "stellarhub", "ui", "js", "modules", "monitor.js"), encoding="utf-8") as fh:
+        with open(os.path.join(ROOT, "shaulacleaner", "ui", "js", "modules", "monitor.js"), encoding="utf-8") as fh:
             src = fh.read()
         i = src.index("const vAll = d.volumes || [];")
         j = src.index("\n", src.index("const phys = ", i))

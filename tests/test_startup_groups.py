@@ -4,7 +4,7 @@ administrator mode before anything changes. Nothing real is changed: the startup
 import unittest
 from unittest import mock
 
-from stellarhub.engine import optimizer
+from shaulacleaner.engine import optimizer
 
 
 class FakeJob:

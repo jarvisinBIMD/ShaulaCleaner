@@ -15,13 +15,13 @@ confirmed first and reversible whenever possible.
 ## Surfaces and modes
 - Home (Mosaic and 3D views): **Experience**, a first glance at the machine, then a way in.
 - The 12 modules, Settings, palette, dialogs, toasts, widget and tray panel: **Operate**.
-- Start screen (Pillow, `stellarhub/splash.py`) and boot overlay: brand moment, seconds long.
+- Start screen (Pillow, `shaulacleaner/splash.py`) and boot overlay: brand moment, seconds long.
 
 ## Brand commitments (ANTARES × Shaula Starlight)
 - ANTARES Obsidian Dark Glass palette: `#0B0E14` canvas, `#141923` panels, `#293245` crisp borders, `#F1F0E8` warm alabaster text.
 - Shaula Starlight cyan `#38BDF8` and ice `#9ED6FF` are the signature accents (users can pick other presets; the system follows `--accent`).
 - ANTARES geometric `S` monogram mark in `#0E1014` squircle with `#38BDF8` bottom accent bar.
-- Plus Jakarta Sans (primary UI & display), bundled in `stellarhub/ui/fonts/`.
+- Plus Jakarta Sans (primary UI & display), bundled in `shaulacleaner/ui/fonts/`.
 
 ## Constraints
 - Must stay fast on integrated GPUs and on battery: `html[data-lite]`, `SH.effInt()`, intensity `min` stops loops,

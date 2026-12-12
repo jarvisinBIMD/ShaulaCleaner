@@ -9,7 +9,7 @@ import types
 import unittest
 from unittest import mock
 
-from stellarhub.engine.removal import cleaner
+from shaulacleaner.engine.removal import cleaner
 
 
 def _cats(root):
@@ -77,7 +77,7 @@ class CancelHalfway(_ThreeOldFiles):
         self.assertNotIn("partial", cat[-1])
 
     def test_the_screen_keeps_a_partial_category_as_not_cleaned(self):
-        js = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "stellarhub", "ui", "js", "modules", "optimizer.js")
+        js = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "shaulacleaner", "ui", "js", "modules", "optimizer.js")
         with open(js, encoding="utf-8") as fh:
             src = fh.read()
         self.assertIn("finish(d.id, d.catFreed, !!d.partial)", src)

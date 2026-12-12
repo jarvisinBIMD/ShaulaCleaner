@@ -19,10 +19,10 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import pcfit
+from shaulacleaner.engine import pcfit
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 LANGS = ["es", "pt", "it", "fr", "zh", "ja", "ru", "uk"]
 
 
@@ -131,9 +131,9 @@ class Tier(unittest.TestCase):
         self.assertEqual(pcfit.classify(pcfit.facts(None, None))["facts"], [])
 
     def test_the_developer_copies_that_pose_as_other_pcs(self):
-        from stellarhub.engine import fakepc
+        from shaulacleaner.engine import fakepc
         for kind, want in (("desktop", "full"), ("handheld", "balanced"), ("mini", "balanced")):
-            with mock.patch.dict(os.environ, {"STELLARHUB_ISOLATED": "1", "STELLARHUB_FAKE_PC": kind}):
+            with mock.patch.dict(os.environ, {"SHAULACLEANER_ISOLATED": "1", "SHAULACLEANER_FAKE_PC": kind}):
                 with mock.patch.object(pcfit, "_screen", return_value={"w": 1920, "h": 1080, "hz": 60}):
                     r = pcfit.assess()
             self.assertEqual(r["tier"], want, (kind, r))
@@ -163,9 +163,9 @@ class Tier(unittest.TestCase):
         self.assertEqual(pcfit.signature(pcfit.facts(vm, None)), "2|4|soft|0|?|vm")
 
     def test_assess_is_cheap_and_reads_nothing_new(self):
-        from stellarhub import engine
+        from shaulacleaner import engine
         self.assertIs(engine.resolve("pcfit", "assess", "call"), pcfit.assess)
-        with mock.patch("stellarhub.engine.system.pc_info_fresh", side_effect=AssertionError("no new measurement")):
+        with mock.patch("shaulacleaner.engine.system.pc_info_fresh", side_effect=AssertionError("no new measurement")):
             pcfit.assess()                          # imports, the pc_info file
             t0 = time.perf_counter()
             r = pcfit.assess({"render": "soft"})
@@ -177,7 +177,7 @@ class Tier(unittest.TestCase):
         json.dumps(r)
 
     def test_an_imported_file_never_brings_another_pcs_tier(self):
-        from stellarhub import settings
+        from shaulacleaner import settings
         self.assertNotIn("pcFit", settings.import_filter({"pcFit": {"tier": "full"}, "intensity": "min"}))
 
 
@@ -230,7 +230,7 @@ class Page(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return json.loads(r.stdout)
 
-    def test_full_is_the_way_stellarhub_comes_and_light_is_lighter(self):
+    def test_full_is_the_way_shaulacleaner_comes_and_light_is_lighter(self):
         out = self.node(r"""
           out({ full: Object.fromEntries(P.KEYS.map(k => [k, DEFAULTS[k] === P.REC.full[k]])), keys: P.KEYS,
                 light: P.REC.light, reduced: P.recommend('light', { reduced: true }).intensity, unknown: P.recommend('nope').starCount });
@@ -364,11 +364,11 @@ class Page(unittest.TestCase):
         """, page=True)
         self.assertEqual(out["cmp"], ["refined", "less", "same", "changed", "changed", "changed"])
         self.assertEqual(out["first"], {"toasts": 0, "starCount": 400})                 # Full: as it came
-        self.assertEqual(out["second"]["says"], ["StellarHub chose the settings that suit this PC. You can change them in Settings > Performance."])
+        self.assertEqual(out["second"]["says"], ["ShaulaCleaner chose the settings that suit this PC. You can change them in Settings > Performance."])
         self.assertEqual((out["second"]["starCount"], out["second"]["sig"], out["second"]["tier"]), (300, "8|16|integrated|0|SSD|pc", "balanced"))
         self.assertEqual(out["less"], {"toasts": 1, "starCount": 300, "sig": "8|16|integrated|0|SSD|pc", "tier": "balanced"})
         self.assertEqual(out["same"], 1)
-        self.assertEqual(out["changed"], "This PC changed, so StellarHub adjusted its settings to suit it.")
+        self.assertEqual(out["changed"], "This PC changed, so ShaulaCleaner adjusted its settings to suit it.")
 
     def test_undo_never_takes_back_what_the_user_changed_since(self):
         """The toast's Undo (7 s) put every applied setting back as it was before, also one the user had changed by
@@ -422,7 +422,7 @@ class Page(unittest.TestCase):
         self.assertEqual(out["cleared"], {})
         self.assertEqual(out["restored"], {"intensity": 1})
         self.assertEqual(out["reset"], {"intensity": "normal", "lightMode": "always", "autoTune": True, "fit": "A", "savedAuto": True})
-        self.assertTrue(out["off"])                                       # off: the way it came is StellarHub's own default
+        self.assertTrue(out["off"])                                       # off: the way it came is ShaulaCleaner's own default
 
 
 class Wiring(unittest.TestCase):

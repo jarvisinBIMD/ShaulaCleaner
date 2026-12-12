@@ -7,8 +7,8 @@ import re
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CSS = os.path.join(ROOT, "stellarhub", "ui", "css")
-HTML = os.path.join(ROOT, "stellarhub", "ui")
+CSS = os.path.join(ROOT, "shaulacleaner", "ui", "css")
+HTML = os.path.join(ROOT, "shaulacleaner", "ui")
 
 # (file, a piece of the line): allowed, with the reason
 ALLOW = [

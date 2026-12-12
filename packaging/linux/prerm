@@ -1,14 +1,14 @@
 #!/bin/sh
-# StellarHub's .deb, before it is removed: unload and remove the AppArmor profile postinst put in place (an upgrade
+# ShaulaCleaner's .deb, before it is removed: unload and remove the AppArmor profile postinst put in place (an upgrade
 # keeps it: the new version's postinst replaces it).
 set -e
 
 if [ "$1" = "remove" ] || [ "$1" = "purge" ]; then
-    if [ -e /etc/apparmor.d/stellarhub ]; then
+    if [ -e /etc/apparmor.d/shaulacleaner ]; then
         if [ -d /sys/kernel/security/apparmor ] && command -v apparmor_parser >/dev/null 2>&1; then
-            apparmor_parser --remove /etc/apparmor.d/stellarhub >/dev/null 2>&1 || true
+            apparmor_parser --remove /etc/apparmor.d/shaulacleaner >/dev/null 2>&1 || true
         fi
-        rm -f /etc/apparmor.d/stellarhub
+        rm -f /etc/apparmor.d/shaulacleaner
     fi
 fi
 exit 0

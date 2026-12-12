@@ -5,7 +5,7 @@ import json
 import re
 import unittest
 
-from stellarhub.engine import drivers, jobs
+from shaulacleaner.engine import drivers, jobs
 
 WU = re.compile(r"\$s = New-Object -ComObject Microsoft\.Update\.Session\n.*?\.Search\([^\n]*\)\n", re.S)
 NO_WU = "$r = [pscustomobject]@{ Updates = @() }\n"

@@ -1,7 +1,7 @@
-"""Does StellarHub start? (4.0.0, phase 1: CI on macOS and Linux; it passes on Windows too.)
+"""Does ShaulaCleaner start? (4.0.0, phase 1: CI on macOS and Linux; it passes on Windows too.)
 
-Starts run.py in an isolated test copy (STELLARHUB_ISOLATED=1, portable, its data in a temp folder, --no-elevate) with
-STELLARHUB_SMOKE=1: once the page says it is ready, a script runs in it (the dock, SH.inApp, the engine calls below
+Starts run.py in an isolated test copy (SHAULACLEANER_ISOLATED=1, portable, its data in a temp folder, --no-elevate) with
+SHAULACLEANER_SMOKE=1: once the page says it is ready, a script runs in it (the dock, SH.inApp, the engine calls below
 made from the page itself) and the app writes what it found to a JSON file and quits (app._smoke_arm). This script
 then checks it:
 
@@ -11,7 +11,7 @@ then checks it:
   * system.pc_info, system.displays, monitor.processes, storage.drives, benchmark.info and pcfit.assess answer ok;
   * at least 3 telemetry samples with numeric cpu, ram and ramTotal.
 
---nowindow: the same start without a window (STELLARHUB_SMOKE=nowindow), for a session with no desktop where no web
+--nowindow: the same start without a window (SHAULACLEANER_SMOKE=nowindow), for a session with no desktop where no web
 view can open (a Windows service session, a CI box without a display): the engine calls are made through the same Api
 from Python, and the dock and SH.inApp are not checked.
 
@@ -20,8 +20,8 @@ Linux under X11: ImageMagick's import; app._smoke_shot). A missing picture is no
 
 The app must also quit by itself once it reported: one that has to be killed fails the check.
 
---exe PROGRAM: the same check on a built StellarHub (phase 3: the AppImage, the .deb's /opt/stellarhub/StellarHub,
-StellarHub.app/Contents/MacOS/StellarHub) instead of run.py from the source.
+--exe PROGRAM: the same check on a built ShaulaCleaner (phase 3: the AppImage, the .deb's /opt/shaulacleaner/ShaulaCleaner,
+ShaulaCleaner.app/Contents/MacOS/ShaulaCleaner) instead of run.py from the source.
 
     python tools/smoke_start.py [--nowindow] [--timeout 150] [--keep] [--shot FILE.png] [--exe PROGRAM]
 
@@ -119,23 +119,23 @@ def main(argv=None):
     ap.add_argument("--timeout", type=float, default=150.0, help="seconds before the start counts as failed")
     ap.add_argument("--keep", action="store_true", help="keep the temp folder (data, report, log)")
     ap.add_argument("--shot", help="a PNG of the screen with the window, taken just before the app quits")
-    ap.add_argument("--exe", help="start this built program (an AppImage, StellarHub.app/Contents/MacOS/StellarHub, "
-                                  "/opt/stellarhub/StellarHub) instead of run.py from the source")
+    ap.add_argument("--exe", help="start this built program (an AppImage, ShaulaCleaner.app/Contents/MacOS/ShaulaCleaner, "
+                                  "/opt/shaulacleaner/ShaulaCleaner) instead of run.py from the source")
     a = ap.parse_args(argv)
 
-    work = tempfile.mkdtemp(prefix="stellarhub_smoke_")
+    work = tempfile.mkdtemp(prefix="shaulacleaner_smoke_")
     out, js = os.path.join(work, "report.json"), os.path.join(work, "smoke.js")
     with open(js, "w", encoding="utf-8") as fh:
         fh.write(PAGE_JS.replace("__CALLS__", json.dumps(CALLS)))
-    env = dict(os.environ, STELLARHUB_ISOLATED="1", STELLARHUB_PORTABLE="1", STELLARHUB_PORTABLE_DATA=work,
-               STELLARHUB_NO_DIALOGS="1", STELLARHUB_NO_SPLASH="1", STELLARHUB_SMOKE="nowindow" if a.nowindow else "1",
-               STELLARHUB_SMOKE_OUT=out, STELLARHUB_SMOKE_JS=js, STELLARHUB_SMOKE_CALLS=json.dumps(CALLS),
-               STELLARHUB_SMOKE_TIMEOUT=str(a.timeout),
+    env = dict(os.environ, SHAULACLEANER_ISOLATED="1", SHAULACLEANER_PORTABLE="1", SHAULACLEANER_PORTABLE_DATA=work,
+               SHAULACLEANER_NO_DIALOGS="1", SHAULACLEANER_NO_SPLASH="1", SHAULACLEANER_SMOKE="nowindow" if a.nowindow else "1",
+               SHAULACLEANER_SMOKE_OUT=out, SHAULACLEANER_SMOKE_JS=js, SHAULACLEANER_SMOKE_CALLS=json.dumps(CALLS),
+               SHAULACLEANER_SMOKE_TIMEOUT=str(a.timeout),
                PYTHONUNBUFFERED="1")
     if a.shot and not a.nowindow:
         a.shot = os.path.abspath(a.shot)
         os.makedirs(os.path.dirname(a.shot), exist_ok=True)
-        env["STELLARHUB_SMOKE_SHOT"] = a.shot
+        env["SHAULACLEANER_SMOKE_SHOT"] = a.shot
     cmd = [os.path.abspath(a.exe) if a.exe else sys.executable] + ([] if a.exe else [os.path.join(ROOT, "run.py")])
     cmd.append("--no-elevate")
     print("[smoke]", " ".join(cmd), "(nowindow)" if a.nowindow else "", flush=True)

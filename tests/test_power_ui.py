@@ -41,7 +41,7 @@ class PowerUI(unittest.TestCase):
         src = os.path.join(d, "t.js")
         with open(src, "w", encoding="utf-8") as fh:
             fh.write(DOM + SETUP + "(async () => {\n" + code + "\n})().catch(e => { console.log(String(e && e.stack || e)); process.exit(3); });")
-        js = os.path.join(ROOT, "stellarhub", "ui", "js")
+        js = os.path.join(ROOT, "shaulacleaner", "ui", "js")
         env = dict(os.environ, MINISHEET_JS=os.path.join(js, "minisheet.js"), POWER_JS=os.path.join(js, "power.js"))
         r = subprocess.run(["node", src], capture_output=True, text=True, encoding="utf-8", timeout=60, env=env)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
@@ -84,7 +84,7 @@ class PowerUI(unittest.TestCase):
         """)
         a, b = out["a"], out["b"]
         self.assertEqual((a["id"], a["title"], a["pri"], a["focus"]), ("restart", "Restart needed", "Later", "Later"))
-        self.assertIn("StellarHub stopped it", a["text"])
+        self.assertIn("ShaulaCleaner stopped it", a["text"])
         self.assertIn("never restarts the PC by itself", b["text"])
         self.assertIn("outside your active hours", b["text"])
         self.assertEqual(out["calls"], [["powerctl", "dismiss"], ["powerctl", "restart_now"]])

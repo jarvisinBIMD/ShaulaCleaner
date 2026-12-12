@@ -4,7 +4,7 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-from stellarhub.engine import fakepc, system
+from shaulacleaner.engine import fakepc, system
 from tests import windows_only
 
 
@@ -115,7 +115,7 @@ class Classify(unittest.TestCase):
         self.assertEqual(system.classify({"maker": "Acme", "chassis": [7]}), ("desktop", "Tower"))
 
     def test_fake_pcs_are_recognised(self):
-        """Each STELLARHUB_FAKE_PC poses with the strings its kind of PC reports, and classify agrees with it."""
+        """Each SHAULACLEANER_FAKE_PC poses with the strings its kind of PC reports, and classify agrees with it."""
         for k, raw in fakepc.RAW.items():
             with self.subTest(k):
                 got = system.classify(raw, fakepc.BATTERY.get(k, False), fakepc.SCREEN.get(k))[0]

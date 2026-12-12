@@ -16,11 +16,11 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub.engine import hangar as h
-from stellarhub.platform.linux import packages as lin
-from stellarhub.platform.macos import packages as mac
-from stellarhub.platform.posix import apps as A
-from stellarhub.platform.posix import packages as P
+from shaulacleaner.engine import hangar as h
+from shaulacleaner.platform.linux import packages as lin
+from shaulacleaner.platform.macos import packages as mac
+from shaulacleaner.platform.posix import apps as A
+from shaulacleaner.platform.posix import packages as P
 
 FIX = os.path.join(os.path.dirname(__file__), "fixtures", "platform", "packages")
 
@@ -319,9 +319,9 @@ class EngineOnPosix(unittest.TestCase):
     """engine/hangar.py with POSIX on, and the macOS layer (its tools mocked)."""
     def setUp(self):
         self.dir = tempfile.mkdtemp(prefix="hangar_posix_")
-        self.env = mock.patch.dict(os.environ, {"STELLARHUB_HANGAR_DATA": self.dir, "STELLARHUB_HANGAR_DRYRUN_SPEED": "50"})
+        self.env = mock.patch.dict(os.environ, {"SHAULACLEANER_HANGAR_DATA": self.dir, "SHAULACLEANER_HANGAR_DRYRUN_SPEED": "50"})
         self.env.start()
-        os.environ.pop("STELLARHUB_HANGAR_DRYRUN", None)
+        os.environ.pop("SHAULACLEANER_HANGAR_DRYRUN", None)
         self.posix = mock.patch.multiple(h, POSIX=True, _pk=lambda: mac)
         self.posix.start()
 
@@ -363,7 +363,7 @@ class EngineOnPosix(unittest.TestCase):
     def test_dry_run_installs_nothing(self):
         t = Tools()
         job = Job()
-        with t.patch(), mock.patch.dict(os.environ, {"STELLARHUB_HANGAR_DRYRUN_PW": "cask:zoom"}):
+        with t.patch(), mock.patch.dict(os.environ, {"SHAULACLEANER_HANGAR_DRYRUN_PW": "cask:zoom"}):
             r = h.install(job, [{"id": "Mozilla.Firefox", "name": "Firefox", "source": "brew", "pkg": "cask:firefox"},
                                 {"id": "Zoom.Zoom", "name": "Zoom", "source": "brew", "pkg": "cask:zoom"},
                                 {"id": "Microsoft.PowerToys", "name": "PowerToys"}], {"dry": True})

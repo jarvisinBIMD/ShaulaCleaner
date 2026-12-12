@@ -2,7 +2,7 @@
 import unittest
 from unittest import mock
 
-from stellarhub.engine import system
+from shaulacleaner.engine import system
 from tests import windows_only
 
 

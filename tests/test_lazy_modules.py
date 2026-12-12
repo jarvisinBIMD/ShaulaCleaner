@@ -12,7 +12,7 @@ import textwrap
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 ORDER = ["monitor", "drivers", "remover", "updater", "storage", "optimizer", "tester", "autopilot", "hangar", "privacy",
          "benchmark"]
 

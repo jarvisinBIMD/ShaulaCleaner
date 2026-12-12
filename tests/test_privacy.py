@@ -7,7 +7,7 @@ import unittest
 import winreg
 from unittest import mock
 
-from stellarhub.engine import privacy as P
+from shaulacleaner.engine import privacy as P
 
 
 class FakeReg:

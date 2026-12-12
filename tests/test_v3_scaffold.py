@@ -1,8 +1,8 @@
 """3.0.0 ORION scaffold (WP0): what the four feature packages (Light mode, Health over time, Profiles, Weekly report)
-build on, so each adds its part in its own place and StellarHub works as in 2.x while a part is missing.
+build on, so each adds its part in its own place and ShaulaCleaner works as in 2.x while a part is missing.
 
 - Settings: the new keys, their defaults and checks on both sides (core.js DEFAULTS/ENUM/SHAPE and settings.py), the
-  weekly report migration, profiles kept on Reset; the profile state (Calm StellarHub, Quiet's Lighter effects).
+  weekly report migration, profiles kept on Reset; the profile state (Calm ShaulaCleaner, Quiet's Lighter effects).
 - The places reserved for the packages: Settings sections and rows, translation areas, CSS and JS files, markers.
 - The engine stubs and their hooks (Scheduled Tasks' tick, quit, session end, telemetry samples)."""
 import glob
@@ -15,14 +15,14 @@ import tempfile
 import unittest
 from unittest import mock
 
-os.environ["STELLARHUB_NO_DIALOGS"] = "1"
-os.environ["STELLARHUB_NO_SPLASH"] = "1"
+os.environ["SHAULACLEANER_NO_DIALOGS"] = "1"
+os.environ["SHAULACLEANER_NO_SPLASH"] = "1"
 
-from stellarhub import settings  # noqa: E402
+from shaulacleaner import settings  # noqa: E402
 from tests import windows_only  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 LANGS = ["es", "pt", "it", "fr", "zh", "ja", "ru", "uk"]
 
 
@@ -119,7 +119,7 @@ class EngineSettings(unittest.TestCase):
         self.assertEqual(set(js_list(read("js", "shell.js"), "RESET_KEEP")), set(settings.KEEP_ON_RESET))
 
     def test_the_widget_and_tray_panel_follow_a_mode_change(self):
-        from stellarhub.api.settings_api import SettingsApi
+        from shaulacleaner.api.settings_api import SettingsApi
         self.assertIn("colorMode", SettingsApi.LOOK_KEYS)
         self.assertNotIn("lightMode", SettingsApi.LOOK_KEYS)
 
@@ -175,7 +175,7 @@ class InterfaceSettings(unittest.TestCase):
         self.assertRegex(core, r"\n  resolveMode, applyMode, tone,\n")
         out = run_core("out([SH.resolveMode(), SH.tone('#FF7A66', 'light'), SH.tone('#FF7A66', 'dark'), typeof SH.applyMode()]);")
         self.assertEqual(out, ["dark", "#BE3F2F", "#FF7A66", "string"])   # WP1 landed: tests/test_color_mode.py has the rest
-        from stellarhub.api import Api
+        from shaulacleaner.api import Api
         self.assertTrue(Api().set_color_mode(True))                # no window yet: nothing to paint, still fine
 
 
@@ -219,7 +219,7 @@ class EngineStubs(unittest.TestCase):
 
     def setUp(self):
         # the weekly report keeps its state in a folder of its own here, never the user's (WP4)
-        from stellarhub.engine import weekly
+        from shaulacleaner.engine import weekly
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d, True)
         p = mock.patch.object(weekly, "_data_dir", return_value=d)
@@ -228,8 +228,8 @@ class EngineStubs(unittest.TestCase):
 
     @windows_only   # 4.0.0: Profiles (engine/profiles.py) is Windows' (power plans): the engine refuses it elsewhere
     def test_exports_and_jobs(self):
-        from stellarhub import engine as E
-        from stellarhub.engine import health, profiles, weekly
+        from shaulacleaner import engine as E
+        from shaulacleaner.engine import health, profiles, weekly
         self.assertEqual(health.EXPORTS, {"summary", "alert", "ack", "clear", "status"})
         self.assertEqual(health.JOBS, set())
         self.assertEqual(profiles.EXPORTS, {"state", "candidates", "restore"})
@@ -247,7 +247,7 @@ class EngineStubs(unittest.TestCase):
 
     @windows_only   # 4.0.0: Profiles
     def test_safe_answers(self):
-        from stellarhub.engine import health, profiles, weekly
+        from shaulacleaner.engine import health, profiles, weekly
         # Health over time with nothing recorded (an empty data folder; tests/test_health_history.py has the rest)
         hd = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, hd, True)
@@ -288,7 +288,7 @@ class EngineStubs(unittest.TestCase):
             self.assertFalse(weekly.enabled())
 
     def test_attach_keeps_the_hooks(self):
-        from stellarhub.engine import health, profiles, weekly
+        from shaulacleaner.engine import health, profiles, weekly
         for m in (health, profiles, weekly):
             with mock.patch.dict(m._hooks, clear=True):
                 m.attach(emit=print, notify=None, is_shown=bool, open_sheet=None)
@@ -296,7 +296,7 @@ class EngineStubs(unittest.TestCase):
 
     @windows_only   # 4.0.0: Scheduled Tasks (engine/autopilot.py)
     def test_scheduled_tasks_tick_runs_the_hooks(self):
-        from stellarhub.engine import autopilot
+        from shaulacleaner.engine import autopilot
         ran = []
 
         def bad():
@@ -318,9 +318,9 @@ class EngineStubs(unittest.TestCase):
 
     @windows_only   # 4.0.0: Profiles, Scheduled Tasks and Windows' session end
     def test_quit_and_session_end_restore_the_profile_first(self):
-        from stellarhub import startup
-        from stellarhub.api.main_window import MainWindowApi
-        from stellarhub.engine import autopilot, profiles
+        from shaulacleaner import startup
+        from shaulacleaner.api.main_window import MainWindowApi
+        from shaulacleaner.engine import autopilot, profiles
 
         class W(MainWindowApi):
             def __init__(self):
@@ -347,8 +347,8 @@ class EngineStubs(unittest.TestCase):
         stop.assert_called_once()
 
     def test_every_telemetry_sample_feeds_the_health_history(self):
-        from stellarhub.api.engine_api import EngineApi
-        from stellarhub.engine import health
+        from shaulacleaner.api.engine_api import EngineApi
+        from shaulacleaner.engine import health
 
         class A(EngineApi):
             _visible = False
@@ -365,7 +365,7 @@ class EngineStubs(unittest.TestCase):
             a._tele_push({"cpu": 8})
 
     def test_feature_hooks(self):
-        from stellarhub.api import Api
+        from shaulacleaner.api import Api
         api = Api()
         api._window, api._widget = "main", "widget"
         sent = []
@@ -378,8 +378,8 @@ class EngineStubs(unittest.TestCase):
         code = 'window.SH && SH.emit && SH.emit("profile", {"active": "gaming"})'
         self.assertEqual(sent, [("main", code), ("widget", code)])        # every open window (no tray panel yet)
         cb = object()
-        h["notify"]("6 apps updated", "Your week with StellarHub", on_click=cb)
-        api._tray.notify.assert_called_once_with("6 apps updated", "Your week with StellarHub", on_click=cb)
+        h["notify"]("6 apps updated", "Your week with ShaulaCleaner", on_click=cb)
+        api._tray.notify.assert_called_once_with("6 apps updated", "Your week with ShaulaCleaner", on_click=cb)
         sent.clear()
         h["open_sheet"]("weekly")
         api.show_main.assert_called_once()
@@ -390,7 +390,7 @@ class EngineStubs(unittest.TestCase):
         self.assertTrue(h["is_shown"]())
 
     def test_the_app_attaches_them(self):
-        with open(os.path.join(ROOT, "stellarhub", "app.py"), encoding="utf-8") as fh:
+        with open(os.path.join(ROOT, "shaulacleaner", "app.py"), encoding="utf-8") as fh:
             app = fh.read()
         self.assertIn("for m in (health, profiles, weekly):\n            m.attach(**hooks)\n            if not ISOLATED:\n"
                       "                autopilot.on_tick(m.tick)\n        profiles.restore_left_over()", app)
@@ -433,7 +433,7 @@ class WhatsNew(unittest.TestCase):
         self.assertEqual(len(out["opened"]), 1)
         o = out["opened"][0]
         self.assertEqual((o["id"], o["icon"], o["title"], o["sub"], o["items"], o["first"]),
-                         ("whatsnew", "sparkle", "StellarHub 3.0.0 is here", "ORION · What's new", 5, "Light mode"))
+                         ("whatsnew", "sparkle", "ShaulaCleaner 3.0.0 is here", "ORION · What's new", 5, "Light mode"))
         self.assertEqual(o["acts"], ["See the full release notes", "Close"])
         self.assertEqual(out["toasts"], [])
         self.assertEqual(out["sounds"], ["update_installed"])
@@ -445,27 +445,27 @@ class WhatsNew(unittest.TestCase):
         self.assertEqual(out, {"before": 0, "after": 1})
         out = self.run_su({"ok": True, "to": "3.1.0"}, "emit('boot'); await tick(1100); out({ opened, toasts });")
         self.assertEqual(out["opened"], [])
-        self.assertEqual(out["toasts"], [["StellarHub was updated to 3.1.0", "update_installed"]])
+        self.assertEqual(out["toasts"], [["ShaulaCleaner was updated to 3.1.0", "update_installed"]])
 
 
 @windows_only   # 4.0.0: administrator mode and the splash are Windows'
 class AdminRelaunch(unittest.TestCase):
     def test_an_isolated_test_copy_never_asks_windows(self):
-        from stellarhub import config, elevation
-        from stellarhub.api.main_window import MainWindowApi
+        from shaulacleaner import config, elevation
+        from shaulacleaner.api.main_window import MainWindowApi
 
         class W(MainWindowApi):
             def __init__(self):
                 self._quitting = False
         with mock.patch.object(config, "ISOLATED", True), mock.patch.object(config, "is_admin", return_value=False), \
-                mock.patch.object(elevation, "relaunch_elevated") as up, mock.patch("stellarhub.splash.show") as splash:
+                mock.patch.object(elevation, "relaunch_elevated") as up, mock.patch("shaulacleaner.splash.show") as splash:
             self.assertEqual(W().relaunch_admin({"view": "drivers"}), "isolated")
         up.assert_not_called()
         splash.assert_not_called()
-        msg = "A test copy of StellarHub doesn't open as administrator."
+        msg = "A test copy of ShaulaCleaner doesn't open as administrator."
         self.assertIn("else if (r === 'isolated') toast(SH.t(\"" + msg + "\"), { kind: 'warning' });", read("js", "shell.js"))
         self.assertIn("if (r === 'isolated') { SH.toast(t(\"" + msg + "\"), { kind: 'warning' }); return false; }", read("js", "admin-resume.js"))
-        with open(os.path.join(ROOT, "stellarhub", "tray.py"), encoding="utf-8") as fh:
+        with open(os.path.join(ROOT, "shaulacleaner", "tray.py"), encoding="utf-8") as fh:
             self.assertIn('elif r == "isolated":', fh.read())
 
 

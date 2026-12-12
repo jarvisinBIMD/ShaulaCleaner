@@ -8,7 +8,7 @@ import struct
 import unittest
 from unittest import mock
 
-from stellarhub.engine import monitor as M
+from shaulacleaner.engine import monitor as M
 from tests import windows_only
 
 

@@ -1,5 +1,5 @@
 """The weekly report (3.0.0, engine/weekly.py and ui/js/weekly.js): once a week, on the chosen day after 18:00, a few short
-lines from the histories StellarHub already keeps, the health line and one tip; one notification that opens a small sheet.
+lines from the histories ShaulaCleaner already keeps, the health line and one tip; one notification that opens a small sheet.
 
 Engine: when it is due (the day, 18:00, the ISO week, summer time, 3 days of catch-up, one report however long the PC was
 off, never twice, not while away, in quiet hours, in full screen or gaming with Calm), the 5-day wait, the empty week, the
@@ -17,9 +17,9 @@ import unittest
 from datetime import date, datetime, timedelta, timezone, tzinfo
 from unittest import mock
 
-from stellarhub import config, settings
-from stellarhub.engine import autopilot, weekly
-from stellarhub.platform import caps
+from shaulacleaner import config, settings
+from shaulacleaner.engine import autopilot, weekly
+from shaulacleaner.platform import caps
 from tests import windows_only
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -132,7 +132,7 @@ class Base(unittest.TestCase):
                 mock.patch.object(autopilot, "fullscreen_state", return_value=0),
                 mock.patch.object(autopilot, "_quiet_now", return_value=False),
                 mock.patch.dict(weekly._hooks, clear=True)]
-        from stellarhub.engine import health, profiles
+        from shaulacleaner.engine import health, profiles
         pats += [mock.patch.object(health, "headline", side_effect=lambda d=7: self.headline),
                  mock.patch.object(health, "alert", side_effect=lambda: self.alert),
                  mock.patch.object(health, "summary", return_value={"rows": []}),
@@ -142,7 +142,7 @@ class Base(unittest.TestCase):
             p.start()
             self.addCleanup(p.stop)
         weekly.attach(emit=lambda e, d: self.calls.append(("emit", e, d)),
-                      notify=lambda text, title="StellarHub", on_click=None: self.calls.append(("notify", text, title, on_click)),
+                      notify=lambda text, title="ShaulaCleaner", on_click=None: self.calls.append(("notify", text, title, on_click)),
                       is_shown=lambda: self.shown, open_sheet=lambda kind: self.calls.append(("open_sheet", kind)))
 
     def state(self):
@@ -237,7 +237,7 @@ class Due(Base):
 
     def test_not_while_away_in_quiet_hours_in_full_screen_or_gaming(self):
         self.started(MONTH_AGO)
-        from stellarhub.engine import profiles
+        from shaulacleaner.engine import profiles
         for p in (mock.patch.object(autopilot, "idle_seconds", return_value=601),
                   mock.patch.object(autopilot, "_quiet_now", return_value=True),
                   mock.patch.object(autopilot, "fullscreen_state", return_value=3)):
@@ -250,9 +250,9 @@ class Due(Base):
         self.assertEqual(len(self.state()["reports"]), 1)
 
     def test_any_profile_with_calm_on_waits(self):
-        """Calm StellarHub is a switch of both profiles: Quiet with it on waits as Gaming does."""
+        """Calm ShaulaCleaner is a switch of both profiles: Quiet with it on waits as Gaming does."""
         self.started(MONTH_AGO)
-        from stellarhub.engine import profiles
+        from shaulacleaner.engine import profiles
         with mock.patch.object(profiles, "active", return_value="quiet"), mock.patch.object(profiles, "calm", return_value=True):
             self.assertIsNone(self.tick(SUNDAY))
         with mock.patch.object(profiles, "active", return_value="quiet"), mock.patch.object(profiles, "calm", return_value=False):
@@ -297,7 +297,7 @@ class Due(Base):
         rep = self.tick(SUNDAY)
         n = [c for c in self.calls if c[0] == "notify"]
         self.assertEqual(len(n), 1)
-        self.assertEqual(n[0][1:3], ("1.5 GB freed, 3 scheduled task runs.", "Your week with StellarHub"))
+        self.assertEqual(n[0][1:3], ("1.5 GB freed, 3 scheduled task runs.", "Your week with ShaulaCleaner"))
         n[0][3]()                                                     # the click
         self.assertIn(("open_sheet", "weekly"), self.calls)
         self.assertIn(("emit", "weekly", {"kind": "ready", "id": rep["id"], "toast": False}), self.calls)
@@ -413,7 +413,7 @@ class Content(Base):
         existed on macOS / Linux (caps.py), so those tips were never picked there. The updates tip stays (Program Updater);
         since 4.3.0 the Optimizer's Cleanup is there too, so "Clean up" comes next."""
         now = SUNDAY
-        from stellarhub.engine import health
+        from shaulacleaner.engine import health
         s = {"pending": {"apps": {"n": 3, "at": int(now * 1000)}, "junk": {"n": 9.5, "at": int(now * 1000)}}, "autopilotRoutines": []}
         for os_name in ("linux", "macos"):
             with mock.patch.object(caps, "OS", os_name), \
@@ -435,7 +435,7 @@ class Content(Base):
         self.assertEqual(weekly.pick_tip(s, now), {"k": "restore"})
         s["activity"][0]["at"] = int((now - 3 * DAY) * 1000)
         self.assertIsNone(weekly.pick_tip(s, now))
-        from stellarhub.engine import health, wmi
+        from shaulacleaner.engine import health, wmi
         with mock.patch.object(config, "is_admin", return_value=True), \
                 mock.patch.object(wmi, "query", return_value=[{"SequenceNumber": 1, "CreationTime": "20261001120000.000000+000"}]):
             self.assertEqual(weekly.pick_tip({"autopilotRoutines": s["autopilotRoutines"]}, now), {"k": "restore"})
@@ -446,7 +446,7 @@ class Content(Base):
             self.assertIsNone(weekly.pick_tip(s, now, "boot"))
 
     def test_a_failing_source_never_stops_the_report(self):
-        from stellarhub.engine import health
+        from shaulacleaner.engine import health
         with mock.patch.object(health, "alert", side_effect=RuntimeError("boom")), \
                 mock.patch.object(health, "headline", side_effect=RuntimeError("boom")):
             self.assertEqual(weekly.pick_tip({"pending": {"apps": {"n": 1, "at": int(SUNDAY * 1000)}}}, SUNDAY), {"k": "updates", "v": 1})
@@ -529,9 +529,9 @@ def run_node(code):
         src = os.path.join(d, "t.js")
         with open(src, "w", encoding="utf-8") as fh:
             fh.write(DOM + SETUP + "(async () => {\n" + code + "\n})().catch(e => { console.log(String(e && e.stack || e)); process.exit(3); });")
-        env = dict(os.environ, MINISHEET_JS=os.path.join(ROOT, "stellarhub", "ui", "js", "minisheet.js"),
-                   WEEKLY_JS=os.path.join(ROOT, "stellarhub", "ui", "js", "weekly.js"),
-                   WEEKLY_RU=os.path.join(ROOT, "stellarhub", "ui", "i18n", "ru", "weekly.json"))
+        env = dict(os.environ, MINISHEET_JS=os.path.join(ROOT, "shaulacleaner", "ui", "js", "minisheet.js"),
+                   WEEKLY_JS=os.path.join(ROOT, "shaulacleaner", "ui", "js", "weekly.js"),
+                   WEEKLY_RU=os.path.join(ROOT, "shaulacleaner", "ui", "i18n", "ru", "weekly.json"))
         r = subprocess.run(["node", src], capture_output=True, text=True, encoding="utf-8", timeout=60, env=env)
     finally:
         shutil.rmtree(d, True)
@@ -596,7 +596,7 @@ class Interface(unittest.TestCase):
         """)
         self.assertFalse(out["before"])                        # no report yet: no palette action
         self.assertTrue(out["after"])
-        self.assertEqual(out["t0"], [["Your week with StellarHub", "View"]])
+        self.assertEqual(out["t0"], [["Your week with ShaulaCleaner", "View"]])
         self.assertEqual(out["r0"][0][0], "Weekly report ready")
         self.assertEqual((out["r0"][0][1]["go"], out["r0"][0][1]["x"]), ("weekly", {"k": "report", "id": "2026-W48"}))
         s = out["s"]
@@ -728,7 +728,7 @@ class Wiring(unittest.TestCase):
     """The places it plugs into (and nothing more): the logActivity field and cap, the call sites, the Scheduled Tasks row."""
 
     def read(self, *p):
-        with open(os.path.join(ROOT, "stellarhub", "ui", *p), encoding="utf-8") as fh:
+        with open(os.path.join(ROOT, "shaulacleaner", "ui", *p), encoding="utf-8") as fh:
             return fh.read()
 
     def test_log_activity_keeps_x_and_60_entries(self):

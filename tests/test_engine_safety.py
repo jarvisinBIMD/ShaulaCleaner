@@ -11,11 +11,11 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import benchmark as B
-from stellarhub.engine import drivers as D
-from stellarhub.engine import ps
-from stellarhub.engine import updater as U
-from stellarhub.engine.jobs import Cancelled, Job
+from shaulacleaner.engine import benchmark as B
+from shaulacleaner.engine import drivers as D
+from shaulacleaner.engine import ps
+from shaulacleaner.engine import updater as U
+from shaulacleaner.engine.jobs import Cancelled, Job
 
 
 class QuietJob(Job):

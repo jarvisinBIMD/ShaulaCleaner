@@ -12,8 +12,8 @@ import unittest
 from array import array
 from unittest import mock
 
-from stellarhub.engine import ntfs
-from stellarhub.engine.ntfs import (ATTR_HDR, EPOCH, F_CLOUD, F_DIR, F_NAMED, F_NOTLINK, F_REPARSE, F_USED, FA_CLOUD,
+from shaulacleaner.engine import ntfs
+from shaulacleaner.engine.ntfs import (ATTR_HDR, EPOCH, F_CLOUD, F_DIR, F_NAMED, F_NOTLINK, F_REPARSE, F_USED, FA_CLOUD,
                                     FA_REPARSE, KEEP_NAME_BYTES, LINK_TAGS, MAX_SIZE, REF_MASK, U16, U32, U64, _KEEP,
                                     _fixup, _segments)
 from tests.test_ntfs_hardening import reseal, volume_with

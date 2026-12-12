@@ -35,7 +35,7 @@ class MiniSheet(unittest.TestCase):
         src = os.path.join(d, "t.js")
         with open(src, "w", encoding="utf-8") as fh:
             fh.write(DOM + SETUP + "(async () => {\n" + code + "\n})().catch(e => { console.log(String(e && e.stack || e)); process.exit(3); });")
-        env = dict(os.environ, MINISHEET_JS=os.path.join(ROOT, "stellarhub", "ui", "js", "minisheet.js"))
+        env = dict(os.environ, MINISHEET_JS=os.path.join(ROOT, "shaulacleaner", "ui", "js", "minisheet.js"))
         r = subprocess.run(["node", src], capture_output=True, text=True, encoding="utf-8", timeout=60, env=env)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return json.loads(r.stdout)

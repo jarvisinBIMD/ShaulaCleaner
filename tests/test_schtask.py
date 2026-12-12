@@ -1,5 +1,5 @@
-"""StellarHub's scheduled tasks must start on battery, never be ended after 72 hours and run at normal priority
-(Windows' defaults for `schtasks /create /tr` did all three wrong: with "Always open as administrator" StellarHub
+"""ShaulaCleaner's scheduled tasks must start on battery, never be ended after 72 hours and run at normal priority
+(Windows' defaults for `schtasks /create /tr` did all three wrong: with "Always open as administrator" ShaulaCleaner
 didn't open at all on a laptop running on battery)."""
 import ctypes
 import os
@@ -9,8 +9,8 @@ import uuid
 from unittest import mock
 from xml.dom import minidom
 
-from stellarhub import schtask
-from stellarhub.engine import selfupdate as su
+from shaulacleaner import schtask
+from shaulacleaner.engine import selfupdate as su
 
 OLD_TASK = """<Task><Settings><DisallowStartIfOnBatteries>true</DisallowStartIfOnBatteries>
 <StopIfGoingOnBatteries>true</StopIfGoingOnBatteries><ExecutionTimeLimit>PT72H</ExecutionTimeLimit>
@@ -23,14 +23,14 @@ def _text(dom, tag):
 
 class Xml(unittest.TestCase):
     def test_runs_on_battery_without_time_limit_at_normal_priority(self):
-        x = schtask.task_xml(r"C:\Program Files\StellarHub\StellarHub.exe", "--from-task", "Opens & more")
+        x = schtask.task_xml(r"C:\Program Files\ShaulaCleaner\ShaulaCleaner.exe", "--from-task", "Opens & more")
         dom = minidom.parseString(x.split("?>", 1)[1])
         self.assertEqual(_text(dom, "DisallowStartIfOnBatteries"), "false")
         self.assertEqual(_text(dom, "StopIfGoingOnBatteries"), "false")
         self.assertEqual(_text(dom, "ExecutionTimeLimit"), "PT0S")
         self.assertEqual(_text(dom, "Priority"), "4")
         self.assertEqual(_text(dom, "RunLevel"), "HighestAvailable")
-        self.assertEqual(_text(dom, "Command"), r"C:\Program Files\StellarHub\StellarHub.exe")
+        self.assertEqual(_text(dom, "Command"), r"C:\Program Files\ShaulaCleaner\ShaulaCleaner.exe")
         self.assertEqual(_text(dom, "Description"), "Opens & more")  # escaped in the XML, intact once read
 
     def test_old_tasks_are_noticed(self):
@@ -64,12 +64,12 @@ class UpdaterFallsBack(unittest.TestCase):
         self.assertEqual(r["mode"], "task")
 
 
-@unittest.skipUnless(os.environ.get("STELLARHUB_SYSTEM_TESTS") == "1" and ctypes.windll.shell32.IsUserAnAdmin(),
-                     "creates a real scheduled task: only on request (STELLARHUB_SYSTEM_TESTS=1, as administrator); "
+@unittest.skipUnless(os.environ.get("SHAULACLEANER_SYSTEM_TESTS") == "1" and ctypes.windll.shell32.IsUserAnAdmin(),
+                     "creates a real scheduled task: only on request (SHAULACLEANER_SYSTEM_TESTS=1, as administrator); "
                      "the suite never changes the system")
 class RealTask(unittest.TestCase):
     def test_windows_accepts_the_task_and_keeps_the_settings(self):
-        name = rf"StellarHubTest\t{uuid.uuid4().hex[:8]}"
+        name = rf"ShaulaCleanerTest\t{uuid.uuid4().hex[:8]}"
         exe = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "cmd.exe")
         try:
             self.assertTrue(schtask.create(name, exe, "/c exit 0", "test task"))
@@ -79,7 +79,7 @@ class RealTask(unittest.TestCase):
             self.assertFalse(schtask.outdated(got))
         finally:
             subprocess.run(["schtasks", "/delete", "/tn", name, "/f"], capture_output=True)
-            subprocess.run(["schtasks", "/delete", "/tn", "StellarHubTest", "/f"], capture_output=True)
+            subprocess.run(["schtasks", "/delete", "/tn", "ShaulaCleanerTest", "/f"], capture_output=True)
 
 
 if __name__ == "__main__":

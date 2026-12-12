@@ -3,7 +3,7 @@ light themes (Star chart, Dawn, Zenith), every tab of every module, Home in both
 palette and the dialogs. On each visible element: no dark surface (a background darker than the daylight ground) and no
 light text on a light ground. Device pictures that are physical things (the 3D view, the monitor drawings, Device
 Tester's test screens, app and file-type color chips) are allowed. Heavy (a browser, a few minutes): runs only with
-STELLARHUB_UI_SWEEP=1 and Playwright + Edge installed."""
+SHAULACLEANER_UI_SWEEP=1 and Playwright + Edge installed."""
 import functools
 import http.server
 import json
@@ -16,7 +16,7 @@ import time
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 EDGE = r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
 
 SWEEP = r"""() => {
@@ -43,7 +43,7 @@ SWEEP = r"""() => {
 }"""
 
 
-@unittest.skipUnless(os.environ.get("STELLARHUB_UI_SWEEP") == "1" and os.path.exists(EDGE), "set STELLARHUB_UI_SWEEP=1 (needs Edge and Playwright)")
+@unittest.skipUnless(os.environ.get("SHAULACLEANER_UI_SWEEP") == "1" and os.path.exists(EDGE), "set SHAULACLEANER_UI_SWEEP=1 (needs Edge and Playwright)")
 class LightSweep(unittest.TestCase):
     def test_nothing_is_left_dark(self):
         from playwright.sync_api import sync_playwright

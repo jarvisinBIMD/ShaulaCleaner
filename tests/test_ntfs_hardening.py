@@ -11,7 +11,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import ntfs
+from shaulacleaner.engine import ntfs
 from tests.test_ntfs_mft import (CL, CLAIMED, GB, REC, SECTOR, SEQ_MFT, alist_entry, build, file_name, layout_of, mft_data,
                                  nonresident, pad8, read_of, record, resident, runlist, std_info)
 

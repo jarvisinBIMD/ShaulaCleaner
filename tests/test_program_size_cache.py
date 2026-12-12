@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine.removal import programs as pm
+from shaulacleaner.engine.removal import programs as pm
 
 
 class SizeCache(unittest.TestCase):

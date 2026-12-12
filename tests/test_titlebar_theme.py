@@ -3,7 +3,7 @@ theme and the mode; it follows the theme's --void in the mode in use now, as the
 import unittest
 from unittest import mock
 
-from stellarhub import winmgr
+from shaulacleaner import winmgr
 
 
 class TitleBarFollowsTheTheme(unittest.TestCase):

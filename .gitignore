@@ -10,12 +10,12 @@ build/
 dist/
 .buildenv/
 *.spec
-!packaging/StellarHub.spec
-!packaging/StellarHub-macos.spec
-!packaging/StellarHub-linux.spec
+!packaging/ShaulaCleaner.spec
+!packaging/ShaulaCleaner-macos.spec
+!packaging/ShaulaCleaner-linux.spec
 
-# one-request translation bundles (stellarhub/i18n.py build_bundles; the build and every source start make them)
-stellarhub/ui/i18n/_bundle/
+# one-request translation bundles (shaulacleaner/i18n.py build_bundles; the build and every source start make them)
+shaulacleaner/ui/i18n/_bundle/
 
 # editores y sistema
 .vscode/
@@ -28,5 +28,5 @@ desktop.ini
 !tests/fixtures/*.log
 
 # release signing key (tools/release_sign.py keeps it outside the repo; this is a safety net)
-.stellarhub-release/
+.shaulacleaner-release/
 *.key

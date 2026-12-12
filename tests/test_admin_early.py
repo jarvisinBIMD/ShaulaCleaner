@@ -11,9 +11,9 @@ import time
 import unittest
 from unittest import mock
 
-os.environ["STELLARHUB_NO_DIALOGS"] = "1"
+os.environ["SHAULACLEANER_NO_DIALOGS"] = "1"
 
-from stellarhub import app, elevation, startup  # noqa: E402
+from shaulacleaner import app, elevation, startup  # noqa: E402
 
 
 class Early(unittest.TestCase):
@@ -42,7 +42,7 @@ class Early(unittest.TestCase):
               mock.patch.object(elevation, "elevated_copy_started", side_effect=copy_started),
               mock.patch.object(elevation, "_copy_started_since", return_value=True),
               mock.patch.object(elevation, "_hand_over_splash", return_value=None),
-              mock.patch.object(sys, "argv", argv or ["StellarHub.exe"])]
+              mock.patch.object(sys, "argv", argv or ["ShaulaCleaner.exe"])]
         for p in ps:
             p.start()
             self.addCleanup(p.stop)
@@ -55,7 +55,7 @@ class Early(unittest.TestCase):
                                       ("wait", elevation.EARLY_WAIT)])
 
     def test_not_wanted_or_already_running_does_nothing(self):
-        for kw in ({"wants": False}, {"running": True}, {"argv": ["StellarHub.exe", "--wait-pid", "1"]}):
+        for kw in ({"wants": False}, {"running": True}, {"argv": ["ShaulaCleaner.exe", "--wait-pid", "1"]}):
             self.calls.clear()
             with self.subTest(**{k: str(v) for k, v in kw.items()}):
                 self.patches(**kw)
@@ -111,7 +111,7 @@ class Early(unittest.TestCase):
         d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, d, True)
         note = os.path.join(d, "sub", "start-hidden")
-        self.patches(argv=["StellarHub.exe", "--tray"])
+        self.patches(argv=["ShaulaCleaner.exe", "--tray"])
         seen = []
         with mock.patch.object(elevation, "START_HIDDEN", note), \
                 mock.patch.object(elevation, "_run_task", side_effect=lambda n: (seen.append(os.path.exists(note)), True)[1]):
@@ -120,7 +120,7 @@ class Early(unittest.TestCase):
 
     def test_the_task_runs_through_the_task_schedulers_interface(self):
         """no schtasks.exe (nor any other process) for the run"""
-        with mock.patch("stellarhub.schtask.run", return_value=True) as run, \
+        with mock.patch("shaulacleaner.schtask.run", return_value=True) as run, \
                 mock.patch("subprocess.run", side_effect=AssertionError("no process")), \
                 mock.patch("subprocess.Popen", side_effect=AssertionError("no process")):
             self.assertTrue(elevation._run_task(elevation.ADMIN_TASK))
@@ -134,7 +134,7 @@ class StartOrder(unittest.TestCase):
 
     def test_main_decides_before_the_prefetch_and_the_start_screen(self):
         order = []
-        launch = startup.Launch(["StellarHub.exe"])
+        launch = startup.Launch(["ShaulaCleaner.exe"])
         with mock.patch.object(startup, "run_command", return_value=False), \
                 mock.patch.object(startup, "prepare", side_effect=lambda: (order.append("prepare"), launch)[1]), \
                 mock.patch.object(startup, "elevate_early", side_effect=lambda l: (order.append("early"), True)[1]), \
@@ -147,20 +147,20 @@ class StartOrder(unittest.TestCase):
 
     def test_a_handed_over_copy_never_decides_early(self):
         with mock.patch.object(elevation, "elevate_early") as early:
-            self.assertFalse(startup.elevate_early(startup.Launch(["StellarHub.exe", "--from-task"])))
-            self.assertFalse(startup.elevate_early(startup.Launch(["StellarHub.exe", "--wait-pid", "4"])))
+            self.assertFalse(startup.elevate_early(startup.Launch(["ShaulaCleaner.exe", "--from-task"])))
+            self.assertFalse(startup.elevate_early(startup.Launch(["ShaulaCleaner.exe", "--wait-pid", "4"])))
         early.assert_not_called()
 
     def test_an_error_leaves_the_decision_to_the_usual_path(self):
         elevation._early["route"] = "task"
         with mock.patch.object(elevation, "elevate_early", side_effect=OSError("boom")):
-            self.assertFalse(startup.elevate_early(startup.Launch(["StellarHub.exe"])))
+            self.assertFalse(startup.elevate_early(startup.Launch(["ShaulaCleaner.exe"])))
         self.assertEqual(elevation._early, {})
 
     def test_the_decision_imports_nothing_heavy(self):
         """what elevate_early reaches must not pull in the start screen, pywebview or the engine"""
         import subprocess
-        code = ("import sys; from unittest import mock; from stellarhub import elevation;"
+        code = ("import sys; from unittest import mock; from shaulacleaner import elevation;"
                 "before = set(sys.modules);"
                 "p = [mock.patch.object(elevation, 'wants_elevation', return_value=True),"
                 "     mock.patch.object(elevation.instance, 'mutex_exists', return_value=False),"
@@ -172,11 +172,11 @@ class StartOrder(unittest.TestCase):
                 "assert elevation.elevate_early();"
                 "new = set(sys.modules) - before;"
                 "bad = sorted(m for m in new if m.split('.')[0] in ('webview', 'PIL', 'tkinter', 'clr', 'pythonnet') "
-                "or m in ('stellarhub.splash', 'stellarhub.app', 'stellarhub.api') or m.startswith('stellarhub.engine'));"
+                "or m in ('shaulacleaner.splash', 'shaulacleaner.app', 'shaulacleaner.api') or m.startswith('shaulacleaner.engine'));"
                 "print(bad)")
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=root, timeout=60,
-                           env=dict(os.environ, STELLARHUB_NO_SPLASH="1"))
+                           env=dict(os.environ, SHAULACLEANER_NO_SPLASH="1"))
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(r.stdout.strip().splitlines()[-1], "[]")
 

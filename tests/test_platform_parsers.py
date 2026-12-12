@@ -10,10 +10,10 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub.platform.linux import hwinfo as lhw
-from stellarhub.platform.linux import sensors as lsn
-from stellarhub.platform.macos import hwinfo as mhw
-from stellarhub.platform.macos import sensors as msn
+from shaulacleaner.platform.linux import hwinfo as lhw
+from shaulacleaner.platform.linux import sensors as lsn
+from shaulacleaner.platform.macos import hwinfo as mhw
+from shaulacleaner.platform.macos import sensors as msn
 
 FIX = os.path.join(os.path.dirname(__file__), "fixtures", "platform")
 GB = 1024 ** 3

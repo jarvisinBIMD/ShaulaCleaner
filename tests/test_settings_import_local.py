@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub import config, settings
+from shaulacleaner import config, settings
 from tests.test_round10d import node
 from tests.test_ui_dialogs import read
 
@@ -42,7 +42,7 @@ class ImportNotSaved(unittest.TestCase):
         self.addCleanup(p.stop)
 
     def test_a_file_that_cant_be_read_now_imports_nothing(self):
-        from stellarhub.api.settings_api import SettingsApi
+        from shaulacleaner.api.settings_api import SettingsApi
         shared = os.path.join(self.d, "shared.json")
         with open(shared, "w", encoding="utf-8") as fh:
             json.dump({"theme": "light"}, fh)

@@ -12,7 +12,7 @@ import threading
 import unittest
 from unittest import mock
 
-from stellarhub.engine import secstatus
+from shaulacleaner.engine import secstatus
 
 k32 = ctypes.WinDLL("kernel32")
 k32.GetCurrentThread.restype = ctypes.c_void_p

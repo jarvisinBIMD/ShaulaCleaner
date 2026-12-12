@@ -8,7 +8,7 @@ import unittest
 import winreg
 from unittest import mock
 
-from stellarhub.engine import backups as B
+from shaulacleaner.engine import backups as B
 
 GUID_C = "56580811-b55b-450b-bb57-22893f4cf5b3"
 GUID_D = "91657175-2175-4660-bd85-9f82825c23ac"
@@ -60,13 +60,13 @@ class Parsers(unittest.TestCase):
 
     def test_restore_points(self):
         rows = [{"seq": 27, "desc": "Automatic Restore Point", "type": 7, "t": "20261028170600.000000-000"},
-                {"SequenceNumber": "31", "Description": "StellarHub: before installing drivers", "RestorePointType": 10,
+                {"SequenceNumber": "31", "Description": "ShaulaCleaner: before installing drivers", "RestorePointType": 10,
                  "CreationTime": "20261118120600.000000-000"},
                 {"seq": None, "desc": "broken"}, "junk"]
         pts = B.parse_restore_points(rows)
         self.assertEqual([p["seq"] for p in pts], [31, 27])
         self.assertEqual(pts[0]["type"], 10)
-        self.assertEqual(pts[0]["desc"], "StellarHub: before installing drivers")
+        self.assertEqual(pts[0]["desc"], "ShaulaCleaner: before installing drivers")
         self.assertIsNotNone(pts[1]["t"])
         self.assertEqual(B.parse_restore_points(None), [])
 

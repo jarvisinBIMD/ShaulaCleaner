@@ -1,7 +1,7 @@
-"""End-to-end test of StellarHub's own update on macOS and Linux, with BUILT programs (4.0.0, phase 3; CI only).
+"""End-to-end test of ShaulaCleaner's own update on macOS and Linux, with BUILT programs (4.0.0, phase 3; CI only).
 
 An older version (X-1), built from this source with a TEST public key added to TRUSTED_KEYS, updates itself to the
-real build of version X, which a local web server offers as the latest release (STELLARHUB_UPDATE_URL, like the
+real build of version X, which a local web server offers as the latest release (SHAULACLEANER_UPDATE_URL, like the
 Windows tests); the release files are signed in the runner with that test key, never with the real one.
 
     python tools/update_e2e.py keygen SEED_FILE                 a throwaway key: SEED_FILE (outside the repository),
@@ -15,7 +15,7 @@ Windows tests); the release files are signed in the runner with that test key, n
      and changes nothing;
   2. this system's file with a signature made for another file name: the updater refuses it ("signature") and changes
      nothing;
-  3. the real update, as the interface does it: the old program starts with its window (STELLARHUB_SMOKE), and a
+  3. the real update, as the interface does it: the old program starts with its window (SHAULACLEANER_SMOKE), and a
      script in its page calls selfupdate.check, start, state until "ready", and finish; the old app closes, the new
      version opens by itself (the AppImage replaced in place; the .app swapped by --finish-update) and reports its own
      start (version X, the page ready, no page errors, nothing newer to take); the AppImage file / the bundle now is X.
@@ -37,8 +37,8 @@ import functools
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from stellarhub import ed25519  # noqa: E402
-from stellarhub.engine import selfupdate as su  # noqa: E402
+from shaulacleaner import ed25519  # noqa: E402
+from shaulacleaner.engine import selfupdate as su  # noqa: E402
 
 PAGE_JS = r"""
 (async () => {
@@ -101,13 +101,13 @@ def cmd_make_old(a):
         raise SystemExit("make-old changes this checkout (version, trusted keys): it runs only on GitHub Actions.")
     if not re.fullmatch(r"[0-9a-f]{64}", a.pubkey):
         raise SystemExit("--pubkey: 64 hex digits")
-    init = os.path.join(ROOT, "stellarhub", "__init__.py")
+    init = os.path.join(ROOT, "shaulacleaner", "__init__.py")
     src = open(init, encoding="utf-8").read()
     ver = re.search(r'VERSION = "(.+)"', src).group(1)
     old = lower(ver)
     with open(init, "w", encoding="utf-8") as fh:
         fh.write(src.replace(f'VERSION = "{ver}"', f'VERSION = "{old}"', 1))
-    eng = os.path.join(ROOT, "stellarhub", "engine", "selfupdate.py")
+    eng = os.path.join(ROOT, "shaulacleaner", "engine", "selfupdate.py")
     src = open(eng, encoding="utf-8").read()
     new = src.replace("TRUSTED_KEYS = [", f'TRUSTED_KEYS = [\n    "{a.pubkey}",  # update_e2e.py: a TEST key (CI only)', 1)
     if new == src:
@@ -184,12 +184,12 @@ def cmd_run(a):
         raise SystemExit(f"{new_name} is not a {a.kind} release file")
     ver = m.group(1)
     new_sha = sha256(a.new)
-    work = os.path.realpath(tempfile.mkdtemp(prefix="stellarhub_update_e2e_"))
+    work = os.path.realpath(tempfile.mkdtemp(prefix="shaulacleaner_update_e2e_"))
     apps, srv_dir = os.path.join(work, "Apps"), os.path.join(work, "srv")
     os.makedirs(apps)
     os.makedirs(srv_dir)
     if a.kind == "appimage":
-        target = os.path.join(apps, "StellarHub.AppImage")
+        target = os.path.join(apps, "ShaulaCleaner.AppImage")
         shutil.copyfile(a.old, target)
         os.chmod(target, 0o755)
         program = target
@@ -197,9 +197,9 @@ def cmd_run(a):
         def installed_version():
             return "new" if sha256(target) == new_sha else "old"
     else:
-        target = os.path.join(apps, "StellarHub.app")
+        target = os.path.join(apps, "ShaulaCleaner.app")
         subprocess.run(["ditto", a.old, target], check=True)
-        program = os.path.join(target, "Contents", "MacOS", "StellarHub")
+        program = os.path.join(target, "Contents", "MacOS", "ShaulaCleaner")
 
         def installed_version():
             import plistlib
@@ -207,9 +207,9 @@ def cmd_run(a):
                 return "new" if plistlib.load(fh).get("CFBundleShortVersionString") == ver else "old"
     srv = Server(srv_dir)
     upd = os.path.join(work, "update")
-    env = dict(os.environ, STELLARHUB_ISOLATED="1", STELLARHUB_PORTABLE="1",
-               STELLARHUB_PORTABLE_DATA=os.path.join(work, "data"), STELLARHUB_NO_DIALOGS="1", STELLARHUB_NO_SPLASH="1",
-               STELLARHUB_UPDATE_DIR=upd, PYTHONUNBUFFERED="1")
+    env = dict(os.environ, SHAULACLEANER_ISOLATED="1", SHAULACLEANER_PORTABLE="1",
+               SHAULACLEANER_PORTABLE_DATA=os.path.join(work, "data"), SHAULACLEANER_NO_DIALOGS="1", SHAULACLEANER_NO_SPLASH="1",
+               SHAULACLEANER_UPDATE_DIR=upd, PYTHONUNBUFFERED="1")
     bad = []
 
     def state():
@@ -221,7 +221,7 @@ def cmd_run(a):
 
     def updater(url, label):
         shutil.rmtree(upd, ignore_errors=True)
-        e = dict(env, STELLARHUB_UPDATE_URL=url)
+        e = dict(env, SHAULACLEANER_UPDATE_URL=url)
         t0 = time.monotonic()
         r = subprocess.run([program, "--self-update"], env=e, cwd=work, stdin=subprocess.DEVNULL,
                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=600)
@@ -233,8 +233,8 @@ def cmd_run(a):
 
     # 1. only other systems' files: nothing for this copy
     others = {n: f"not for this system {n}".encode() for n in
-              (f"StellarHub-Setup-{ver}.exe", f"StellarHub-Portable-{ver}.zip", f"StellarHub-{ver}-macos-arm64.zip",
-               f"StellarHub-{ver}-macos-arm64.dmg", f"StellarHub-{ver}-x86_64.AppImage", f"stellarhub_{ver}_amd64.deb")
+              (f"ShaulaCleaner-Setup-{ver}.exe", f"ShaulaCleaner-Portable-{ver}.zip", f"ShaulaCleaner-{ver}-macos-arm64.zip",
+               f"ShaulaCleaner-{ver}-macos-arm64.dmg", f"ShaulaCleaner-{ver}-x86_64.AppImage", f"shaulacleaner_{ver}_amd64.deb")
               if n != new_name and not (a.kind == "macos" and n.endswith(".zip") and "macos" in n)}
     url = srv.offer(ver, others, {n: sign(seed, n, ver, hashlib.sha256(d).hexdigest()) for n, d in others.items()})
     code, st = updater(url, "only other systems' files")
@@ -242,7 +242,7 @@ def cmd_run(a):
         bad.append(f"other systems' files: expected uptodate and nothing changed, got {st}")
 
     # 2. this system's file, signed for another name
-    wrong = "stellarhub_%s_amd64.deb" % ver if a.kind != "deb" else f"StellarHub-{ver}-x86_64.AppImage"
+    wrong = "shaulacleaner_%s_amd64.deb" % ver if a.kind != "deb" else f"ShaulaCleaner-{ver}-x86_64.AppImage"
     url = srv.offer(ver, {new_name: a.new}, {new_name: sign(seed, wrong, ver, new_sha)})
     code, st = updater(url, "signature of another file name")
     # (the state file is what the app reads; the updater's exit code is not passed on by startup.py, on any system)
@@ -255,8 +255,8 @@ def cmd_run(a):
     report, js = os.path.join(work, "report.json"), os.path.join(work, "update.js")
     with open(js, "w", encoding="utf-8") as fh:
         fh.write(PAGE_JS)
-    e = dict(env, STELLARHUB_UPDATE_URL=url, STELLARHUB_SMOKE="1", STELLARHUB_SMOKE_OUT=report,
-             STELLARHUB_SMOKE_JS=js, STELLARHUB_SMOKE_TIMEOUT="420")
+    e = dict(env, SHAULACLEANER_UPDATE_URL=url, SHAULACLEANER_SMOKE="1", SHAULACLEANER_SMOKE_OUT=report,
+             SHAULACLEANER_SMOKE_JS=js, SHAULACLEANER_SMOKE_TIMEOUT="420")
     log_path = os.path.join(work, "old-app.log")
     t0 = time.monotonic()
     with open(log_path, "wb") as log:
@@ -312,7 +312,7 @@ def cmd_run(a):
         time.sleep(1)
     left = our_processes(apps)
     if left:
-        bad.append(f"{len(left)} StellarHub process(es) still running after the new version's report")
+        bad.append(f"{len(left)} ShaulaCleaner process(es) still running after the new version's report")
         for p in left:
             try:
                 p.kill()
@@ -321,7 +321,7 @@ def cmd_run(a):
     if installed_version() != "new":
         bad.append("the installed program is still the old version")
     if a.kind == "macos":
-        leftovers = sorted(f for f in os.listdir(apps) if f != "StellarHub.app")
+        leftovers = sorted(f for f in os.listdir(apps) if f != "ShaulaCleaner.app")
         if leftovers:
             bad.append(f"left beside the bundle: {leftovers}")
         if state().get("st") != "done":
@@ -352,7 +352,7 @@ def main(argv=None):
     o.add_argument("--pubkey", required=True)
     r = sub.add_parser("run")
     r.add_argument("--kind", choices=("appimage", "macos"), required=True)
-    r.add_argument("--old", required=True, help="the older version: its AppImage, or its StellarHub.app")
+    r.add_argument("--old", required=True, help="the older version: its AppImage, or its ShaulaCleaner.app")
     r.add_argument("--new", required=True, help="the release file of the new version")
     r.add_argument("--seed", required=True)
     a = ap.parse_args(argv)

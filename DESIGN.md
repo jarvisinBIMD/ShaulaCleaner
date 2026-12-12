@@ -1,5 +1,5 @@
 ---
-name: StellarHub
+name: ShaulaCleaner
 description: Orbital, observatory glass edition. A deep-space control center for Windows.
 colors:
   void: "#060A14"
@@ -144,13 +144,13 @@ components:
     height: "26px"
 ---
 
-# StellarHub design system ("Orbital", observatory glass edition)
+# ShaulaCleaner design system ("Orbital", observatory glass edition)
 
 ## Overview
 A deep-space control center. The sky is alive (animated starfield, nebula wash, shooting stars, a warp camera between
 Home and the modules); the work sits on dark, lit glass in front of it. Operate surfaces are precise and calm; the
 brand lives in the details: the planet-with-orbit mark, coral and ice light, the wide Unbounded display face.
-Source of truth: `stellarhub/ui/css/base.css` (`:root` tokens) and `docs/UI_CONTRACT.md`.
+Source of truth: `shaulacleaner/ui/css/base.css` (`:root` tokens) and `docs/UI_CONTRACT.md`.
 
 ## Colors
 - Ground: `--void` (window) and `--deep` (glass). Three translucent raises for rows, hovers and pressed states.
@@ -257,13 +257,13 @@ button. Never a bare sentence in a blank panel.
 - JS springs (`SH.EASE.spring/soft/snappy`, `SH.Spring`) carry the orbital character on the dock, the camera, the
   3D view and the indicators, damped to about 0.85 so they settle.
 - Durations scale with `--f` (intensity and speed setting); 83-250 ms for controls, <= 500 ms for layers. At
-  intensity `min` nothing loops; hover moves a child, never the hovered box. Calm StellarHub (a profile) is `min`
+  intensity `min` nothing loops; hover moves a child, never the hovered box. Calm ShaulaCleaner (a profile) is `min`
   too, and the loading sonar is silent while it is on.
 - Liquid glass (an experiment, Settings > Animation, on by default): what you press sinks a few pixels and lights up
   from inside (an ice caustic under the pointer, a brighter rim), and comes back on a gentle spring; a long press on a
   dock icon peeks at the module, on a Home tile lifts it into its sheet; a Home tile pulled stretches like glass
   (at most ~16 px) and wobbles back, damped to about 0.3: the one deliberate overshoot. Off at intensity `min`, with
-  reduced motion and in Calm StellarHub; no light and no wobble with Lighter effects.
+  reduced motion and in Calm ShaulaCleaner; no light and no wobble with Lighter effects.
 
 ## Do's and Don'ts
 - Do keep stars in the gutters and glass over the content.

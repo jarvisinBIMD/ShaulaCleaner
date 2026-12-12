@@ -7,9 +7,9 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
-from stellarhub.engine import hangar as H
-from stellarhub.engine import jobs
-from stellarhub.engine import updater as U
+from shaulacleaner.engine import hangar as H
+from shaulacleaner.engine import jobs
+from shaulacleaner.engine import updater as U
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -189,7 +189,7 @@ class HangarSearch(unittest.TestCase):
         self.assertEqual((len(r["items"]), r["more"]), (40, 10))
 
     def test_the_page_shows_them_and_animates_only_the_new_rows(self):
-        js = read("stellarhub", "ui", "js", "modules", "hangar.js")
+        js = read("shaulacleaner", "ui", "js", "modules", "hangar.js")
         ws = js[js.index("async function wingetSearch"):js.index("function wingetSecHTML")]
         self.assertIn("SH.job(ID, 'search', [q], { onProgress })", ws)
         self.assertIn("m.data.partial", ws)

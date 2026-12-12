@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub.engine.removal import cleaner, paths, quarantine, safety, system
+from shaulacleaner.engine.removal import cleaner, paths, quarantine, safety, system
 
 
 def _write(path, data=b"x"):

@@ -12,11 +12,11 @@ from unittest import mock
 
 from tests import windows_only
 
-os.environ["STELLARHUB_NO_DIALOGS"] = "1"
-os.environ["STELLARHUB_NO_SPLASH"] = "1"
+os.environ["SHAULACLEANER_NO_DIALOGS"] = "1"
+os.environ["SHAULACLEANER_NO_SPLASH"] = "1"
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 PRESETS = [("#38BDF8", "#9ED6FF"), ("#FF7A66", "#9ED6FF"), ("#F4C26B", "#8FD3E8"), ("#2DD4BF", "#9ED6FF"),
            ("#FB7185", "#9ED6FF"), ("#C9D4E8", "#38BDF8")]
 
@@ -274,7 +274,7 @@ class HeadScripts(unittest.TestCase):
 
 class Engine(unittest.TestCase):
     def test_apps_light_reads_the_apps_theme(self):
-        from stellarhub import winmgr
+        from shaulacleaner import winmgr
 
         class Key:
             def __init__(self, v): self.v = v
@@ -293,7 +293,7 @@ class Engine(unittest.TestCase):
             self.assertIsNone(winmgr.apps_light())
 
     def test_mode_light_from_the_setting_and_windows(self):
-        from stellarhub import winmgr
+        from shaulacleaner import winmgr
         for apps, mode, want in ((True, "system", True), (False, "system", False), (None, "system", False),
                                  (True, "dark", False), (False, "light", True), (True, "bogus", True)):
             with mock.patch.object(winmgr, "system_light", return_value=apps):
@@ -302,7 +302,7 @@ class Engine(unittest.TestCase):
     @windows_only
     def test_on_windows_the_system_mode_is_the_apps_theme(self):
         """Match Windows reads the apps theme, as it always did (platform shell.system_dark asks apps_light)."""
-        from stellarhub import winmgr
+        from shaulacleaner import winmgr
         for apps in (True, False, None):
             with mock.patch.object(winmgr, "apps_light", return_value=apps):
                 self.assertIs(winmgr.system_light(), apps)
@@ -313,7 +313,7 @@ class Engine(unittest.TestCase):
         as base.css has them: it was #F3F6FB for every light theme (none has it) and Deep space's for Dusk and Eclipse,
         a band of another tone at every resize (#26)."""
         import re as _re
-        from stellarhub import config
+        from shaulacleaner import config
         with open(os.path.join(UI, "css", "base.css"), encoding="utf-8") as fh:
             css = fh.read()
 
@@ -330,14 +330,14 @@ class Engine(unittest.TestCase):
 
     def test_window_background_follows_the_theme(self):
         """Every window is made with its theme's color, and a theme chosen in Settings repaints the open ones."""
-        from stellarhub import settings, winmgr
-        from stellarhub.api import Api
+        from shaulacleaner import settings, winmgr
+        from shaulacleaner.api import Api
         with mock.patch.object(settings, "get", return_value={"theme": "dusk"}):
             self.assertEqual(winmgr.theme(), "dusk")
         with mock.patch.object(settings, "get", return_value={"theme": 5}):
             self.assertEqual(winmgr.theme(), "deep")
         for f in ("app.py", os.path.join("api", "tray_panel.py"), os.path.join("api", "widget.py")):
-            with open(os.path.join(ROOT, "stellarhub", f), encoding="utf-8") as fh:
+            with open(os.path.join(ROOT, "shaulacleaner", f), encoding="utf-8") as fh:
                 src = fh.read()
             self.assertIn("winmgr.theme())", src, f)
         api = Api()
@@ -352,8 +352,8 @@ class Engine(unittest.TestCase):
             acm.assert_not_called()
 
     def test_set_color_mode_reaches_every_window_and_the_frame(self):
-        from stellarhub import winmgr
-        from stellarhub.api import Api
+        from shaulacleaner import winmgr
+        from shaulacleaner.api import Api
         api = Api()
         api._window, api._widget, api._panel = object(), object(), None
         api._chrome = mock.MagicMock()
@@ -366,16 +366,16 @@ class Engine(unittest.TestCase):
             api.set_color_mode(False)
         self.assertFalse(winmgr.is_light())
 
-    @windows_only  # (chrome.py: StellarHub's own frame, Windows only: caps customChrome)
+    @windows_only  # (chrome.py: ShaulaCleaner's own frame, Windows only: caps customChrome)
     def test_chrome_edge_follows_the_mode(self):
-        from stellarhub import chrome
+        from shaulacleaner import chrome
         c = chrome.Chrome(window=None)
         self.assertEqual(c.border, chrome.BORDER)
         c.set_light(True)                      # not set up yet: only remembered
         self.assertEqual(c.border, chrome.BORDER_LIGHT)
 
     def test_windows_switching_is_told_once_and_the_frame_put_back(self):
-        from stellarhub import startup, winmgr
+        from shaulacleaner import startup, winmgr
         api = mock.MagicMock()
         api._light = False                     # the interface resolved Dark (chosen in Settings)
         seen = {"light": False}
@@ -390,14 +390,14 @@ class Engine(unittest.TestCase):
         api._emit_all.assert_not_called()
 
     def test_watcher_subscribes_and_survives_without_dotnet(self):
-        from stellarhub import startup
+        from shaulacleaner import startup
         api = mock.MagicMock()
         with mock.patch.dict("sys.modules", {"clr": None}):
             startup.watch_system_theme(api)    # no pythonnet: logged, never raised
 
     def test_info_says_the_apps_theme(self):
-        from stellarhub import winmgr
-        from stellarhub.api import Api
+        from shaulacleaner import winmgr
+        from shaulacleaner.api import Api
         with mock.patch.object(winmgr, "system_light", return_value=True):
             self.assertIs(Api().info()["appsLight"], True)
 

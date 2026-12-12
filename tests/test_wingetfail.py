@@ -1,4 +1,4 @@
-"""Why a winget install or update failed, in plain words (stellarhub/engine/wingetfail.py, used by Program Updater and
+"""Why a winget install or update failed, in plain words (shaulacleaner/engine/wingetfail.py, used by Program Updater and
 App Hangar): winget's return codes and the installer's exit codes, the installer's log (a trimmed copy of a real MSI
 log, tests/fixtures/winget_msi_1603_foxit.log: Foxit PDF Editor's update that failed with 1603 while its PDF printer
 was set up, with its update service holding a file), the safety rules for "Close X and retry" and the translations.
@@ -10,10 +10,10 @@ import shutil
 import tempfile
 import unittest
 
-from stellarhub import i18n
-from stellarhub.engine import hangar as h
-from stellarhub.engine import updater as u
-from stellarhub.engine import wingetfail as w
+from shaulacleaner import i18n
+from shaulacleaner.engine import hangar as h
+from shaulacleaner.engine import updater as u
+from shaulacleaner.engine import wingetfail as w
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "winget_msi_1603_foxit.log")
@@ -191,7 +191,7 @@ class Describe(English):
             fh.write("MSI (s) [1]: Error 1925. You must be an administrator to install this.\n")
         r = w.describe(MSI_FAILED, "Installer failed with exit code: 1603\n" + LOG_LINE.format(p), "App", log_ok=any_log)
         self.assertEqual(r["msg"], "App's installer needs administrator rights.")
-        self.assertEqual(r["hint"], "Open StellarHub as administrator and try again.")
+        self.assertEqual(r["hint"], "Open ShaulaCleaner as administrator and try again.")
         self.assertFalse(r["interactive"])
 
 
@@ -200,8 +200,8 @@ class Modules(English):
     def setUp(self):
         super().setUp()
         self.dir = tempfile.mkdtemp(prefix="wingetfail_")
-        self._env = os.environ.get("STELLARHUB_HANGAR_DATA")
-        os.environ["STELLARHUB_HANGAR_DATA"] = self.dir
+        self._env = os.environ.get("SHAULACLEANER_HANGAR_DATA")
+        os.environ["SHAULACLEANER_HANGAR_DATA"] = self.dir
         self._ok = w.allowed_log
         w.allowed_log = any_log
 
@@ -209,9 +209,9 @@ class Modules(English):
         w.allowed_log = self._ok
         h.RUNNER = None
         if self._env is None:
-            os.environ.pop("STELLARHUB_HANGAR_DATA", None)
+            os.environ.pop("SHAULACLEANER_HANGAR_DATA", None)
         else:
-            os.environ["STELLARHUB_HANGAR_DATA"] = self._env
+            os.environ["SHAULACLEANER_HANGAR_DATA"] = self._env
         shutil.rmtree(self.dir, ignore_errors=True)
         super().tearDown()
 
@@ -253,7 +253,7 @@ class CloseRules(unittest.TestCase):
              "exe": r"C:\Program Files\Common Files\Foxit\Foxit PDF Editor\FoxitPDFEditorUpdateService.exe", "created": 100.0}
         p.update(proc)
         return w.closable(p, self.HELD, own_pids={1234}, sys_root=r"C:\Windows",
-                          self_dirs=[r"C:\Program Files\StellarHub"], log_time=200.0)
+                          self_dirs=[r"C:\Program Files\ShaulaCleaner"], log_time=200.0)
 
     def test_only_what_the_log_named(self):
         self.assertTrue(self.ok())
@@ -261,12 +261,12 @@ class CloseRules(unittest.TestCase):
         self.assertTrue(self.ok(name="Other.exe", pid=5400))               # the pid the log gave, running since then
         self.assertFalse(self.ok(name="Other.exe", pid=5400, created=300.0))  # a new process that reused the pid
 
-    def test_never_windows_security_or_stellarhub(self):
+    def test_never_windows_security_or_shaulacleaner(self):
         self.assertFalse(self.ok(exe=r"C:\Windows\System32\FoxitPDFEditorUpdateService.exe"))
         self.assertFalse(self.ok(exe=""))                                   # Windows hides its path: not ours to close
-        self.assertFalse(self.ok(pid=1234))                                 # StellarHub itself
+        self.assertFalse(self.ok(pid=1234))                                 # ShaulaCleaner itself
         self.assertFalse(self.ok(pid=4))
-        self.assertFalse(self.ok(exe=r"C:\Program Files\StellarHub\FoxitPDFEditorUpdateService.exe"))
+        self.assertFalse(self.ok(exe=r"C:\Program Files\ShaulaCleaner\FoxitPDFEditorUpdateService.exe"))
         for name in ("MsMpEng.exe", "lsass.exe", "svchost.exe", "explorer.exe", "msiexec.exe", "avp.exe"):
             held = [{"name": os.path.splitext(name)[0], "pid": 1}]
             proc = {"pid": 9, "name": name, "exe": os.path.join("D:\\", "Tools", name), "created": 1.0}
@@ -293,7 +293,7 @@ class CloseRules(unittest.TestCase):
 
 class Translations(unittest.TestCase):
     def test_every_sentence_in_every_language(self):
-        ui = os.path.join(ROOT, "stellarhub", "ui", "i18n")
+        ui = os.path.join(ROOT, "shaulacleaner", "ui", "i18n")
         ph = lambda s: sorted(set(re.findall(r"\{(\w+)\}", s)))
         for lang in ("es", "pt", "it", "fr", "zh", "ja", "ru", "uk"):
             d = {}

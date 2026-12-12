@@ -1,4 +1,4 @@
-"""StellarHub's own updates on each system (4.0.0, phase 3; engine/selfupdate.py + platform/<os>/selfupdate.py).
+"""ShaulaCleaner's own updates on each system (4.0.0, phase 3; engine/selfupdate.py + platform/<os>/selfupdate.py).
 
 Portable: it runs on Windows, macOS and Linux alike, with the system's part of the update simulated where needed.
 - Each kind of copy takes only its own release file (Windows: Setup / Portable; macOS: the .zip, never the .dmg;
@@ -6,7 +6,7 @@ Portable: it runs on Windows, macOS and Linux alike, with the system's part of t
 - The macOS / Linux updater (run against a local web server playing GitHub) refuses a file whose signature was made
   for another file name, another version or other bytes, and never hands such a file to the platform.
 - --finish-update of the .deb checks the package's signature once more right before it is installed.
-- The AppImage is replaced through a verified copy beside it; the commands that reopen StellarHub."""
+- The AppImage is replaced through a verified copy beside it; the commands that reopen ShaulaCleaner."""
 import functools
 import hashlib
 import http.server
@@ -20,22 +20,22 @@ import types
 import unittest
 from unittest import mock
 
-os.environ["STELLARHUB_NO_DIALOGS"] = "1"
-os.environ["STELLARHUB_NO_SPLASH"] = "1"
+os.environ["SHAULACLEANER_NO_DIALOGS"] = "1"
+os.environ["SHAULACLEANER_NO_SPLASH"] = "1"
 
-from stellarhub import VERSION, ed25519  # noqa: E402
-from stellarhub import platform as P  # noqa: E402
-from stellarhub.engine import selfupdate as su  # noqa: E402
-from stellarhub.platform.linux import selfupdate as lx  # noqa: E402
-from stellarhub.platform.macos import selfupdate as mac  # noqa: E402
-from stellarhub.platform.windows import selfupdate as win  # noqa: E402
+from shaulacleaner import VERSION, ed25519  # noqa: E402
+from shaulacleaner import platform as P  # noqa: E402
+from shaulacleaner.engine import selfupdate as su  # noqa: E402
+from shaulacleaner.platform.linux import selfupdate as lx  # noqa: E402
+from shaulacleaner.platform.macos import selfupdate as mac  # noqa: E402
+from shaulacleaner.platform.windows import selfupdate as win  # noqa: E402
 
 SEED = bytes(range(32))  # a throwaway key for these tests; the real one never leaves the owner's PC
 PUB = ed25519.public_key(SEED).hex()
 NEW = "99.0.0"
-FILES = {"setup": f"StellarHub-Setup-{NEW}.exe", "portable": f"StellarHub-Portable-{NEW}.zip",
-         "macos": f"StellarHub-{NEW}-macos-arm64.zip", "dmg": f"StellarHub-{NEW}-macos-arm64.dmg",
-         "appimage": f"StellarHub-{NEW}-x86_64.AppImage", "deb": f"stellarhub_{NEW}_amd64.deb"}
+FILES = {"setup": f"ShaulaCleaner-Setup-{NEW}.exe", "portable": f"ShaulaCleaner-Portable-{NEW}.zip",
+         "macos": f"ShaulaCleaner-{NEW}-macos-arm64.zip", "dmg": f"ShaulaCleaner-{NEW}-macos-arm64.dmg",
+         "appimage": f"ShaulaCleaner-{NEW}-x86_64.AppImage", "deb": f"shaulacleaner_{NEW}_amd64.deb"}
 
 
 def sig_of(name, ver, data, seed=SEED):
@@ -165,8 +165,8 @@ class PosixUpdater(unittest.TestCase):
             json.dump(release(s.base, names or [name]), fh)
         self.plat = fake_plat(kind, mode=mode, update_dir=self.upd)
         flags = {k: os.path.join(self.tmp, k) for k in ("cancel", "prefetch", "now")}
-        for p in (mock.patch.dict(os.environ, {"STELLARHUB_UPDATE_URL": s.base + "/latest.json",
-                                               "STELLARHUB_UPDATE_DIR": ""}),
+        for p in (mock.patch.dict(os.environ, {"SHAULACLEANER_UPDATE_URL": s.base + "/latest.json",
+                                               "SHAULACLEANER_UPDATE_DIR": ""}),
                   mock.patch.object(su, "_plat", return_value=self.plat), mock.patch.object(su, "TRUSTED_KEYS", [PUB]),
                   mock.patch.object(su, "_cancel_flag", lambda: flags["cancel"]),
                   mock.patch.object(su, "_prefetch_flag", lambda: flags["prefetch"]),
@@ -247,7 +247,7 @@ class FinishDeb(unittest.TestCase):
         with open(self.deb, "wb") as fh:
             fh.write(self.data)
         self.plat = fake_plat("deb", update_dir=self.upd)
-        for p in (mock.patch.dict(os.environ, {"STELLARHUB_UPDATE_DIR": ""}),
+        for p in (mock.patch.dict(os.environ, {"SHAULACLEANER_UPDATE_DIR": ""}),
                   mock.patch.object(su, "_plat", return_value=self.plat), mock.patch.object(su, "TRUSTED_KEYS", [PUB])):
             p.start()
             self.addCleanup(p.stop)
@@ -304,7 +304,7 @@ class LinuxModule(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def test_the_appimage_is_replaced_through_a_verified_copy(self):
-        target = os.path.join(self.tmp, "StellarHub.AppImage")
+        target = os.path.join(self.tmp, "ShaulaCleaner.AppImage")
         dl = os.path.join(self.tmp, "dl")
         os.makedirs(dl)
         with open(target, "wb") as fh:
@@ -319,7 +319,7 @@ class LinuxModule(unittest.TestCase):
         with open(target, "rb") as fh:
             self.assertEqual(fh.read(), b"new version")
         self.assertFalse(os.path.exists(path))
-        self.assertEqual(sorted(os.listdir(self.tmp)), ["StellarHub.AppImage", "dl"])  # no copy left beside it
+        self.assertEqual(sorted(os.listdir(self.tmp)), ["ShaulaCleaner.AppImage", "dl"])  # no copy left beside it
         if os.name == "posix":
             self.assertTrue(os.access(target, os.X_OK))
 
@@ -353,19 +353,19 @@ class LinuxModule(unittest.TestCase):
         with mock.patch.object(lx, "FROZEN", True), \
                 mock.patch.dict(os.environ, {"APPIMAGE": f, "APPDIR": os.path.join(self.tmp, "mnt")}):
             self.assertIsNone(lx.appimage())  # this program does not run from that mount
-            with mock.patch.object(lx.sys, "executable", os.path.join(self.tmp, "mnt", "usr", "StellarHub")):
+            with mock.patch.object(lx.sys, "executable", os.path.join(self.tmp, "mnt", "usr", "ShaulaCleaner")):
                 self.assertEqual(lx.appimage(), os.path.realpath(f))
 
     def test_the_environment_of_a_started_copy_is_its_own(self):
-        from stellarhub.platform.posix import selfupdate as px
+        from shaulacleaner.platform.posix import selfupdate as px
         env = {"PATH": "/usr/bin", "LD_LIBRARY_PATH": "/tmp/.mount_x/usr/lib", "LD_LIBRARY_PATH_ORIG": "/opt/lib",
                "_PYI_APPLICATION_HOME_DIR": "/tmp/.mount_x", "APPDIR": "/tmp/.mount_x", "APPIMAGE": "/a",
-               "QTWEBENGINEPROCESS_PATH": "/tmp/.mount_x/QtWebEngineProcess", "STELLARHUB_UPDATE_URL": "u"}
+               "QTWEBENGINEPROCESS_PATH": "/tmp/.mount_x/QtWebEngineProcess", "SHAULACLEANER_UPDATE_URL": "u"}
         out = px.clean_env(env)
         self.assertEqual(out["LD_LIBRARY_PATH"], "/opt/lib")
         for k in ("LD_LIBRARY_PATH_ORIG", "_PYI_APPLICATION_HOME_DIR", "APPDIR", "APPIMAGE", "QTWEBENGINEPROCESS_PATH"):
             self.assertNotIn(k, out)
-        self.assertEqual((out["PATH"], out["STELLARHUB_UPDATE_URL"], out["PYINSTALLER_RESET_ENVIRONMENT"]),
+        self.assertEqual((out["PATH"], out["SHAULACLEANER_UPDATE_URL"], out["PYINSTALLER_RESET_ENVIRONMENT"]),
                          ("/usr/bin", "u", "1"))
 
 
@@ -375,15 +375,15 @@ class MacModule(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def app(self, folder):
-        exe = os.path.join(folder, "StellarHub.app", "Contents", "MacOS", "StellarHub")
+        exe = os.path.join(folder, "ShaulaCleaner.app", "Contents", "MacOS", "ShaulaCleaner")
         os.makedirs(os.path.dirname(exe))
         open(exe, "wb").close()
-        return os.path.join(folder, "StellarHub.app"), exe
+        return os.path.join(folder, "ShaulaCleaner.app"), exe
 
     def test_bundle_and_reopen_only_from_the_update_folder_beside_it(self):
         old, old_exe = self.app(self.tmp)
         self.assertEqual(mac.bundle(old_exe), old)
-        self.assertIsNone(mac.bundle(os.path.join(self.tmp, "StellarHub")))
+        self.assertIsNone(mac.bundle(os.path.join(self.tmp, "ShaulaCleaner")))
         new, new_exe = self.app(os.path.join(self.tmp, mac.STAGE))
         with mock.patch.object(mac, "bundle", return_value=old):
             self.assertEqual(mac.reopen_cmd({"new": new}, 9), [new_exe, "--finish-update", old, "9"])
@@ -402,7 +402,7 @@ class MacModule(unittest.TestCase):
             self.assertEqual(mac.apply(old, {}), old_exe)
         with open(old_exe, "rb") as fh:
             self.assertEqual(fh.read(), b"new")
-        self.assertEqual(sorted(os.listdir(self.tmp)), ["StellarHub.app"])  # no .old, no update folder left
+        self.assertEqual(sorted(os.listdir(self.tmp)), ["ShaulaCleaner.app"])  # no .old, no update folder left
 
     def test_a_copy_outside_the_update_folder_or_unsigned_does_not_replace_anything(self):
         old, _ = self.app(self.tmp)
@@ -424,7 +424,7 @@ class MacModule(unittest.TestCase):
         with mock.patch.object(mac, "FROZEN", True), mock.patch.object(mac, "bundle", return_value=old):
             self.assertEqual(mac.mode(), "app")
         with mock.patch.object(mac, "FROZEN", True), \
-                mock.patch.object(mac, "bundle", return_value="/private/var/folders/x/AppTranslocation/y/StellarHub.app"):
+                mock.patch.object(mac, "bundle", return_value="/private/var/folders/x/AppTranslocation/y/ShaulaCleaner.app"):
             self.assertEqual(mac.mode(), "page")
 
 

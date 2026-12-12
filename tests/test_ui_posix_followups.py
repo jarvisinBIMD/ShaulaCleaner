@@ -18,10 +18,10 @@ import subprocess
 import tempfile
 import unittest
 
-from stellarhub.platform import caps
+from shaulacleaner.platform import caps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 
 
 def read(*p):

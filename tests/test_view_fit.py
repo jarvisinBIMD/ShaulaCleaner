@@ -10,7 +10,7 @@ import sys
 import unittest
 from ctypes import wintypes
 
-from stellarhub import winmgr
+from shaulacleaner import winmgr
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -96,23 +96,23 @@ class Measuring(unittest.TestCase):
 
 class Wiring(unittest.TestCase):
     def test_the_page_asks_after_resizes_returns_and_long_jobs(self):
-        js = src("stellarhub", "ui", "js", "shell.js")
+        js = src("shaulacleaner", "ui", "js", "shell.js")
         self.assertIn("SH.call('view_check', innerWidth, innerHeight, devicePixelRatio)", js)
         for hook in ("addEventListener('focus'", "visibilitychange", "SH.on('activity:end'"):
             self.assertIn(hook, js[js.index("function viewCheck"):])
 
     def test_the_app_asks_when_webview2_is_ready_and_the_window_is_restored(self):
-        w = src("stellarhub", "winmgr.py")
+        w = src("shaulacleaner", "winmgr.py")
         hook = w[w.index("def grant_media"):w.index("def wait_and_hook")]
         self.assertIn("watch_view(window)", hook)
         for ev in ("RasterizationScaleChanged", "DisplaySettingsChanged", "PowerModeChanged", "form.Activated"):
             self.assertIn(ev, w[w.index("def watch_view"):])
-        api = src("stellarhub", "api", "main_window.py")
+        api = src("shaulacleaner", "api", "main_window.py")
         self.assertRegex(api, r"def view_check\(self, w=None, h=None, dpr=None\)")
         self.assertIn('winmgr.fit_webview, args=(self._window, "restored")', api)
 
     def test_the_fix_sends_the_bounds_again(self):
-        w = src("stellarhub", "winmgr.py")
+        w = src("shaulacleaner", "winmgr.py")
         fix = w[w.index("def _refit"):w.index("def watch_view")]
         self.assertTrue(re.search(r"c\.Bounds = Rectangle\(0, 0, w, h - 1\)\s+c\.Bounds = Rectangle\(0, 0, w, h\)", fix))
 

@@ -10,8 +10,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub.engine import drivers as D
-from stellarhub.engine.jobs import Job
+from shaulacleaner.engine import drivers as D
+from shaulacleaner.engine.jobs import Job
 
 
 class QuietJob(Job):
@@ -179,7 +179,7 @@ class SearchEndToEnd(unittest.TestCase):
 class InterfaceTicksOnlyPreselected(unittest.TestCase):
     """The module must not tick every offer after a search (st.sel = new Set(st.updates.map(...)))."""
     def test_no_select_all_by_default(self):
-        with open(os.path.join(os.path.dirname(__file__), "..", "stellarhub", "ui", "js", "modules", "drivers.js"), encoding="utf-8") as fh:
+        with open(os.path.join(os.path.dirname(__file__), "..", "shaulacleaner", "ui", "js", "modules", "drivers.js"), encoding="utf-8") as fh:
             js = fh.read()
         self.assertNotIn("st.sel = new Set(st.updates.map(u => u.id))", js)
         self.assertNotIn("st.sel = new Set(r.updates.map(u => u.id))", js)
@@ -189,7 +189,7 @@ class InterfaceTicksOnlyPreselected(unittest.TestCase):
         """The install's step list goes away when it ends (the list of offers comes back) while the summary says "See
         the reason on each row": the reason is kept on the offer (u.err) and its row shows it, with a Failed chip.
         Checked end to end in a browser with a fake engine; here the pieces that carry it."""
-        with open(os.path.join(os.path.dirname(__file__), "..", "stellarhub", "ui", "js", "modules", "drivers.js"), encoding="utf-8") as fh:
+        with open(os.path.join(os.path.dirname(__file__), "..", "shaulacleaner", "ui", "js", "modules", "drivers.js"), encoding="utf-8") as fh:
             js = fh.read()
         self.assertIn("const flag = u.err ? ['chip bad', t('Failed'), u.err] :", js)
         self.assertIn("<span>${u.err ? esc(u.err) : vtxt}</span>", js)

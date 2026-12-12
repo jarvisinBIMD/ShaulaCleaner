@@ -10,7 +10,7 @@ import subprocess
 import tempfile
 import unittest
 
-from stellarhub.engine import system as S
+from shaulacleaner.engine import system as S
 from tests.test_ui_dialogs import js_function, read
 from tests import windows_only
 

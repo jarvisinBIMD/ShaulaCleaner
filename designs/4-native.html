@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>StellarHub native</title>
+<title>ShaulaCleaner native</title>
 <style>
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -315,7 +315,7 @@ button{font:inherit;color:inherit}
   <header class="titlebar">
     <div class="brand">
       <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="18" height="18" rx="5" fill="var(--accent)"/><path d="M10 4.2 11.3 8.7 15.8 10 11.3 11.3 10 15.8 8.7 11.3 4.2 10 8.7 8.7Z" fill="var(--on-accent)"/></svg>
-      <span>StellarHub</span>
+      <span>ShaulaCleaner</span>
     </div>
     <div class="searchwrap" id="searchwrap">
       <label class="search"><i class="ico">&#xE721;</i><input id="q" autocomplete="off" spellcheck="false" placeholder="Search for a module or action"><kbd>Ctrl+K</kbd></label>
@@ -384,7 +384,7 @@ const MODS = {
   storage: { name: 'Storage Checker', ico: '', desc: 'See what fills each disk, folder by folder.', act: 'Analyze C:', sk: 'tree' },
   optimizer: { name: 'Super Optimizer', ico: '', desc: 'Clean up, repair and decide what starts with Windows.', act: 'Analyze the system', admin: true, sk: 'list' },
   tester: { name: 'Device Tester', ico: '', desc: 'Test the keyboard, screen, microphone, speakers and camera.', act: 'Start a test', sk: 'tiles' },
-  settings: { name: 'Settings', ico: '', desc: 'Appearance, animations and behavior of StellarHub.' },
+  settings: { name: 'Settings', ico: '', desc: 'Appearance, animations and behavior of ShaulaCleaner.' },
 };
 const NAV_ORDER = ['home', 'monitor', 'drivers', 'remover', 'updater', 'storage', 'optimizer', 'tester'];
 
@@ -579,7 +579,7 @@ function settingsHTML() {
   <div class="set-card" data-enter><i class="ico">&#xE768;</i><div><div>Animation intensity</div><div class="d">Maximum animates everything. Minimum keeps only short fades.</div></div>
     <div class="combo" id="cbMotion"></div></div>
   <h3 class="set-h" data-enter>Behavior</h3>
-  <div class="set-card" data-enter><i class="ico">&#xE7E8;</i><div><div>Start StellarHub with Windows</div><div class="d">Opens minimized in the system tray.</div></div>
+  <div class="set-card" data-enter><i class="ico">&#xE7E8;</i><div><div>Start ShaulaCleaner with Windows</div><div class="d">Opens minimized in the system tray.</div></div>
     <div class="tg-wrap"><span class="tg-lab">Off</span><button class="tg" role="switch" aria-checked="false" aria-label="Start with Windows"></button></div></div>
   <div class="set-card" data-enter><i class="ico">&#xE7F8;</i><div><div>Icon in the system tray</div><div class="d">Mini monitor on hover and quick actions.</div></div>
     <div class="tg-wrap"><span class="tg-lab">On</span><button class="tg" role="switch" aria-checked="true" aria-label="Tray icon"></button></div></div>

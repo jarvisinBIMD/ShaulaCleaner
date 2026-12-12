@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub.engine import authenticode, privacy
+from shaulacleaner.engine import authenticode, privacy
 
 
 def _read(p):
@@ -172,7 +172,7 @@ class AutoStarts(unittest.TestCase):
         f = self.files[0]
         st = os.stat(f)
         import hashlib
-        from stellarhub.engine.removal import paths
+        from shaulacleaner.engine.removal import paths
         k = hashlib.sha1(f"{paths.norm_path(f)}|{st.st_size}|{int(st.st_mtime)}".encode()).hexdigest()
         with open(os.path.join(self.d, "signatures.json"), "w", encoding="utf-8") as fh:
             json.dump({k: {"st": "Valid", "signer": "Old"}, "0" * 40: {"st": "Valid", "signer": "Other"}}, fh)

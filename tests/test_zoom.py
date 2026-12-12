@@ -6,9 +6,9 @@ import subprocess
 import unittest
 from pathlib import Path
 
-from stellarhub import winmgr
+from shaulacleaner import winmgr
 
-ZOOM_JS = Path(__file__).resolve().parent.parent / "stellarhub" / "ui" / "js" / "zoom.js"
+ZOOM_JS = Path(__file__).resolve().parent.parent / "shaulacleaner" / "ui" / "js" / "zoom.js"
 TASKBAR = 48  # CSS px at 100 %
 
 

@@ -4,7 +4,7 @@ import re
 import unittest
 from pathlib import Path
 
-UI = Path(__file__).resolve().parent.parent / "stellarhub" / "ui" / "js"
+UI = Path(__file__).resolve().parent.parent / "shaulacleaner" / "ui" / "js"
 FILES = ["shell.js", "component-sheet.js", "widget.js", "modules/tester.js"]
 
 

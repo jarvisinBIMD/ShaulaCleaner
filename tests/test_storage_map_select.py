@@ -8,7 +8,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def js():
-    with open(os.path.join(ROOT, "stellarhub", "ui", "js", "modules", "storage.js"), encoding="utf-8") as fh:
+    with open(os.path.join(ROOT, "shaulacleaner", "ui", "js", "modules", "storage.js"), encoding="utf-8") as fh:
         return fh.read()
 
 

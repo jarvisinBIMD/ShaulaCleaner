@@ -26,8 +26,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub import config, settings
-from stellarhub.engine import privacy as P
+from shaulacleaner import config, settings
+from shaulacleaner.engine import privacy as P
 from tests.test_ui_dialogs import DOM, js_function, js_line, read
 
 
@@ -860,7 +860,7 @@ class Scripts(ScriptBox):
         def sigs(files):
             return {f: ({"st": "Valid", "signer": "Microsoft Windows"} if paths_within(f, win) else {"st": "NotSigned", "signer": ""}) for f in files}
 
-        from stellarhub.engine.removal import paths as rpaths
+        from shaulacleaner.engine.removal import paths as rpaths
         paths_within = rpaths.is_within
         job = mock.Mock()
         with mock.patch.object(P.rsys, "list_tasks", return_value=tasks), mock.patch.object(P.rsys, "list_services", return_value=[]), \

@@ -3,7 +3,7 @@ lastEnd there, and every week until then counted as already done."""
 import json
 import os
 
-from stellarhub.engine import weekly
+from shaulacleaner.engine import weekly
 from tests import test_weekly as W
 
 

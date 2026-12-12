@@ -10,7 +10,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import storage
+from shaulacleaner.engine import storage
 from tests import windows_only
 
 

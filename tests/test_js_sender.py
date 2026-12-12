@@ -2,7 +2,7 @@ import threading
 import time
 import unittest
 
-from stellarhub.jssender import Sender as _Sender
+from shaulacleaner.jssender import Sender as _Sender
 
 
 class FakeWindow:
@@ -62,7 +62,7 @@ class TelemetryRunnerTests(unittest.TestCase):
     def test_a_closed_windows_runner_and_thread_go_away(self):
         """Each window gets a telemetry runner with a thread of its own; closing the widget left both behind (one
         thread and one dead window per open/close)."""
-        from stellarhub.api import Api
+        from shaulacleaner.api import Api
         api = Api()
         w = FakeWindow()
         r = api._tele_runner(w)
@@ -83,7 +83,7 @@ if __name__ == "__main__":
 
 class PanelGeometryTests(unittest.TestCase):
     def test_edges_and_scale(self):
-        from stellarhub.winmgr import panel_geometry as g
+        from shaulacleaner.winmgr import panel_geometry as g
         mon = (0, 0, 1920, 1080)
         # taskbar at the bottom, 150% system scale: sized with k, above the taskbar, centred on the click
         x, y, w, h = g((1800, 1060), (0, 0, 1920, 1040), mon, 1.5, 344, 452)

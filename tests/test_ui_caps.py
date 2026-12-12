@@ -1,4 +1,4 @@
-"""4.0.0 (macOS and Linux): the interface shows what this system has (info().caps, stellarhub/platform/caps.py).
+"""4.0.0 (macOS and Linux): the interface shows what this system has (info().caps, shaulacleaner/platform/caps.py).
 
 - core.js: SH.has(key) is a module id or a feature key of the table; on Windows, before info() answers and in a
   browser (sample mode) everything exists; elsewhere a key the table doesn't list does not. SH.capsList filters the dock
@@ -17,10 +17,10 @@ import subprocess
 import tempfile
 import unittest
 
-from stellarhub.platform import caps
+from shaulacleaner.platform import caps
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 
 # keys the interface asks for that caps.py does not list yet: they exist on Windows only (js/core.js says the same)
 UI_ONLY = set()   # every key the interface asks about is in caps.py (the 3.4.0 ones were added there)
@@ -121,7 +121,7 @@ class CapsInCore(unittest.TestCase):
         self.assertEqual(got[3], "")
 
     def test_the_message_matches_the_engine(self):
-        from stellarhub.platform import NotAvailable
+        from shaulacleaner.platform import NotAvailable
         msg = str(NotAvailable("drivers"))
         got = self.run_caps(f"""out(errText({json.dumps(msg)}));""")
         self.assertEqual(got, "T:Not available on this system")

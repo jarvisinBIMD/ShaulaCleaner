@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from unittest import mock
 
-from stellarhub import config, settings
+from shaulacleaner import config, settings
 from tests.test_round10d import node
 from tests.test_ui_dialogs import js_function, read
 
@@ -113,7 +113,7 @@ class WeeklyReadsHealth(unittest.TestCase):
     the health word."""
 
     def test_the_headline_as_the_report_keeps_it(self):
-        from stellarhub.engine import health, weekly
+        from shaulacleaner.engine import health, weekly
         alert = {"id": "S1", "level": "warn", "chip": "C: filling up", "text": "At this pace, C: fills up in about 12 days.",
                  "action": None}
         with mock.patch.object(health, "_enabled", return_value=True), \

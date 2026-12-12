@@ -9,11 +9,11 @@ import types
 import unittest
 from unittest import mock
 
-os.environ.setdefault("STELLARHUB_NO_DIALOGS", "1")
-os.environ.setdefault("STELLARHUB_NO_SPLASH", "1")
+os.environ.setdefault("SHAULACLEANER_NO_DIALOGS", "1")
+os.environ.setdefault("SHAULACLEANER_NO_SPLASH", "1")
 
-from stellarhub import pagefree  # noqa: E402
-from stellarhub.api import Api  # noqa: E402
+from shaulacleaner import pagefree  # noqa: E402
+from shaulacleaner.api import Api  # noqa: E402
 from tests.test_lazy_page import Win, fake_splash, wait_for  # noqa: E402
 
 
@@ -168,7 +168,7 @@ class Native(unittest.TestCase):
         self.assertEqual(self.made, [(form, win, r"C:\data\wv")])
         self.assertIs(form.webview, form.browser.webview)
         self.assertIsNot(form.webview, wv)
-        self.assertEqual(hooks, [win], "StellarHub's hooks go on the new control")
+        self.assertEqual(hooks, [win], "ShaulaCleaner's hooks go on the new control")
 
     def test_a_failure_says_so_and_changes_nothing(self):
         form = Form()
@@ -190,7 +190,7 @@ class ApiFlow(unittest.TestCase):
         a._hidden_at = time.monotonic() - 3600
         a._page_at = time.monotonic() - 3600
         for p in (mock.patch.object(a, "_tele_refresh"), mock.patch.object(a, "settings_get", return_value={"trayFree": "10"}),
-                  mock.patch("stellarhub.engine.jobs.running", return_value=[])):
+                  mock.patch("shaulacleaner.engine.jobs.running", return_value=[])):
             p.start()
             self.addCleanup(p.stop)
         self.addCleanup(lambda: [s.stop() for s in a._senders.values()])
@@ -215,20 +215,20 @@ class ApiFlow(unittest.TestCase):
         tk = {"mod": "drivers", "tab": "all", "scroll": 120}
         r, timers = self.free(a, tk)
         self.assertTrue(r)
-        with mock.patch("stellarhub.pagefree.unload") as unload:
+        with mock.patch("shaulacleaner.pagefree.unload") as unload:
             timers[0].fn()
         unload.assert_called_once_with(a._window)
         self.assertEqual(a._page, "unloaded")
         a._js("SH.emit('x')")
         self.assertEqual(a._senders, {}, "nothing is sent to a page that is not there")
         splash = types.SimpleNamespace(show=mock.Mock(), close=mock.Mock())
-        with fake_splash(splash), mock.patch("stellarhub.winmgr.work_area"), mock.patch("stellarhub.pagefree.reload") as reload:
+        with fake_splash(splash), mock.patch("shaulacleaner.winmgr.work_area"), mock.patch("shaulacleaner.pagefree.reload") as reload:
             self.assertTrue(a.show_main())
             reload.assert_called_once()
             self.assertEqual(a._page, "loading")
             splash.show.assert_called_once()
             self.assertFalse(a._window.shown, "not before the new page has drawn")
-            with mock.patch("stellarhub.api._warm_later"):
+            with mock.patch("shaulacleaner.api._warm_later"):
                 a.ui_ready()
         self.assertTrue(a._window.shown)
         self.assertTrue(wait_for(lambda: a._window.ran and "SH.pageFree.back(" in a._window.ran[0]), a._window.ran)
@@ -239,7 +239,7 @@ class ApiFlow(unittest.TestCase):
         a._visible = True
         self.assertFalse(self.free(a, {})[0], "on screen")
         a._visible = False
-        with mock.patch("stellarhub.engine.jobs.running", return_value=["drivers.install"]):
+        with mock.patch("shaulacleaner.engine.jobs.running", return_value=["drivers.install"]):
             self.assertFalse(self.free(a, {})[0], "a job is running")
         a._tb_state = "indeterminate"
         self.assertFalse(self.free(a, {})[0], "the taskbar shows a task")
@@ -247,7 +247,7 @@ class ApiFlow(unittest.TestCase):
         r, timers = self.free(a, {})
         self.assertTrue(r)
         a._visible = True                       # opened in the 1.5 s before the control closes
-        with mock.patch("stellarhub.pagefree.unload") as unload:
+        with mock.patch("shaulacleaner.pagefree.unload") as unload:
             timers[0].fn()
         unload.assert_not_called()
         self.assertEqual(a._page, "ready")
@@ -270,11 +270,11 @@ class PageSide(unittest.TestCase):
     """The page's half: SH.pageFree refuses while anything runs, and restores quietly."""
     def test_page_free_is_wired(self):
         root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        with open(os.path.join(root, "stellarhub", "ui", "js", "admin-resume.js"), encoding="utf-8") as fh:
+        with open(os.path.join(root, "shaulacleaner", "ui", "js", "admin-resume.js"), encoding="utf-8") as fh:
             js = fh.read()
         self.assertIn("SH.pageFree", js)
         self.assertIn("call('page_free'", js.replace('SH.call', 'call'))
-        with open(os.path.join(root, "stellarhub", "ui", "js", "core.js"), encoding="utf-8") as fh:
+        with open(os.path.join(root, "shaulacleaner", "ui", "js", "core.js"), encoding="utf-8") as fh:
             self.assertIn("trayFree: '0'", fh.read())
 
 

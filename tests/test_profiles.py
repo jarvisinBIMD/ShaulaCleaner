@@ -13,8 +13,8 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub import settings
-from stellarhub.engine import autopilot, profiles
+from shaulacleaner import settings
+from shaulacleaner.engine import autopilot, profiles
 
 BEST, EFF, BAL = profiles.POWER_GUID["best"], profiles.POWER_GUID["efficiency"], "00000000-0000-0000-0000-000000000000"
 
@@ -363,11 +363,11 @@ class ClosingApps(unittest.TestCase):
         self.assertNotIn(".kill(", src)
 
     def test_denylist_and_own_processes_even_from_a_hand_edited_settings_file(self):
-        bad = apps("explorer.exe", "ArmouryCrate.UserSessionHelper.exe", "StellarHub.exe", "avguard.exe", "audiodg.exe",
+        bad = apps("explorer.exe", "ArmouryCrate.UserSessionHelper.exe", "ShaulaCleaner.exe", "avguard.exe", "audiodg.exe",
                    "Other.exe", "Discord.exe")
         bad.append({"exe": r"C:\Windows\System32\cmd.exe", "name": "cmd"})   # a path: not a bare name
         pc = FakePC(self, {"gaming": {"apps": bad}})
-        keep = [pc.app(n) for n in ("explorer.exe", "ArmouryCrate.UserSessionHelper.exe", "StellarHub.exe", "avguard.exe",
+        keep = [pc.app(n) for n in ("explorer.exe", "ArmouryCrate.UserSessionHelper.exe", "ShaulaCleaner.exe", "avguard.exe",
                                     "audiodg.exe", "cmd.exe")]
         other = pc.app("Other.exe", mine=False)                        # another account's: autopilot._closable says no
         d = pc.app("Discord.exe")
@@ -492,13 +492,13 @@ class CrashSafety(unittest.TestCase):
         self.assertEqual((pc.toast, pc.runonce), (1, None))
 
     def test_restore_from_the_command_line_at_sign_in(self):
-        from stellarhub import startup
+        from shaulacleaner import startup
         pc = FakePC(self)
         before = pc.snapshot()
         profiles.apply(None, "gaming")
         profiles._cur = None
         with mock.patch.object(startup, "log_to_file"):
-            self.assertTrue(startup.run_command(["StellarHub.exe", "--restore-profile"]))
+            self.assertTrue(startup.run_command(["ShaulaCleaner.exe", "--restore-profile"]))
         self.assertEqual(pc.snapshot(), before)
         self.assertFalse(profiles._note[0])                            # headless: no window to tell
 
@@ -512,7 +512,7 @@ class CrashSafety(unittest.TestCase):
         self.assertEqual(profiles.restore()["active"], "normal")
 
     def test_quit_and_session_end(self):
-        from stellarhub import startup
+        from shaulacleaner import startup
         pc = FakePC(self, {"gaming": {"apps": apps("Discord.exe")}})
         pc.app("Discord.exe")
         profiles.apply(None, "gaming")
@@ -527,9 +527,9 @@ class CrashSafety(unittest.TestCase):
 
 class Simulated(unittest.TestCase):
     def test_a_test_copy_never_touches_windows(self):
-        """STELLARHUB_ISOLATED=1: the real wrappers stop before Windows (power mode, registry, notifications, apps)."""
+        """SHAULACLEANER_ISOLATED=1: the real wrappers stop before Windows (power mode, registry, notifications, apps)."""
         touched = []
-        with mock.patch.object(profiles, "_simulated", return_value=True),                 mock.patch("stellarhub.engine.optimizer.overlay_set", side_effect=lambda *a: touched.append("power")),                 mock.patch.object(autopilot, "notify_hold", side_effect=lambda *a: touched.append("hold")),                 mock.patch.object(autopilot, "notify_release", side_effect=lambda *a: touched.append("release")),                 mock.patch("winreg.CreateKeyEx", side_effect=lambda *a, **k: touched.append("registry")),                 mock.patch.object(profiles, "_post_close", side_effect=lambda *a: touched.append("close")):
+        with mock.patch.object(profiles, "_simulated", return_value=True),                 mock.patch("shaulacleaner.engine.optimizer.overlay_set", side_effect=lambda *a: touched.append("power")),                 mock.patch.object(autopilot, "notify_hold", side_effect=lambda *a: touched.append("hold")),                 mock.patch.object(autopilot, "notify_release", side_effect=lambda *a: touched.append("release")),                 mock.patch("winreg.CreateKeyEx", side_effect=lambda *a, **k: touched.append("registry")),                 mock.patch.object(profiles, "_post_close", side_effect=lambda *a: touched.append("close")):
             profiles._overlay_set(BEST)
             profiles._gm_set(1)
             profiles._hold()
@@ -544,7 +544,7 @@ class Simulated(unittest.TestCase):
 class Denylist(unittest.TestCase):
     def test_names(self):
         for n in ("explorer.exe", "Explorer.EXE", "ArmouryCrateSE.exe", "LegionSpace.Service.exe", "RtkAudUService64.exe",
-                  "stellarhub.exe", "MsMpEng.exe", "", "audiodg"):
+                  "shaulacleaner.exe", "MsMpEng.exe", "", "audiodg"):
             self.assertTrue(profiles.denied(n), n)
         for n in ("Discord.exe", "steam.exe", "chrome.exe", "Spotify.exe"):
             self.assertFalse(profiles.denied(n), n)

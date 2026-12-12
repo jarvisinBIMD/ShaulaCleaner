@@ -1,4 +1,4 @@
-"""The installer of an update is removed once the new version opened (round 6, #29): StellarHub-Setup-X.exe
+"""The installer of an update is removed once the new version opened (round 6, #29): ShaulaCleaner-Setup-X.exe
 (~100 MB) stayed in update\\ until the next update."""
 import os
 import shutil
@@ -8,7 +8,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import selfupdate as su
+from shaulacleaner.engine import selfupdate as su
 
 
 def put(d, name):
@@ -25,21 +25,21 @@ class OldInstallers(unittest.TestCase):
         self.addCleanup(p.stop)
 
     def test_this_version_and_older_go_the_rest_stays(self):
-        for n in ("StellarHub-Setup-3.0.0.exe", "StellarHub-Setup-2.9.1.exe", "StellarHub-Setup-3.0.1.exe",
+        for n in ("ShaulaCleaner-Setup-3.0.0.exe", "ShaulaCleaner-Setup-2.9.1.exe", "ShaulaCleaner-Setup-3.0.1.exe",
                   "setup.log", "state.json", "updater.lock", "Other-Setup-1.0.exe"):
             put(self.d, n)
         self.assertTrue(su.remove_old_installers("3.0.0", tries=1))
         self.assertEqual(sorted(os.listdir(self.d)),
-                         ["Other-Setup-1.0.exe", "StellarHub-Setup-3.0.1.exe", "setup.log", "state.json", "updater.lock"])
+                         ["Other-Setup-1.0.exe", "ShaulaCleaner-Setup-3.0.1.exe", "setup.log", "state.json", "updater.lock"])
 
     def test_one_still_in_use_is_tried_again(self):
-        put(self.d, "StellarHub-Setup-3.0.0.exe")
-        fh = open(os.path.join(self.d, "StellarHub-Setup-3.0.0.exe"), "rb")   # Setup still closing: no delete
+        put(self.d, "ShaulaCleaner-Setup-3.0.0.exe")
+        fh = open(os.path.join(self.d, "ShaulaCleaner-Setup-3.0.0.exe"), "rb")   # Setup still closing: no delete
         got = []
         t = threading.Thread(target=lambda: got.append(su.remove_old_installers("3.0.0", tries=100, gap=0.05)))
         t.start()
         time.sleep(0.4)
-        self.assertTrue(os.path.exists(os.path.join(self.d, "StellarHub-Setup-3.0.0.exe")))
+        self.assertTrue(os.path.exists(os.path.join(self.d, "ShaulaCleaner-Setup-3.0.0.exe")))
         fh.close()
         t.join(10)
         self.assertEqual(got, [True])

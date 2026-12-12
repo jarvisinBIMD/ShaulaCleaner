@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Builds StellarHub.app for macOS on Apple Silicon (arm64, decision D4) from a clean environment, in one go (4.0.0):
+# Builds ShaulaCleaner.app for macOS on Apple Silicon (arm64, decision D4) from a clean environment, in one go (4.0.0):
 #
 #     bash packaging/build_macos.sh          the .app, its .zip (what the app updates from) and the .dmg
 #     bash packaging/build_macos.sh app      the .app and its .zip only (the update test's older version)
 #
-# Result, in dist/: StellarHub-<version>-macos-arm64.dmg (the first install, from a browser) and
-# StellarHub-<version>-macos-arm64.zip (the .app compressed with ditto, which keeps its links, signature and
-# attributes: what StellarHub's own updates take), each with its .sha256. Nothing is installed system-wide: the Python
+# Result, in dist/: ShaulaCleaner-<version>-macos-arm64.dmg (the first install, from a browser) and
+# ShaulaCleaner-<version>-macos-arm64.zip (the .app compressed with ditto, which keeps its links, signature and
+# attributes: what ShaulaCleaner's own updates take), each with its .sha256. Nothing is installed system-wide: the Python
 # packages go into build/venv-macos, with the exact versions below.
 #
-#   STELLARHUB_SKIP_TESTS=1   do not run the test suite first (the workflow's update test, which builds a second copy)
+#   SHAULACLEANER_SKIP_TESTS=1   do not run the test suite first (the workflow's update test, which builds a second copy)
 #
 # Signing (decision D2, not taken yet):
 #   * without a Developer ID (today): the bundle is signed ad hoc (what Apple Silicon needs to run anything) and not
@@ -32,8 +32,8 @@ PINS=(pyinstaller==6.22.3 pyinstaller-hooks-contrib==2026.9 pywebview==6.2.1 psu
 warn() { if [ -n "${GITHUB_ACTIONS:-}" ]; then echo "::warning::$*"; else echo "WARNING: $*" >&2; fi; }
 
 PY="${PYTHON:-python3}"
-VERSION="$("$PY" -c 'import re; print(re.search(r"VERSION = \"(.+)\"", open("stellarhub/__init__.py").read()).group(1))')"
-echo "StellarHub $VERSION (macOS arm64)"
+VERSION="$("$PY" -c 'import re; print(re.search(r"VERSION = \"(.+)\"", open("shaulacleaner/__init__.py").read()).group(1))')"
+echo "ShaulaCleaner $VERSION (macOS arm64)"
 [ "$(uname -m)" = "arm64" ] || { echo "Build on Apple Silicon (arm64)"; exit 1; }
 mkdir -p build/logs dist
 TMPD="$(mktemp -d)"
@@ -49,7 +49,7 @@ VPY="$ROOT/build/venv-macos/bin/python"
 "$VPY" -m pip freeze > build/logs/macos-pip-freeze.txt
 
 # 2. tests first: never package a broken engine
-if [ "${STELLARHUB_SKIP_TESTS:-}" != "1" ]; then
+if [ "${SHAULACLEANER_SKIP_TESTS:-}" != "1" ]; then
     echo "  tests..."
     "$VPY" -m unittest discover -s tests -t . < /dev/null > build/logs/macos-tests.log 2>&1 \
         || { tail -60 build/logs/macos-tests.log; echo "tests failed (build/logs/macos-tests.log)"; exit 1; }
@@ -62,7 +62,7 @@ fi
 # 4. the signing identity, when there is one (a keychain of this build only)
 IDENTITY=""
 if [ -n "${MACOS_CERT_P12_BASE64:-}" ] && [ -n "${MACOS_CERT_PASSWORD:-}" ] && [ -n "${MACOS_SIGN_IDENTITY:-}" ]; then
-    KC="$TMPD/stellarhub-signing.keychain-db"
+    KC="$TMPD/shaulacleaner-signing.keychain-db"
     KCPW="$(uuidgen)"
     security create-keychain -p "$KCPW" "$KC"
     security set-keychain-settings -lut 21600 "$KC"
@@ -77,17 +77,17 @@ if [ -n "${MACOS_CERT_P12_BASE64:-}" ] && [ -n "${MACOS_CERT_PASSWORD:-}" ] && [
     trap 'security delete-keychain "$KC" 2>/dev/null || true; rm -rf "$TMPD"' EXIT
     echo "  signing with: $IDENTITY (hardened runtime)"
 else
-    warn "No Developer ID certificate (decision D2): StellarHub.app is signed ad hoc and not notarized. macOS 15+ asks the user to allow it once in System Settings > Privacy & Security."
+    warn "No Developer ID certificate (decision D2): ShaulaCleaner.app is signed ad hoc and not notarized. macOS 15+ asks the user to allow it once in System Settings > Privacy & Security."
 fi
 
 # 5. the .app
 echo "  pyinstaller..."
-STELLARHUB_MACOS_IDENTITY="$IDENTITY" "$VPY" -m PyInstaller packaging/StellarHub-macos.spec --noconfirm --clean \
+SHAULACLEANER_MACOS_IDENTITY="$IDENTITY" "$VPY" -m PyInstaller packaging/ShaulaCleaner-macos.spec --noconfirm --clean \
     --log-level WARN --distpath build/dist-macos --workpath build/work-macos
-APP="$ROOT/build/dist-macos/StellarHub.app"
-EXE="$APP/Contents/MacOS/StellarHub"
+APP="$ROOT/build/dist-macos/ShaulaCleaner.app"
+EXE="$APP/Contents/MacOS/ShaulaCleaner"
 test -x "$EXE"
-lipo -archs "$EXE" | grep -qw arm64 || { echo "StellarHub is not arm64: $(lipo -archs "$EXE")"; exit 1; }
+lipo -archs "$EXE" | grep -qw arm64 || { echo "ShaulaCleaner is not arm64: $(lipo -archs "$EXE")"; exit 1; }
 if [ -z "$IDENTITY" ] && ! codesign --verify --deep --strict "$APP" 2> /dev/null; then
     codesign --force --deep --sign - "$APP"   # (PyInstaller signs ad hoc; this only seals what it may have left)
 fi
@@ -114,7 +114,7 @@ elif [ -n "$IDENTITY" ]; then
 fi
 
 # 7. the .zip the app updates from (after stapling: the ticket changes the bundle)
-ZIP="dist/StellarHub-$VERSION-macos-arm64.zip"
+ZIP="dist/ShaulaCleaner-$VERSION-macos-arm64.zip"
 rm -f "$ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
 shasum -a 256 "$ZIP" | awk '{print toupper($1) "  " f}' f="$(basename "$ZIP")" > "$ZIP.sha256"
@@ -123,14 +123,14 @@ echo "  zip: $ZIP ($(du -h "$ZIP" | cut -f1))"
 [ "$WHAT" = "app" ] && exit 0
 
 # 8. the .dmg: the app and a link to /Applications to drag it onto
-DMG="dist/StellarHub-$VERSION-macos-arm64.dmg"
+DMG="dist/ShaulaCleaner-$VERSION-macos-arm64.dmg"
 STAGE="$TMPD/dmg"
 mkdir -p "$STAGE"
-ditto "$APP" "$STAGE/StellarHub.app"
+ditto "$APP" "$STAGE/ShaulaCleaner.app"
 ln -s /Applications "$STAGE/Applications"
 rm -f "$DMG"
 for i in 1 2 3; do  # hdiutil sometimes finds the image "busy" on CI machines
-    if hdiutil create -volname "StellarHub $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" > /dev/null; then break; fi
+    if hdiutil create -volname "ShaulaCleaner $VERSION" -srcfolder "$STAGE" -ov -format UDZO "$DMG" > /dev/null; then break; fi
     [ "$i" = 3 ] && { echo "hdiutil failed"; exit 1; }
     sleep 5
 done

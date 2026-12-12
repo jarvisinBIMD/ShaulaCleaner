@@ -5,7 +5,7 @@ import os
 import unittest
 from unittest import mock
 
-from stellarhub.engine import optimizer, secstatus, startapps
+from shaulacleaner.engine import optimizer, secstatus, startapps
 
 WIN = os.name == "nt"
 
@@ -43,7 +43,7 @@ class StartApps(unittest.TestCase):
 
     @unittest.skipUnless(WIN, "Windows")
     def test_same_as_get_startapps(self):
-        from stellarhub.engine.ps import ps_json
+        from shaulacleaner.engine.ps import ps_json
         try:
             mine = startapps.start_apps()
         except OSError:

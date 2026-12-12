@@ -1,6 +1,6 @@
 import unittest
 
-from stellarhub.engine.removal import programs
+from shaulacleaner.engine.removal import programs
 
 
 class Programs(unittest.TestCase):

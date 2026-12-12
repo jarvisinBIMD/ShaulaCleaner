@@ -9,7 +9,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import ntfs, storage
+from shaulacleaner.engine import ntfs, storage
 from tests import test_ntfs_mft as M
 from tests.test_storage_walker import Job, new_scan
 from tests import windows_only

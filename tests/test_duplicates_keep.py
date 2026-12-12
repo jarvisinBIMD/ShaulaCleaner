@@ -15,7 +15,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import storage
+from shaulacleaner.engine import storage
 from tests.test_storage_rest import Job, write
 from tests.test_ui_runtime import block, node, read
 

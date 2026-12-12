@@ -11,7 +11,7 @@ from unittest import mock
 
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 
 
 def read(*p):
@@ -21,13 +21,13 @@ def read(*p):
 
 def _app():
     """What page_url() puts first outside WebView2 (macOS, Linux): ?app=1 (core.js SH.inApp); nothing on Windows."""
-    from stellarhub import startup
+    from shaulacleaner import startup
     return "" if startup.windows_desktop() else "app=1&"
 
 
 class FirstStartAddress(unittest.TestCase):
     def url(self, s, light=None):
-        from stellarhub import startup, winmgr
+        from shaulacleaner import startup, winmgr
         # Match Windows reads the system's mode through winmgr.system_light (Windows: apps_light; macOS/Linux: the
         # platform layer's shell.system_dark)
         with mock.patch.object(winmgr, "apps_light", return_value=light), \
@@ -47,18 +47,18 @@ class FirstStartAddress(unittest.TestCase):
         u = self.url({"language": "../x", "theme": "<b>"})
         self.assertNotIn("lang=", u)
         self.assertNotIn("theme=", u)
-        from stellarhub import startup
+        from shaulacleaner import startup
         with mock.patch.object(startup.settings, "get", side_effect=RuntimeError("unreadable")):
             self.assertTrue(startup.page_url().endswith("index.html" + ("?app=1" if _app() else "")))
 
     def test_the_main_window_opens_it(self):
-        src = read("stellarhub", "app.py")
+        src = read("shaulacleaner", "app.py")
         self.assertIn("url=startup.page_url(), js_api=api", src)
 
     def test_pywebview_keeps_the_query_in_the_address(self):
         """pywebview serves the folder of a local path and turns the path into server address + relative path."""
         from urllib.parse import urljoin
-        from stellarhub import startup
+        from shaulacleaner import startup
         u = self.url({"language": "ru", "colorMode": "light"})
         common = os.path.dirname(u.split("#")[0])  # http.start_server: not a folder -> its dirname
         self.assertEqual(os.path.normcase(common), os.path.normcase(startup.config.UI_DIR))
@@ -127,13 +127,13 @@ class FirstStartAddress(unittest.TestCase):
 
     def test_settings_still_switch_once_when_they_differ(self):
         """The reload stays for a language that really changed (core.js), and never loops."""
-        core = read("stellarhub", "ui", "js", "core.js")
+        core = read("shaulacleaner", "ui", "js", "core.js")
         self.assertIn("if (ok && L.resolve(pref) !== L.lang) location.reload();", core)
 
 
 class MonitorPrepare(unittest.TestCase):
     def setUp(self):
-        self.shell = read("stellarhub", "ui", "js", "shell.js")
+        self.shell = read("shaulacleaner", "ui", "js", "shell.js")
 
     def test_one_throttled_way_in(self):
         f = self.shell[self.shell.index("function monPrep()"):]
@@ -165,22 +165,22 @@ class MonitorPrepare(unittest.TestCase):
         self.assertNotRegex(self.shell, r"(?m)^\s*(window\.|document\.)?addEventListener\('(pointerover|pointerout|focusin)'")
 
     def test_only_tabs_that_read_the_process_list(self):
-        mon = read("stellarhub", "ui", "js", "modules", "monitor.js")
+        mon = read("shaulacleaner", "ui", "js", "modules", "monitor.js")
         tabs = re.search(r"const PROC_TABS = new Set\((\[.*?\])\)", mon).group(1)
         self.assertIn(f"const MON_PROC_TABS = new Set({tabs});", self.shell)
 
 
 class ModulesWhenIdle(unittest.TestCase):
     def test_after_the_window_shows_in_the_first_idle_moment(self):
-        shell = read("stellarhub", "ui", "js", "shell.js")
+        shell = read("shaulacleaner", "ui", "js", "shell.js")
         self.assertIn("requestIdleCallback(f, { timeout: 400 })", shell)
         self.assertIn("SH.call('ui_ready').then(v => { SH.emit('shown', { shown: v !== false, late: v === 'late' }); idle(afterShown); })", shell)
         self.assertIn("setTimeout(afterShown, 3000)", shell)  # and never later
         self.assertIn("const afterShown = () => { if (SH.i18n && SH.i18n.cleanUrl) SH.i18n.cleanUrl(); SH.modulesReady(); };", shell)
-        i18n = read("stellarhub", "ui", "js", "i18n.js")
+        i18n = read("shaulacleaner", "ui", "js", "i18n.js")
         self.assertIn("remember(p) { cleanUrl();", i18n)  # every reload for a language goes through remember()
         for f, line in (("core.js", "L.remember(pref);"), ("shell.js", "state.settings.language = code; L.remember(code);")):
-            self.assertIn(line, read("stellarhub", "ui", "js", f))
+            self.assertIn(line, read("shaulacleaner", "ui", "js", f))
 
 
 if __name__ == "__main__":

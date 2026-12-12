@@ -11,9 +11,9 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import remover
-from stellarhub.engine.removal import icons, paths
-from stellarhub.engine.removal import programs as pm
+from shaulacleaner.engine import remover
+from shaulacleaner.engine.removal import icons, paths
+from shaulacleaner.engine.removal import programs as pm
 
 WIN = os.name == "nt"
 

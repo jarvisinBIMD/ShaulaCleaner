@@ -1,4 +1,4 @@
-# Builds StellarHub from this repository: tests, StellarHub.exe and the installer, with packaging/build.ps1 (the same
+# Builds ShaulaCleaner from this repository: tests, ShaulaCleaner.exe and the installer, with packaging/build.ps1 (the same
 # script used locally). Every push to main and every pull request is built and tested; for a version tag (v1.2.3)
 # the installer is kept as the artifact a release is published from, so releases come from source on GitHub, never
 # from a personal computer.
@@ -42,7 +42,7 @@ jobs:
           $sig = Get-AuthenticodeSignature $f
           if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Pyrsys B\.V\.') { throw 'Inno Setup is not signed by its author' }
           Start-Process $f -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/CURRENTUSER', "/DIR=$env:RUNNER_TEMP\inno" -Wait
-          "STELLARHUB_ISCC=$env:RUNNER_TEMP\inno\ISCC.exe" >> $env:GITHUB_ENV
+          "SHAULACLEANER_ISCC=$env:RUNNER_TEMP\inno\ISCC.exe" >> $env:GITHUB_ENV
 
       # PyInstaller's prebuilt bootloader is the same bytes in thousands of programs (some of them malware) and
       # antivirus machine-learning models flag programs that match it. Releases compile their own from PyInstaller's
@@ -56,10 +56,10 @@ jobs:
           $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
           if (-not $vs) { throw 'No MSVC C++ compiler on the runner: the bootloader cannot be compiled' }
           "Using the C++ tools in $vs"
-          "STELLARHUB_COMPILE_BOOTLOADER=1" >> $env:GITHUB_ENV
-          "STELLARHUB_REQUIRE_COMPILED_BOOTLOADER=1" >> $env:GITHUB_ENV
+          "SHAULACLEANER_COMPILE_BOOTLOADER=1" >> $env:GITHUB_ENV
+          "SHAULACLEANER_REQUIRE_COMPILED_BOOTLOADER=1" >> $env:GITHUB_ENV
 
-      - name: Build (tests, StellarHub.exe, installer)
+      - name: Build (tests, ShaulaCleaner.exe, installer)
         shell: powershell
         run: |
           powershell -NoProfile -ExecutionPolicy Bypass -File packaging\build.ps1
@@ -81,12 +81,12 @@ jobs:
         id: upload
         uses: actions/upload-artifact@v4
         with:
-          name: StellarHub-Setup
+          name: ShaulaCleaner-Setup
           path: |
-            dist/StellarHub-Setup-*.exe
-            dist/StellarHub-Setup-*.exe.sha256
-            dist/StellarHub-Portable-*.zip
-            dist/StellarHub-Portable-*.zip.sha256
+            dist/ShaulaCleaner-Setup-*.exe
+            dist/ShaulaCleaner-Setup-*.exe.sha256
+            dist/ShaulaCleaner-Portable-*.zip
+            dist/ShaulaCleaner-Portable-*.zip.sha256
           if-no-files-found: error
           retention-days: 30
 
@@ -106,7 +106,7 @@ jobs:
         if: env.SIGNPATH_API_TOKEN != '' && startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         run: |
-          Get-ChildItem signed -Filter 'StellarHub-Setup-*.exe' | ForEach-Object {
+          Get-ChildItem signed -Filter 'ShaulaCleaner-Setup-*.exe' | ForEach-Object {
             "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash)  $($_.Name)" | Set-Content "$($_.FullName).sha256" -Encoding ascii
           }
 
@@ -114,6 +114,6 @@ jobs:
         if: env.SIGNPATH_API_TOKEN != '' && startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@v4
         with:
-          name: StellarHub-Setup-signed
-          path: signed/StellarHub-Setup-*
+          name: ShaulaCleaner-Setup-signed
+          path: signed/ShaulaCleaner-Setup-*
           if-no-files-found: error

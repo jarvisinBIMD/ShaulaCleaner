@@ -12,9 +12,9 @@ from unittest import mock
 
 import psutil
 
-from stellarhub import platform
-from stellarhub.engine import benchmark
-from stellarhub.platform.posix import benchio
+from shaulacleaner import platform
+from shaulacleaner.engine import benchmark
+from shaulacleaner.platform.posix import benchio
 
 HAS_PIO = hasattr(os, "pwrite") and hasattr(os, "pread")
 
@@ -122,7 +122,7 @@ class OnThisSystem(unittest.TestCase):
         d = benchmark.drives()[0]["letter"]
         folder, _own = benchmark._posix_folder(d)
         if folder is None or psutil.disk_usage(d).free < 64 * 1024 ** 2 + 1024 ** 3:
-            self.skipTest(f"no folder StellarHub may write in on {d} (a separate /tmp and /home, or little free space)")
+            self.skipTest(f"no folder ShaulaCleaner may write in on {d} (a separate /tmp and /home, or little free space)")
         with mock.patch.object(benchmark, "_save_run", create=True):
             r = benchmark.disk(_Job(), d, size_mb=64, scale=0.1)
         self.assertTrue(r)

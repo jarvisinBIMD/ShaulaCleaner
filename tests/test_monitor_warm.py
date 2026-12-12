@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import monitor
+from shaulacleaner.engine import monitor
 from tests import windows_only
 
 

@@ -10,8 +10,8 @@ import time
 import unittest
 from unittest import mock
 
-os.environ["STELLARHUB_NO_DIALOGS"] = "1"
-os.environ["STELLARHUB_NO_SPLASH"] = "1"
+os.environ["SHAULACLEANER_NO_DIALOGS"] = "1"
+os.environ["SHAULACLEANER_NO_SPLASH"] = "1"
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -30,7 +30,7 @@ def _has_pythonnet():
 RACE = r"""
 import os, sys, threading, time
 sys.path.insert(0, ROOT)
-from stellarhub import dotnet
+from shaulacleaner import dotnet
 t = threading.Thread(target=lambda: __import__('clr'))
 t.start()
 while not hasattr(sys.modules.get('clr'), 'AddReference'):
@@ -70,7 +70,7 @@ class DotnetRace(unittest.TestCase):
 
 class DotnetLoad(unittest.TestCase):
     def test_a_load_that_never_finishes_is_not_waited_for_forever(self):
-        from stellarhub import dotnet
+        from shaulacleaner import dotnet
         fake_pn = type(sys)("pythonnet")
         fake_pn._LOADED = False
         with mock.patch.dict("sys.modules", {"clr": type(sys)("clr"), "pythonnet": fake_pn}):
@@ -82,7 +82,7 @@ class DotnetLoad(unittest.TestCase):
             self.assertIs(dotnet.load(timeout=0.1), sys.modules["clr"])
 
     def test_no_pythonnet_raises_import_error(self):
-        from stellarhub import dotnet
+        from shaulacleaner import dotnet
         with mock.patch.dict("sys.modules", {"clr": None}):
             with self.assertRaises(ImportError):
                 dotnet.load(timeout=0.1)
@@ -90,7 +90,7 @@ class DotnetLoad(unittest.TestCase):
 
 class SystemEventsHooks(unittest.TestCase):
     def test_a_failed_hook_is_tried_again_off_the_start_path(self):
-        from stellarhub import startup
+        from shaulacleaner import startup
         calls = []
         done = threading.Event()
 
@@ -100,7 +100,7 @@ class SystemEventsHooks(unittest.TestCase):
                 raise ModuleNotFoundError("No module named 'Microsoft'")
             done.set()
         clr = mock.MagicMock()
-        with mock.patch("stellarhub.dotnet.load", return_value=clr):
+        with mock.patch("shaulacleaner.dotnet.load", return_value=clr):
             t0 = time.monotonic()
             self.assertFalse(startup._system_events("session end hook", hook, retry=(0.01, 0.01)))
             self.assertLess(time.monotonic() - t0, 0.5)  # the start never waits for the retry
@@ -109,16 +109,16 @@ class SystemEventsHooks(unittest.TestCase):
         clr.AddReference.assert_called_with("System")
 
     def test_a_working_hook_runs_once_and_never_raises(self):
-        from stellarhub import startup
+        from shaulacleaner import startup
         hook = mock.MagicMock()
-        with mock.patch("stellarhub.dotnet.load", return_value=mock.MagicMock()):
+        with mock.patch("shaulacleaner.dotnet.load", return_value=mock.MagicMock()):
             self.assertTrue(startup._system_events("theme watch", hook, retry=(0.01,)))
         hook.assert_called_once()
-        with mock.patch("stellarhub.dotnet.load", side_effect=ImportError("no pythonnet")):
+        with mock.patch("shaulacleaner.dotnet.load", side_effect=ImportError("no pythonnet")):
             self.assertFalse(startup._system_events("theme watch", hook, retry=()))  # logged, never raised
 
     def test_both_hooks_go_through_the_wait(self):
-        from stellarhub import startup
+        from shaulacleaner import startup
         api = mock.MagicMock()
         with mock.patch.object(startup, "_system_events") as se:
             startup.let_windows_shut_down(api)
@@ -134,7 +134,7 @@ class ShutdownNeverHeldUp(unittest.TestCase):
 
     def setUp(self):
         try:
-            from stellarhub import dotnet
+            from shaulacleaner import dotnet
             dotnet.load().AddReference("System.Windows.Forms")
             import System.Windows.Forms as WF
             self.WF = WF
@@ -145,7 +145,7 @@ class ShutdownNeverHeldUp(unittest.TestCase):
             self.skipTest(f"no WinForms here: {e}")
         self.addCleanup(self.form.Dispose)
 
-        def cancel_all(sender, args):  # pywebview's on_closing with StellarHub's _on_closing: hide to the tray instead
+        def cancel_all(sender, args):  # pywebview's on_closing with ShaulaCleaner's _on_closing: hide to the tray instead
             args.Cancel = True
         self.form.FormClosing += WF.FormClosingEventHandler(cancel_all)
         self._keep = cancel_all
@@ -161,7 +161,7 @@ class ShutdownNeverHeldUp(unittest.TestCase):
         self.assertEqual(self._send(self.WM_QUERYENDSESSION), 0)
 
     def test_the_backstop_lets_the_session_end_and_marks_the_app_quitting(self):
-        from stellarhub import startup
+        from shaulacleaner import startup
         api = mock.MagicMock()
         api._quitting = False
         win = mock.MagicMock()
@@ -180,7 +180,7 @@ class ShutdownNeverHeldUp(unittest.TestCase):
         self.assertFalse(self.form.IsDisposed)  # only asked: the window closes when the session really ends
 
     def test_an_ordinary_close_is_still_the_apps_to_decide(self):
-        from stellarhub import startup
+        from shaulacleaner import startup
         api = mock.MagicMock()
         api._quitting = False
         win = mock.MagicMock()
@@ -191,7 +191,7 @@ class ShutdownNeverHeldUp(unittest.TestCase):
         self.assertFalse(api._quitting)
 
     def test_no_form_is_logged_never_raised(self):
-        from stellarhub import startup
+        from shaulacleaner import startup
         win = mock.MagicMock()
         win.native = None
         self.assertFalse(startup.allow_shutdown_close(mock.MagicMock(), win))

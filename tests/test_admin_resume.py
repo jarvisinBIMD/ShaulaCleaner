@@ -1,4 +1,4 @@
-"""The administrator prompt and the resume after the relaunch (stellarhub/resume.py, js/admin-resume.js).
+"""The administrator prompt and the resume after the relaunch (shaulacleaner/resume.py, js/admin-resume.js).
 
 Python: the ticket the normal copy leaves for the elevated one is checked field by field, valid for two minutes, read
 once and deleted through the handle it was read from (never through a link or a junction), only honoured with the
@@ -18,12 +18,12 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub import config, elevation, resume
-from stellarhub.api import Api
+from shaulacleaner import config, elevation, resume
+from shaulacleaner.api import Api
 from tests import windows_only
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-UI = os.path.join(ROOT, "stellarhub", "ui")
+UI = os.path.join(ROOT, "shaulacleaner", "ui")
 
 
 def good(**kw):
@@ -176,10 +176,10 @@ class Relaunch(unittest.TestCase):
     def setUp(self):
         self.d = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, self.d, True)
-        for p in (mock.patch.object(config, "DATA_DIR", self.d), mock.patch("stellarhub.splash.show"),
-                  mock.patch("stellarhub.splash.status"), mock.patch("stellarhub.splash.hand_over"),
-                  mock.patch("stellarhub.splash.close"), mock.patch("stellarhub.api.main_window.config.is_admin", return_value=False),
-                  mock.patch("stellarhub.engine.jobs.running", return_value=[])):
+        for p in (mock.patch.object(config, "DATA_DIR", self.d), mock.patch("shaulacleaner.splash.show"),
+                  mock.patch("shaulacleaner.splash.status"), mock.patch("shaulacleaner.splash.hand_over"),
+                  mock.patch("shaulacleaner.splash.close"), mock.patch("shaulacleaner.api.main_window.config.is_admin", return_value=False),
+                  mock.patch("shaulacleaner.engine.jobs.running", return_value=[])):
             p.start()
             self.addCleanup(p.stop)
         resume._taken = False
@@ -203,7 +203,7 @@ class Relaunch(unittest.TestCase):
 
     def test_a_running_task_is_never_cut_off(self):
         api = Api()
-        with mock.patch("stellarhub.engine.jobs.running", return_value=[{"name": "drivers.install"}]), \
+        with mock.patch("shaulacleaner.engine.jobs.running", return_value=[{"name": "drivers.install"}]), \
                 mock.patch.object(elevation, "relaunch_elevated") as rel:
             self.assertEqual(api.relaunch_admin(good()), "busy")
         rel.assert_not_called()
@@ -214,12 +214,12 @@ class Relaunch(unittest.TestCase):
         api = Api()
         with mock.patch.object(elevation.sys, "argv", ["run.py", "--resume", token]):
             self.assertIsNone(api.resume_take())  # not elevated
-            with mock.patch("stellarhub.api.main_window.config.is_admin", return_value=True):
+            with mock.patch("shaulacleaner.api.main_window.config.is_admin", return_value=True):
                 self.assertEqual(api.resume_take()["args"], {"ids": ["u1", "u2"]})
         resume._taken = False
         resume.save(good())
         with mock.patch.object(elevation.sys, "argv", ["run.py"]), \
-                mock.patch("stellarhub.api.main_window.config.is_admin", return_value=True):
+                mock.patch("shaulacleaner.api.main_window.config.is_admin", return_value=True):
             self.assertIsNone(api.resume_take())  # started some other way (the task, by hand)
 
     def test_the_relaunch_drops_an_old_resume_argument(self):

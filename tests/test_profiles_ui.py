@@ -16,7 +16,7 @@ import unittest
 from tests.test_ui_dialogs import DOM, read
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-JS = os.path.join(ROOT, "stellarhub", "ui", "js")
+JS = os.path.join(ROOT, "shaulacleaner", "ui", "js")
 
 SETUP = r"""
 El.prototype.insertBefore = function (n, ref) { if (n.parentElement) n.remove(); n.parentElement = this; const i = this.children.indexOf(ref);
@@ -283,7 +283,7 @@ class ProfilesUI(unittest.TestCase):
         self.assertIn("SH.call('engine_job', 'profiles', 'apply', [on ? 'normal' : 'gaming', true])", tray)
 
     def test_russian_names_fit_the_pill(self):
-        with open(os.path.join(ROOT, "stellarhub", "ui", "i18n", "ru", "profiles.json"), encoding="utf-8") as fh:
+        with open(os.path.join(ROOT, "shaulacleaner", "ui", "i18n", "ru", "profiles.json"), encoding="utf-8") as fh:
             ru = json.load(fh)
         self.assertEqual((ru["profiles|Normal"], ru["profiles|Gaming"], ru["profiles|Quiet"]), ("Обычный", "Игровой", "Тихий"))
         self.assertTrue(all(len(v) <= 12 for v in (ru["profiles|Normal"], ru["profiles|Gaming"], ru["profiles|Quiet"])))

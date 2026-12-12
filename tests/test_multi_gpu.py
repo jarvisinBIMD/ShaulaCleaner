@@ -7,7 +7,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub.engine import adl, system, telemetry
+from shaulacleaner.engine import adl, system, telemetry
 
 GB = 1024 ** 3
 XTX, XT = "AMD Radeon RX 7900 XTX", "AMD Radeon RX 6900 XT"

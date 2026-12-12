@@ -1,4 +1,4 @@
-"""pythonnet's loader reads its C declarations prebuilt (stellarhub/clrffi.py, stellarhub/_clr_ffi.py) instead of parsing
+"""pythonnet's loader reads its C declarations prebuilt (shaulacleaner/clrffi.py, shaulacleaner/_clr_ffi.py) instead of parsing
 them with pycparser at every start, and parses them as before whenever the prebuilt ones are not exactly the same. The
 imports run in child processes: the test process may have loaded clr_loader already."""
 import json
@@ -20,14 +20,14 @@ def child(code, timeout=120):
 
 class Prebuilt(unittest.TestCase):
     def test_made_from_the_declarations_of_the_clr_loader_that_ships(self):
-        got = child("from stellarhub import clrffi, _clr_ffi\n"
+        got = child("from shaulacleaner import clrffi, _clr_ffi\n"
                     "import json; print(json.dumps([clrffi.digest(clrffi.declarations()), _clr_ffi.SOURCE_SHA256]))")
         self.assertEqual(got[0], got[1], "clr_loader's declarations changed: run tools/make_clr_ffi.py")
 
     def test_the_same_types_as_a_parse(self):
         got = child(
             "import cffi, json\n"
-            "from stellarhub import clrffi, _clr_ffi\n"
+            "from shaulacleaner import clrffi, _clr_ffi\n"
             "parsed = cffi.FFI()\n"
             "[parsed.cdef(d) for d in clrffi.declarations()]\n"
             "pre = _clr_ffi.build()\n"
@@ -54,7 +54,7 @@ class Prebuilt(unittest.TestCase):
 
 class Install(unittest.TestCase):
     def test_pythonnet_loads_without_pycparser(self):
-        got = child("from stellarhub import clrffi\n"
+        got = child("from shaulacleaner import clrffi\n"
                     "clrffi.install()\n"
                     "import clr\n"
                     "clr.AddReference('System')\n"
@@ -66,7 +66,7 @@ class Install(unittest.TestCase):
         self.assertEqual(got[1:], [True, False, "LazyFFI", True])
 
     def test_declarations_that_differ_are_parsed_as_before(self):
-        got = child("from stellarhub import clrffi, _clr_ffi\n"
+        got = child("from shaulacleaner import clrffi, _clr_ffi\n"
                     "_clr_ffi.SOURCE_SHA256 = '0' * 64\n"
                     "clrffi.install()\n"
                     "import clr\n"
@@ -75,7 +75,7 @@ class Install(unittest.TestCase):
         self.assertEqual(got, [False, True])
 
     def test_a_clr_loader_that_fails_with_the_stand_in_gets_the_usual_import(self):
-        got = child("from stellarhub import clrffi\n"
+        got = child("from shaulacleaner import clrffi\n"
                     "def boom(self, *a, **k): raise RuntimeError('odd')\n"
                     "clrffi.LazyFFI.__init__ = boom\n"
                     "clrffi.install()\n"
@@ -85,7 +85,7 @@ class Install(unittest.TestCase):
 
     def test_too_late_changes_nothing(self):
         got = child("import clr_loader.ffi, json\n"
-                    "from stellarhub import clrffi\n"
+                    "from shaulacleaner import clrffi\n"
                     "print(json.dumps([clrffi.install(), type(clr_loader.ffi.ffi).__name__]))")
         self.assertEqual(got, [False, "FFI"])
 

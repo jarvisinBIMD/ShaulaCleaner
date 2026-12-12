@@ -1,4 +1,4 @@
-# StellarHub UI contract
+# ShaulaCleaner UI contract
 
 How to write a module or a Home view without breaking the rest. Everything hangs off `window.SH` (see `ui/js/core.js`).
 
@@ -42,19 +42,19 @@ SH.module({
 - Live data: `SH.tele.v` (values), `SH.tele.hist[key]` (120 values), `SH.tele.on(fn)`.
 - Before anything that needs administrator rights: `if (!SH.requireAdmin('to install drivers.', { resume })) return;`.
   In normal mode it opens the administrator prompt (`js/admin-resume.js`, `.ar-o`: a dialog in the middle, A = Open as
-  administrator, B / Esc = Not now) and answers false. Open as administrator reopens StellarHub elevated for this
+  administrator, B / Esc = Not now) and answers false. Open as administrator reopens ShaulaCleaner elevated for this
   session only (its unticked "Always open as administrator" box, ticked, also turns that setting on) (start-screen
   handover; Windows asks first; a task the user started that still runs blocks it) and the new copy comes back to the
   same place by itself: module, tab, settings section, Home view, the text of `input[id]` search fields and the
   scroll of the view, the tab and any scrolled element with an id. `resume: { action: 'drivers.install', args: { ids } }`
   also runs that action again there. An action is registered by its module, `SH.resume.register('drivers.install',
-  async (args, r) => ...)`, and must be listed in `ACTIONS` in `stellarhub/resume.py` (a test keeps both lists equal).
+  async (args, r) => ...)`, and must be listed in `ACTIONS` in `shaulacleaner/resume.py` (a test keeps both lists equal).
   It rebuilds the click from the module's state now: it looks every id from `args` up in what the module lists (args
   come from a file any user-level program can write, so they are never trusted), clicks the same button so its usual
   confirmation is asked again, and returns false when what it acted on is gone or changed (the user is told; nothing
   runs). `r`: `open(mod, tab)`, `until(fn, ms)`, `str` / `strs` / `num`, `wait`. Work that can go on without the rights
   (the steps that need them are skipped) uses `await SH.adminFirst(reason)` before it starts: true to go on, false
-  when StellarHub is reopening. The ticket: `stellarhub/resume.py` (two minutes, read once, bound to the elevated
+  when ShaulaCleaner is reopening. The ticket: `shaulacleaner/resume.py` (two minutes, read once, bound to the elevated
   copy's command line by its hash). Sample mode simulates it (the page reloads as a pretend administrator copy;
   `?uac=deny` pretends Windows said no; `?normal=1` makes the modules that only ask inside the app ask in sample mode).
 - Confirmations: `SH.toast('Done', { action: { label: 'Undo', run } })`. No `alert`/`confirm`.
@@ -102,7 +102,7 @@ Tokens: `--void --deep --raise --raise2 --raise3 --line --line2 --ink --mute --f
   Mosaic tile it lifts and opens its component sheet. Dragging a Mosaic tile (or the System health card) past the
   threshold stretches its glass toward the pointer (rubber band, at most ~16 px; `translate`/`scale`), and it wobbles
   back when let go (the one damped overshoot, on purpose). The click after a long press or a stretch is swallowed
-  once; a plain click is untouched. Off with the setting, reduced motion, intensity `min`, Calm StellarHub and
+  once; a plain click is untouched. Off with the setting, reduced motion, intensity `min`, Calm ShaulaCleaner and
   controller mode (`html[data-gfx=off|lite|full]`); Lighter effects drop the light and the wobble. Nothing runs while
   idle: only `pointerdown`, `click` and `contextmenu` listeners stay; a frame is asked for only while a stretch moves.
   Never on inputs, sliders, switches, canvases (the 3D view, charts), the storage map, the window's edges or anything
@@ -203,7 +203,7 @@ if (!h.end({ ok: true, summary: SH.t('{size} in {n} files', { size, n }) })) SH.
 - While it runs and the user is elsewhere, the module's dock icon wears a thin ring (filled to the progress, a short
   arc in a slow orbit when there is none) and its tooltip says the status; Home's To review panel shows it as a live
   row; the palette's module row shows the percentage; the taskbar button shows the progress of every running activity
-  together (indeterminate if any has none, red for a moment when one fails; `stellarhub/taskbar.py`).
+  together (indeterminate if any has none, red for a moment when one fails; `shaulacleaner/taskbar.py`).
 - When it ends while the user is elsewhere, `end()` shows a toast with **View** (the window hidden in the tray or
   minimized gets a Windows notification instead, whose click opens the module), leaves a badge on the dock icon until
   the module is visited, and returns `true`: the module then skips its own result toast. Looking at the module, it
@@ -323,7 +323,7 @@ SH.homeVariant({
 
 ## Real engine (Python)
 
-Each module has `stellarhub/engine/<id>.py` with `EXPORTS` (quick calls) and `JOBS` (long tasks that receive `job`).
+Each module has `shaulacleaner/engine/<id>.py` with `EXPORTS` (quick calls) and `JOBS` (long tasks that receive `job`).
 
 ```js
 const list = await SH.engine('drivers', 'list');                  // undefined outside the app: use sample data
@@ -335,29 +335,29 @@ SH.logActivity('Drivers updated', { sub: '2 installed', ic: 'drivers', go: 'driv
 
 - Infrastructure: `engine/jobs.py` (progress, live log, cancel), `engine/ps.py` (PowerShell and consoles in UTF-8, with live output), `engine/telemetry.py` (real telemetry → `SH.tele.push`), `engine/system.py` (PC data, health, displays and screenshots), `engine/removal/` (engine inherited from MiniRevo: programs, icons, leftovers, quarantine, cleanup, startup).
 - Nothing starts `powershell.exe` by itself (start, telemetry, Home's pc_info/health, the drivers count, Scheduled Tasks' metered-connection check): those read WMI in-process through `engine/wmi.py` (System.Management via pythonnet: `system._query_wmi`, `system._health_wmi`, `drivers._inventory_wmi`) or COM (`autopilot._metered_com`), keeping the PowerShell script as the fallback if WMI fails. PowerShell is for what the user triggers (Program Updater, Debloat, firewall, Defender scans...); a new background feature must not add a spawn.
-- Install and update modes (`engine/selfupdate.py`): installs are per-user by default (`PrivilegesRequired=lowest` in `StellarHub.iss`, `%LOCALAPPDATA%\Programs`) and update **directly** (no admin, no task). An all-users install updates through the on-demand `StellarHub\Update` task if it exists ("task"); without it the mode is "uac": the first update asks Windows once (only from the Update button or the start-time staged install; `prefetch()` and `start(allow_uac=False)` never prompt, so a new-features version shows the update window instead of staging) and the elevated updater creates the task (`_make_task_if_missing`), so later updates are silent. The installer no longer creates the task; the uninstaller deletes only the tasks that start that copy.
+- Install and update modes (`engine/selfupdate.py`): installs are per-user by default (`PrivilegesRequired=lowest` in `ShaulaCleaner.iss`, `%LOCALAPPDATA%\Programs`) and update **directly** (no admin, no task). An all-users install updates through the on-demand `ShaulaCleaner\Update` task if it exists ("task"); without it the mode is "uac": the first update asks Windows once (only from the Update button or the start-time staged install; `prefetch()` and `start(allow_uac=False)` never prompt, so a new-features version shows the update window instead of staging) and the elevated updater creates the task (`_make_task_if_missing`), so later updates are silent. The installer no longer creates the task; the uninstaller deletes only the tasks that start that copy.
 - `system.pc_info()` answers at once with the last measurement; when it is older than 30 minutes (`STALE_AFTER`) it starts one background refresh (one at a time) and the next call has the new data. Home asks `system.pc_info_fresh` (in the engine's own thread, never blocking the UI) at start if the saved copy is old, when it is shown again and every 10 minutes while open, and updates the header facts and the components only if something changed.
 - Whatever Windows does not provide arrives as `null`: the UI shows "—" (`SH.tele.has`, `SH.tele.fmt`).
 - Anything destructive always gets: a confirmation in the UI, `SH.requireAdmin` if needed, a restore point or a backup first, and undo whenever possible.
 - Privacy & Security > Mark as safe (`privacy.trust_add`): the trust is bound to what actually runs. An auto-start that starts a launcher (`powershell`/`pwsh -File` or `-Command` with a script, `cmd /c x.bat`, `wscript`/`cscript`, `mshta`, `rundll32 dll,Entry`, `regsvr32`, `python`, `node`, `java -jar`, `conhost`/`explorer`/`start` wrappers; `privacy.launch()` reads each one's command line) is bound to the script's path and SHA-256 (`bind: 'script'`), or, with no file (`-EncodedCommand`, inline code), to the SHA-256 of the exact command (`bind: 'inline'`, and the dialog says so), plus `via` (the launchers' fingerprint), never to the interpreter's Microsoft signature; a script that is gone, can't be placed or is on the internet can't be marked. The row's Signature says whose is whose ("Interpreter: PowerShell, signed by Microsoft Windows · Script: not signed") and its publisher is the script's. Every flagged item shows the button: an item of a check made before it had an identity (`ident` missing) gets one when the dialog opens (`privacy.trust_ident`, read fresh), and `privacy.cached` marks such a check `identStale` so the page asks `privacy.refresh_idents` to bring its flagged items up to date quietly (same check date; dropped when a newer check is there). `ident: null` (nothing to pin down) is the only case without the button. Entries saved for an interpreter before 3.0.0 match nothing: those items are flagged again.
 - Performance: no layout reads (`offsetLeft`, `getBoundingClientRect`) in per-frame loops; long lists use `content-visibility:auto` or virtualization, except a grid of cards (it lays the whole grid out again for every card that scrolls in or out: App Hangar's catalog is always rendered). A picture in a list has a fixed size in px, never a percentage (a lazy icon that loads as it scrolls in otherwise lays its list out again).
 - Commands that run other programs (winget, installers) go through `updater._stream`, which ends when the command ends even if a process it started keeps the output pipe open (Foxit's update service did), and reports silence through `on_tick`.
-- Start and exit: `stellarhub/splash.py` is the start screen (a Win32 layered window on its own thread). The main window is created off screen (WebView2 does not load a hidden window) and `Api._reveal` moves, maximizes and shows it when the UI calls `ui_ready`; `SH.enter()` / `SH.leave()` (core.js) fade the page in and out, and `Api.quit` waits for the fade. `STELLARHUB_NO_SPLASH=1` turns the start screen off.
+- Start and exit: `shaulacleaner/splash.py` is the start screen (a Win32 layered window on its own thread). The main window is created off screen (WebView2 does not load a hidden window) and `Api._reveal` moves, maximizes and shows it when the UI calls `ui_ready`; `SH.enter()` / `SH.leave()` (core.js) fade the page in and out, and `Api.quit` waits for the fade. `SHAULACLEANER_NO_SPLASH=1` turns the start screen off.
 
-- Start, handoffs and updates never leave the screen empty or silent (`app.py` main, `startup.py`, `instance.take_over_running_copy`, `engine/selfupdate.py`, `packaging/StellarHub.iss`):
-  - The start screen is the first thing `main()` does (before waiting for a previous copy, elevating or claiming the lock). A copy started by the administrator relaunch or the task says "Opening as administrator…"; a second copy that finds the lock taken says "Opening StellarHub…".
+- Start, handoffs and updates never leave the screen empty or silent (`app.py` main, `startup.py`, `instance.take_over_running_copy`, `engine/selfupdate.py`, `packaging/ShaulaCleaner.iss`):
+  - The start screen is the first thing `main()` does (before waiting for a previous copy, elevating or claiming the lock). A copy started by the administrator relaunch or the task says "Opening as administrator…"; a second copy that finds the lock taken says "Opening ShaulaCleaner…".
   - A second copy asks the running one to show itself and needs its `ok` reply (1.5 s). No answer: it keeps trying for the lock for ~12 s, gives a copy that still has its start screen up its time (up to ~2 min: staged update), then ends the stuck copy and takes over; if it can't (an administrator copy), it says so in a message box. Never a silent exit.
   - `--wait-pid` waits at most 10 s for the previous copy and then ends it. The old copy keeps its own start screen up until the new copy's is visible (`splash.other_showing`).
-  - Updates: the updater shows the start screen ("Installing the update…") from the moment the app closes, runs Setup with `/SILENT` (its small progress window, kept topmost; nothing to answer) and exits when that window is up; Setup opens StellarHub itself when it finishes (or the previous version if it failed). The portable `--finish-update` shows the start screen until the updated app has its own. The installer's last step runs `--warm` (loads every DLL once) so Windows' first-run scan of the new files happens inside the progress window, not at the first start.
-  - `[phase]` lines in `stellarhub.log` time each step of a start from the process creation; the log rotates above 2 MB and repeated lines are counted.
-  - Tests and isolated copies set `STELLARHUB_NO_DIALOGS=1` (implied by `STELLARHUB_ISOLATED=1` and `STELLARHUB_UPDATE_DIR`): messages go to the log, never a modal box. `STELLARHUB_LOCK_ID` lets isolated copies share one lock (single-instance tests).
-- StellarHub's own updates: `engine/selfupdate.py` (how it works is in its docstring) and `ui/js/selfupdate.js` (the dialog). Tests serve a fake GitHub with `STELLARHUB_UPDATE_URL` and `STELLARHUB_UPDATE_DIR`; `STELLARHUB_ISOLATED=1` copies never elevate or touch the user's startup entries.
-  - Signed releases (2.0.0+): the trust anchor is an Ed25519 signature (`stellarhub/ed25519.py`, pure Python, RFC 8032 vectors in `tests/`) over the manifest `StellarHub release
+  - Updates: the updater shows the start screen ("Installing the update…") from the moment the app closes, runs Setup with `/SILENT` (its small progress window, kept topmost; nothing to answer) and exits when that window is up; Setup opens ShaulaCleaner itself when it finishes (or the previous version if it failed). The portable `--finish-update` shows the start screen until the updated app has its own. The installer's last step runs `--warm` (loads every DLL once) so Windows' first-run scan of the new files happens inside the progress window, not at the first start.
+  - `[phase]` lines in `shaulacleaner.log` time each step of a start from the process creation; the log rotates above 2 MB and repeated lines are counted.
+  - Tests and isolated copies set `SHAULACLEANER_NO_DIALOGS=1` (implied by `SHAULACLEANER_ISOLATED=1` and `SHAULACLEANER_UPDATE_DIR`): messages go to the log, never a modal box. `SHAULACLEANER_LOCK_ID` lets isolated copies share one lock (single-instance tests).
+- ShaulaCleaner's own updates: `engine/selfupdate.py` (how it works is in its docstring) and `ui/js/selfupdate.js` (the dialog). Tests serve a fake GitHub with `SHAULACLEANER_UPDATE_URL` and `SHAULACLEANER_UPDATE_DIR`; `SHAULACLEANER_ISOLATED=1` copies never elevate or touch the user's startup entries.
+  - Signed releases (2.0.0+): the trust anchor is an Ed25519 signature (`shaulacleaner/ed25519.py`, pure Python, RFC 8032 vectors in `tests/`) over the manifest `ShaulaCleaner release
 file: <name>
 version: <X>
 sha256: <hex>
-`, checked against `TRUSTED_KEYS` in `selfupdate.py`; the `.sha256` files are only for humans. No `.sig` or a bad one: `pick()` returns nothing (check offers the release page, `unsigned: true`) or the updater fails with `why="signature"` and deletes the file. Rotating the key: add the new public key to `TRUSTED_KEYS`, release signed with the old key, drop the old one in a later release. Tests use throwaway keys and patch `TRUSTED_KEYS`; never put a real secret in the repo (`.gitignore` has `.stellarhub-release/` and `*.key`).
-  - Release steps (owner's PC, once: `python tools/release_sign.py keygen --export`, keep the backup offline, paste the printed public key into `TRUSTED_KEYS`): 1. bump the version and push the tag so CI builds; 2. download the CI artifacts (`StellarHub-Setup-X.exe`, `StellarHub-Portable-X.zip`, and their `.sha256`); 3. sign locally: `python tools/release_sign.py sign StellarHub-Setup-X.exe StellarHub-Portable-X.zip --version X`; 4. optionally `verify` each; 5. publish the GitHub release with the four files plus the two `.sig` (six assets). A release without its `.sig` files is not installed by any copy.
+`, checked against `TRUSTED_KEYS` in `selfupdate.py`; the `.sha256` files are only for humans. No `.sig` or a bad one: `pick()` returns nothing (check offers the release page, `unsigned: true`) or the updater fails with `why="signature"` and deletes the file. Rotating the key: add the new public key to `TRUSTED_KEYS`, release signed with the old key, drop the old one in a later release. Tests use throwaway keys and patch `TRUSTED_KEYS`; never put a real secret in the repo (`.gitignore` has `.shaulacleaner-release/` and `*.key`).
+  - Release steps (owner's PC, once: `python tools/release_sign.py keygen --export`, keep the backup offline, paste the printed public key into `TRUSTED_KEYS`): 1. bump the version and push the tag so CI builds; 2. download the CI artifacts (`ShaulaCleaner-Setup-X.exe`, `ShaulaCleaner-Portable-X.zip`, and their `.sha256`); 3. sign locally: `python tools/release_sign.py sign ShaulaCleaner-Setup-X.exe ShaulaCleaner-Portable-X.zip --version X`; 4. optionally `verify` each; 5. publish the GitHub release with the four files plus the two `.sig` (six assets). A release without its `.sig` files is not installed by any copy.
 
 ## Testing
 
@@ -371,8 +371,8 @@ English only. Sentence case (capitalize only the first word and proper names), c
 
 Every sentence the user reads is written in English and wrapped: `SH.t('Scan the disk')`, or with placeholders
 `SH.t('{n} files', { n })`. Static text in HTML files uses `data-t` (text) and `data-t-attr="title aria-label"`
-(attributes). Engine code that produces visible text uses `tr()` from `stellarhub/i18n.py`. The dictionaries, the
-rules and the glossary are in [`stellarhub/ui/i18n/`](../stellarhub/ui/i18n/README.md). Never compare displayed text
+(attributes). Engine code that produces visible text uses `tr()` from `shaulacleaner/i18n.py`. The dictionaries, the
+rules and the glossary are in [`shaulacleaner/ui/i18n/`](../shaulacleaner/ui/i18n/README.md). Never compare displayed text
 in code, and format numbers with `SH.fmt1` / `SH.fmtInt` and percentages with `SH.fmtPct(v, dec)` ("80 %" in Spanish,
 French and Russian, "80%" elsewhere), which follow the interface language.
 
@@ -380,7 +380,7 @@ French and Russian, "80%" elsewhere), which follow the interface language.
 
 Light mode (WP1), Health over time (WP2), Profiles (WP3) and the Weekly report (WP4) add no module, dock icon or Home
 panel: each lives in a place that already exists. The scaffold froze these contracts; while a feature's package is
-missing, StellarHub behaves as in 2.x.
+missing, ShaulaCleaner behaves as in 2.x.
 
 **Settings** (`core.js` DEFAULTS/ENUM/SHAPE, `settings.py` for the engine):
 - `colorMode`: `'system'` (Match Windows) | `'light'` | `'dark'`. Not `lightMode`, which is "Lighter effects".
@@ -391,7 +391,7 @@ missing, StellarHub behaves as in 2.x.
   `settings.profiles_config(s)` checks every field (at most 30 apps, bare `.exe` names).
 
 **State and events**:
-- `SH.state.profile` (`'normal'|'gaming'|'quiet'`), `SH.state.fxPaused` (Calm StellarHub: `SH.effInt()` is `'min'`),
+- `SH.state.profile` (`'normal'|'gaming'|'quiet'`), `SH.state.fxPaused` (Calm ShaulaCleaner: `SH.effInt()` is `'min'`),
   `SH.state.profileLite` (the Quiet profile's Lighter effects, `telemetry.js`). The engine tells every window
   `SH.emit('profile', { active, calm, lite })`; core.js applies it to `SH.state` before any other listener.
 - `SH.emit('weekly', { kind: 'ready', id })`: a new weekly report. `SH.emit('opensheet', { kind })`: the engine opened the
@@ -437,21 +437,21 @@ come with it. Building blocks: `.ms-p`, `.ms-list`, `.ms-row`.
 - The engine is the truth: the active profile is `<data>/profiles/active.json` (written before anything changes), never a
   setting. Restore puts back each value only if it still is what the profile set (a change the user made meanwhile
   wins); a crash or a quit while active is undone at the next start, and a `RunOnce --restore-profile` brings Windows
-  notifications back even if StellarHub never opens again. Gaming → Quiet always goes through Normal.
+  notifications back even if ShaulaCleaner never opens again. Gaming → Quiet always goes through Normal.
 - Switching: `SH.profiles.choose(name)` (the popover, the palette) runs the job `profiles.apply(name, ask)`. With `ask`
   (the top bar, the tray panel, the tray menu through `profiles.request`), when running apps would close nothing changes
   yet: the engine shows the window and sends `SH.emit('opensheet', { kind: 'profile:gaming' | 'profile:quiet' })`, and
   the page lists the apps in a mini sheet (`pf-ask`) before anything is closed. The result toast is silent (the control
   already spoke: `toggle_on` into Gaming or Quiet, `toggle_off` back to Normal), with Undo after turning one on; a partial result is
   `kind: 'warning'`.
-- Calm StellarHub (`profiles.calm()`, `SH.state.fxPaused`): `SH.effInt()` is `'min'`, the loading sonar is silent,
+- Calm ShaulaCleaner (`profiles.calm()`, `SH.state.fxPaused`): `SH.effInt()` is `'min'`, the loading sonar is silent,
   Scheduled Tasks defer their runs and hold non-error notifications, the quiet download of a new version waits (and
   starts a minute after), Health over time's daily snapshot and the weekly report wait. New background work checks
   `profiles.calm()` (engine) or `SH.state.fxPaused` (page) the same way. Quiet's Lighter effects: `SH.state.profileLite`.
 - Never closable, whatever the settings file says (the engine checks it, the page is never trusted): Windows' own
-  processes, security software, audio, peripheral and handheld control software, StellarHub, and whatever is in full
+  processes, security software, audio, peripheral and handheld control software, ShaulaCleaner, and whatever is in full
   screen in the foreground. A window that stays up after `WM_CLOSE` is left alone ("may have unsaved work").
-- An isolated test copy (`STELLARHUB_ISOLATED=1`) only pretends (`state().simulated`): it never touches the power mode,
+- An isolated test copy (`SHAULACLEANER_ISOLATED=1`) only pretends (`state().simulated`): it never touches the power mode,
   Game Mode, notifications or any app.
 - Places: the pill `#pfPill` (`.pf-pill`, before `#modePill`), the popover `.pf-pop` (`role=menu`, rows `.pf-opt`
   `menuitemradio`; in the controller's and the sounds' dialog lists), `SH.settingsSections.profiles`, two items in the

@@ -12,12 +12,12 @@ def main():
     ROOT = pathlib.Path(__file__).resolve().parent.parent
     sys.path.insert(0, str(ROOT))
     ref = sys.argv[sys.argv.index("--ref") + 1] if "--ref" in sys.argv else "HEAD"
-    old_file = ROOT / "stellarhub" / "engine" / "removal" / "_cleaner_old.py"
-    src = subprocess.check_output(["git", "show", f"{ref}:stellarhub/engine/removal/cleaner.py"], cwd=ROOT)
+    old_file = ROOT / "shaulacleaner" / "engine" / "removal" / "_cleaner_old.py"
+    src = subprocess.check_output(["git", "show", f"{ref}:shaulacleaner/engine/removal/cleaner.py"], cwd=ROOT)
     old_file.write_bytes(src)
     try:
-        from stellarhub.engine.removal import cleaner as new
-        old = importlib.import_module("stellarhub.engine.removal._cleaner_old")
+        from shaulacleaner.engine.removal import cleaner as new
+        old = importlib.import_module("shaulacleaner.engine.removal._cleaner_old")
 
         def run(mod):
             t = time.perf_counter()

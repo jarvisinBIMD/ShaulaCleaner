@@ -5,7 +5,7 @@ import sys
 import unittest
 from unittest import mock
 
-from stellarhub.engine import autopilot
+from shaulacleaner.engine import autopilot
 
 
 class FakeJob:

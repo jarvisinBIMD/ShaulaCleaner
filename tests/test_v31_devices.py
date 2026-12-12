@@ -18,7 +18,7 @@ import time
 import unittest
 from unittest import mock
 
-from stellarhub import devwatch
+from shaulacleaner import devwatch
 from tests import test_ui_dialogs as ui, windows_only
 from tests.test_flows_remove_clean import js_object
 from tests.test_ui_dialogs import js_function, js_line
@@ -53,7 +53,7 @@ class DevWatch(unittest.TestCase):
     @windows_only  # (WM_DEVICECHANGE; macOS and Linux poll the mounts: tests/test_platform_start.py)
     def test_the_window_hears_windows(self):
         got, done = [], threading.Event()
-        cls = f"StellarHubDeviceWatchTest{os.getpid()}"  # this test's own window, never another copy's
+        cls = f"ShaulaCleanerDeviceWatchTest{os.getpid()}"  # this test's own window, never another copy's
         with mock.patch.object(devwatch, "_started", []), mock.patch.object(devwatch, "SETTLE_S", 0.2),                 mock.patch.object(devwatch, "CLASS", cls):
             devwatch.start(lambda w: (got.append(w), done.set()))
             u32 = ctypes.windll.user32
@@ -70,8 +70,8 @@ class DevWatch(unittest.TestCase):
         self.assertEqual(got[0], ["devices", "display"])
 
     def test_the_page_is_told_and_the_driver_list_dropped(self):
-        from stellarhub.api import engine_api
-        from stellarhub.engine import drivers
+        from shaulacleaner.api import engine_api
+        from shaulacleaner.engine import drivers
         sent = []
 
         class Api:
@@ -153,7 +153,7 @@ class Modules(unittest.TestCase):
             self.assertIn(line, read("js", *path), path)
         self.assertIn("enter() { recheck(); },", read("js", "modules", "remover.js"))
         self.assertIn("drivesChanged(); },", read("js", "modules", "storage.js"))
-        with open(os.path.join(ui.ROOT, "stellarhub", "api", "engine_api.py"), encoding="utf-8") as fh:
+        with open(os.path.join(ui.ROOT, "shaulacleaner", "api", "engine_api.py"), encoding="utf-8") as fh:
             self.assertIn("watch_devices(api)", fh.read())
 
 
