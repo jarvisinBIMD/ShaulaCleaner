@@ -255,7 +255,7 @@ def show_windows(pids):
 
 def still_registered(p):
     if p.get("source") == "store":
-        code, out = system.powershell(f"if (Get-AppxPackage -Name '{p.get('package_name', '')}') {{ 'yes' }}")
+        code, out = system.powershell(f"if (Get-AppxPackage -Name '{str(p.get('package_name', '')).replace("'", "''")}') {{ 'yes' }}")
         return "yes" in out
     if p.get("msi_code") and progmod.msi_installed(p["msi_code"]):
         return True

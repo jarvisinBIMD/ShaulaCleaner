@@ -112,7 +112,7 @@ sed "s|@PROGRAMS@|/opt/stellarhub/{StellarHub,$WEP}|" packaging/linux/apparmor-p
 {
     echo "Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/"
     echo "Upstream-Name: StellarHub"
-    echo "Source: https://github.com/estebanarosemena/StellarHub"
+    echo "Source: https://github.com/jarvisinBIMD/ShaulaCleaner"
     echo
     echo "Files: *"
     echo "Copyright: Esteban Arosemena"
@@ -127,13 +127,13 @@ cat > "$PKG/DEBIAN/control" <<EOF
 Package: stellarhub
 Version: $VERSION
 Architecture: amd64
-Maintainer: Esteban Arosemena <69443735+estebanarosemena@users.noreply.github.com>
+Maintainer: jarvisinBIMD <jarvisinBIMD@users.noreply.github.com>
 Installed-Size: $SIZE
 Depends: libc6 (>= 2.35), libstdc++6 (>= 12), libgcc-s1, libgl1, libegl1, libopengl0, libxcb1, libwayland-client0, libwayland-cursor0, libwayland-egl1, libwayland-server0, libfontconfig1, libdbus-1-3, libxkbcommon0, libxkbcommon-x11-0, libx11-xcb1, libxcb-cursor0, libxcb-icccm4, libxcb-keysyms1, libxcb-image0, libxcb-render-util0, libxcb-shape0, libxcb-randr0, libxcb-xfixes0, libxcb-sync1, libxcb-xkb1, libxcb-xinerama0, libnss3, libnspr4, libxcomposite1, libxdamage1, libxrandr2, libxtst6, libxshmfence1, libxkbfile1, libgbm1, libdrm2, libasound2t64 | libasound2
 Recommends: pkexec | policykit-1, libgl1-mesa-dri, libglx-mesa0
 Section: utils
 Priority: optional
-Homepage: https://github.com/estebanarosemena/StellarHub
+Homepage: https://github.com/jarvisinBIMD/ShaulaCleaner
 Description: PC hub: live monitor, storage checker, benchmark and device tester
  StellarHub shows what your computer is doing (processor, memory, disks, network,
  temperatures where the system reports them), finds what fills your disks, measures

@@ -236,7 +236,7 @@ under which conditions and what to do.
 
 ### ◇ Install it (Windows)
 
-Download **`StellarHub-Setup-x.y.z.exe`** from the [latest release](https://github.com/estebanarosemena/StellarHub/releases/latest)
+Download **`StellarHub-Setup-x.y.z.exe`** from the [latest release](https://github.com/jarvisinBIMD/ShaulaCleaner/releases/latest)
 and run it. By default it installs **for you only**, in `%LOCALAPPDATA%\Programs\StellarHub`: no administrator
 rights and no Windows prompt (the setup also offers *Install for all users*, into `Program Files`, which asks Windows
 once). It adds a Start menu shortcut and can be removed from *Settings > Apps* like any other program, and the
@@ -353,8 +353,8 @@ web pages, so this second wall is not what keeps you safe, but it is kept wherev
 Needs Python 3.12 or later.
 
 ```powershell
-git clone https://github.com/estebanarosemena/StellarHub.git
-cd StellarHub
+git clone https://github.com/jarvisinBIMD/ShaulaCleaner.git
+cd ShaulaCleaner
 python -m pip install -r requirements.txt
 pythonw run.py
 ```

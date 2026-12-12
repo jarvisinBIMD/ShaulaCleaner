@@ -75,7 +75,7 @@ TASK = r"ShaulaCleaner\Update"
 # `python tools/release_sign.py keygen`. To rotate: add the new key HERE, release it signed with the old one, and
 # only later drop the old key.
 TRUSTED_KEYS = [
-    # ShaulaCleaner's own release key goes here (python tools/release_sign.py keygen); until then no update is accepted
+    "4de5cafa327ef2ee86853aecc3c91dde5543ea4eda60df38546bd82100c1f3e5",  # jarvisinBIMD, release key 1 (2026-12-12)
 ]
 ASSET_RE = re.compile(r"^StellarHub-Setup-(\d+(?:\.\d+){1,3})\.exe$", re.I)
 PORTABLE_RE = re.compile(r"^StellarHub-Portable-(\d+(?:\.\d+){1,3})\.zip$", re.I)
