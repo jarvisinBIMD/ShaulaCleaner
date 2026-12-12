@@ -451,6 +451,8 @@ class HoverSounds(unittest.TestCase):
     """Whatever lights up under the pointer sounds (hover or hover_soft), unless it is listed here as decorative."""
     # the :hover rules that are not a control (the compound selector of the hovered element -> why it stays quiet)
     DECOR = {
+        ".pan": "a panel: its border lights on hover, the controls inside sound themselves",
+        ".pan::before": "the glow of a panel",
         "::-webkit-scrollbar-thumb": "a scroll bar",
         ".field:has": "the frame of a select: the select inside it sounds",
         "#v-autopilot .ap-name": "a text field (a routine's name): typed into, not clicked",

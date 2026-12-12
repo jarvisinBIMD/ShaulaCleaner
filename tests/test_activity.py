@@ -599,7 +599,7 @@ class TrayClick(unittest.TestCase):
         fn = lambda: None  # noqa: E731
         t.notify("done", on_click=fn)
         self.assertIs(t.icon._sh_click, fn)
-        t.icon.notify.assert_called_once_with("done", "StellarHub")
+        t.icon.notify.assert_called_once_with("done", "ShaulaCleaner")
         t.notify("plain")
         self.assertIsNone(t.icon._sh_click)
 
