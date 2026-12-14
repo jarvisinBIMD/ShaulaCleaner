@@ -815,6 +815,10 @@ function tempDetHTML(c) {
     <div class="cl-tbl">${rows.slice(0, ROWS_SHOWN).map(row).join('')}${rows.length > ROWS_SHOWN ? `<p class="faint cl-more">${t('and {n} more small folders', { n: rows.length - ROWS_SHOWN })}</p>` : ''}${rows.length ? '' : `<p class="faint">${t('Nothing here.')}</p>`}</div>
     ${others.length ? `<div class="cl-perm"><span class="muted">${t('Always skipped')}</span>${others.map(k => `<div class="cl-pi"><span title="${esc(k)}">${esc(k.startsWith('loose:') ? t('Loose files in {path}', { path: k.slice(6) }) : k)}</span><button class="btn ghost xs" data-unperm="${esc(k)}">${t('Remove')}</button></div>`).join('')}</div>` : ''}`;
 }
+/* risk label of a clean_scan row: `risk` ∈ safe|review|permanent, `riskWhy` = translated reason; a missing or unknown risk counts as "review" */
+const RISK_CHIP = { safe: ['ok', t('Safe')], review: ['warn', t('Needs review')], permanent: ['bad', t('Permanent delete')] };
+const riskOf = c => (Object.hasOwn(RISK_CHIP, c.risk) ? c.risk : 'review');
+const riskChip = c => { const k = riskOf(c), [cls, txt] = RISK_CHIP[k], why = c.riskWhy ? `${txt}: ${c.riskWhy}` : txt; return `<span class="chip ${cls}" tabindex="0" title="${esc(why)}" aria-label="${esc(why)}">${esc(txt)}</span>`; };
 function renderClean(el) {
   el.classList.add('fill');
   const groups = [...new Set(DB.clean.map(c => c.g))];
@@ -833,10 +837,10 @@ function renderClean(el) {
     <div class="pan cl-run" id="clRun" hidden><div class="cl-run-h"><b id="clRunT">${t('Getting ready…')}</b><span class="faint" id="clRunE"></span><button class="btn ghost sm" id="clCancel">${ic('stop')}${t('Cancel')}</button></div>
       <div class="cl-bar"><span></span></div>
       <div class="cl-run-s"><span id="clRunF"></span><span id="clRunR"></span><span id="clRunK"></span></div><div class="cl-run-c faint" id="clRunC"></div></div>
-    <div class="cl-list">${cols.map(col => `<div class="cl-col">${col.map(g => `<div class="cl-g" data-asm><div class="cl-gh"><button class="check grp" data-ga="${esc(g)}" aria-label="${esc(t('Select all in {group}', { group: g }))}">${ic('check')}</button><span>${esc(g)}</span><em data-g="${esc(g)}"></em></div>${DB.clean.filter(c => c.g === g).map(c => `
+    <div class="cl-list">${cols.map(col => `<div class="cl-col">${col.map(g => `<div class="cl-g" data-asm><div class="cl-gh"><button class="check grp" data-ga="${esc(g)}" aria-label="${esc(t('Select all in {group}', { group: g }))}">${ic('check')}</button><span>${esc(g)}</span><em data-g="${esc(g)}"></em><small class="faint" data-rg="${esc(g)}"></small></div>${DB.clean.filter(c => c.g === g).map(c => `
       <div class="cl-it${c.rows && (c.id === 'user_temp' || c.id === 'user_caches') ? ' open' : ''}" data-id="${c.id}">
         <div class="cl-row"><button class="check" aria-label="${esc(c.label)}">${ic('check')}</button>
-          <div class="rt"><b>${esc(c.label)}${c.busy ? ` <span class="chip warn">${tc('Open')}</span>` : ''}${c.admin && !state.admin ? ` <span class="chip">${t('Administrator')}</span>` : ''}</b><span>${esc(c.desc)}</span></div>
+          <div class="rt"><b>${esc(c.label)}${c.busy ? ` <span class="chip warn">${tc('Open')}</span>` : ''} ${riskChip(c)}${c.admin && !state.admin ? ` <span class="chip">${t('Administrator')}</span>` : ''}</b><span>${esc(c.desc)}</span></div>
           <span class="cl-size"></span><button class="iconbtn cl-x" aria-label="${t('Show details')}">${ic('chevd')}</button></div>
         <div class="cl-det"><div><div class="cl-det-in">${detHTML(c)}</div></div></div>
         <div class="cl-prog"><span></span></div></div>`).join('')}</div>`).join('')}</div>`).join('')}</div></div>`;
@@ -846,6 +850,7 @@ function renderClean(el) {
   function sync() {
     DB.clean.forEach(c => { const it = $(`.cl-it[data-id="${c.id}"]`, el); if (!it) return; it.classList.toggle('sel', c.sel); $('.check', it).classList.toggle('on', c.sel); it.classList.toggle('clean', c.size === 0); $('.cl-size', it).textContent = c.size ? gb(c.size) : tc('Clean'); });
     $$('.cl-gh em', el).forEach(e => e.textContent = gb(DB.clean.filter(c => c.g === e.dataset.g).reduce((a, c) => a + c.size, 0)));
+    $$('.cl-gh small', el).forEach(e => { const by = {}; DB.clean.filter(c => c.g === e.dataset.rg && c.size > 0).forEach(c => { by[riskOf(c)] = (by[riskOf(c)] || 0) + c.size; }); e.textContent = Object.keys(RISK_CHIP).filter(k => by[k]).map(k => `${RISK_CHIP[k][1]} ${gb(by[k])}`).join(' · '); });
     $$('.cl-gh .check', el).forEach(b => { const can = DB.clean.filter(c => c.g === b.dataset.ga && c.size > 0); setTri(b, can.filter(c => c.sel).length, can.length); });
     upd();
   }

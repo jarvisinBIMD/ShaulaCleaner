@@ -984,5 +984,8 @@
   "{n} categories: caches, logs and temporary files.": "{n} danh mục: bộ nhớ đệm, nhật ký và tệp tạm.",
   "{on} of {total} start with {os}": "{on}/{total} khởi động cùng {os}",
   "{os} doesn't measure how much each one slows the start, so it says “not measured”.": "{os} không đo mức làm chậm khởi động của từng mục, nên ghi “chưa đo”.",
-  "{os} doesn't say how long each start takes": "{os} không cho biết mỗi lần khởi động mất bao lâu"
+  "{os} doesn't say how long each start takes": "{os} không cho biết mỗi lần khởi động mất bao lâu",
+  "Safe": "An toàn",
+  "Needs review": "Cần xem",
+  "Permanent delete": "Xóa hẳn"
 }

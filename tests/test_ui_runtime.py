@@ -240,5 +240,14 @@ class ClosedProgramsLeaveTheRowMap(unittest.TestCase):
         self.assertIn("if (!alive.has(id)) rowEls.delete(id);", body)
 
 
+@unittest.skipUnless(shutil.which("node"), "needs Node.js")
+class CleanRiskLabel(unittest.TestCase):
+    def test_missing_or_unknown_risk_reads_as_review(self):
+        src = read("js", "modules", "optimizer.js")
+        got = node("const t = s => s;\n" + block(src, "const RISK_CHIP", "'review');") + r"""
+          console.log(JSON.stringify([{}, { risk: 'bogus' }, { risk: 'safe' }, { risk: 'permanent' }, { risk: 'review' }, { risk: '__proto__' }].map(riskOf)));""")
+        self.assertEqual(got, ["review", "review", "safe", "permanent", "review", "review"])
+
+
 if __name__ == "__main__":
     unittest.main()
