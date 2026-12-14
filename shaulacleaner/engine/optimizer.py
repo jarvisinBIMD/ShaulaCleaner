@@ -21,6 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 from ..i18n import tr
 from .ps import ps, ps_json, gather, console_text, NO_WINDOW
 from .removal import cleaner, registry, startup
+from .risk import risk_of
 from .removal.registry import RegRef, V32, V64
 from .removal import system as rsys
 
@@ -150,6 +151,7 @@ def clean_scan(job, opts=None):
                "def": bool(c.get("default")), "admin": bool(c.get("admin")), "needs_admin": it["needs_admin"],
                "busy": it["process"] if it["busy"] else "", "desc": it["desc"] or tr(_DESC.get(it["id"], "")),
                "paths": pths or [tr("(not present on this PC)")], "temp": bool(c.get("temp"))}
+        row["risk"], row["riskWhy"] = risk_of(it["id"])
         if "rows" in it:
             row["rows"] = [{**r, "short": _short(r["path"], 70)} for r in it["rows"]]
             row["keptSize"], row["keptCount"] = it.get("keptSize", 0), it.get("keptCount", 0)

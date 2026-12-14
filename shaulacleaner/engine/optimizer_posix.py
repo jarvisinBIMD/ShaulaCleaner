@@ -11,6 +11,7 @@ import subprocess
 from ..i18n import tr
 from .. import platform as _platform
 from ..platform.posix import clean as P
+from .risk import risk_of
 
 EXPORTS = {"startup_set", "boot_info", "startup_icons", "open_location", "open_startup_page"}
 JOBS = {"clean_scan", "clean", "startup_list"}
@@ -61,6 +62,7 @@ def clean_scan(job, opts=None):
                "busy": it["process"] if it["busy"] else "", "desc": it["desc"],
                "paths": [_short(r) for r in roots[:_DESC_PATHS]] or [tr("(not present on this computer)")],
                "temp": bool(c.get("temp"))}
+        row["risk"], row["riskWhy"] = risk_of(it["id"])
         if it.get("skipped"):
             row["skipped"], row["skipReason"] = True, it["skipReason"]
             row["def"] = False

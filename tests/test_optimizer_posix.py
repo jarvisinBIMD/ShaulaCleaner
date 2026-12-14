@@ -246,6 +246,8 @@ class Engine(Tree):
         for k in ("id", "g", "label", "size", "files", "def", "admin", "needs_admin", "busy", "desc", "paths", "temp"):
             self.assertIn(k, t)
         self.assertEqual((t["size"], t["files"], t["admin"]), (64, 1, False))
+        self.assertEqual((t["risk"], by["nothing"]["risk"]), ("safe", "review"))   # known / unknown id
+        self.assertTrue(all(r["risk"] and r["riskWhy"] for r in rows))
         self.assertTrue(by["caches"]["temp"])
         self.assertIn("rows", by["caches"])
 
