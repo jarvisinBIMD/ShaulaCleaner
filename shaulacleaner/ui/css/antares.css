@@ -388,20 +388,5 @@ body.frameless .top { padding-right: 0; }
 /* ---- Fonts: Plus Jakarta Sans (UI, bundled); JetBrains Mono for numbers/code if installed. Serif headings dropped: Newsreader is not bundled. ---- */
 code, kbd, samp { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
-/* ---- Keyboard focus: sharp 2px accent ring, both modes ---- */
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-/* :where keeps specificity 0 so .bug-btn:focus-visible etc. still win */
-:where(button, [role=button], [tabindex]):focus-visible { outline-offset: -2px; }
-
-/* ---- Interaction states ---- */
-::selection { background: color-mix(in oklab, var(--accent) 30%, transparent); color: var(--ink); }
-
-/* ---- Loading / error ---- */
-.antares-loading::after {
-  content: ''; display: inline-block; width: 12px; height: 12px; margin-left: 8px; vertical-align: -2px;
-  border: 2px solid var(--line2); border-top-color: var(--accent); border-radius: 50%;
-  animation: antares-spin .8s linear infinite;
-}
-.antares-error { color: var(--bad); border-left: 2px solid var(--bad); }
-@keyframes antares-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .antares-loading::after { animation: none; } }
+/* ---- Keyboard focus: base.css rings with accent2 (pale on paper); light mode uses ink for contrast ---- */
+html[data-mode=light] :focus-visible { outline-color: var(--ink); }
